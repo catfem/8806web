@@ -15,6 +15,25 @@
   --bg-2: #111317;        /* panel */
   --bg-3: #181a1f;        /* hover, chart tracks, insets */
   --card: none;           /* panels are flat */
+  /* Registration marks: four small L-shaped ticks inside a panel's corners, like the corners of a
+     drawing sheet or a camera viewfinder. Background layers (position / size), so a panel takes them
+     with `background: var(--ticks), <its colour>`. */
+  --tc: rgba(255, 255, 255, 0.26);
+  --tick-in: 7px;         /* inset from the panel's edge */
+  --tick-len: 8px;        /* arm length */
+  --ticks:
+    linear-gradient(var(--tc), var(--tc)) left var(--tick-in) top var(--tick-in) / var(--tick-len) 1px no-repeat,
+    linear-gradient(var(--tc), var(--tc)) left var(--tick-in) top var(--tick-in) / 1px var(--tick-len) no-repeat,
+    linear-gradient(var(--tc), var(--tc)) right var(--tick-in) top var(--tick-in) / var(--tick-len) 1px no-repeat,
+    linear-gradient(var(--tc), var(--tc)) right var(--tick-in) top var(--tick-in) / 1px var(--tick-len) no-repeat,
+    linear-gradient(var(--tc), var(--tc)) left var(--tick-in) bottom var(--tick-in) / var(--tick-len) 1px no-repeat,
+    linear-gradient(var(--tc), var(--tc)) left var(--tick-in) bottom var(--tick-in) / 1px var(--tick-len) no-repeat,
+    linear-gradient(var(--tc), var(--tc)) right var(--tick-in) bottom var(--tick-in) / var(--tick-len) 1px no-repeat,
+    linear-gradient(var(--tc), var(--tc)) right var(--tick-in) bottom var(--tick-in) / 1px var(--tick-len) no-repeat;
+  /* a viewport's measuring grid (the 3D stage, the shop's product stages) */
+  --viewport-grid:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 50% 50% / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 50% 50% / 40px 40px;
   /* the page's drafting grid: a fine line every --grid, a firmer one every 5th (body, below) */
   --grid: 24px;
   --grid-line: rgba(255, 255, 255, 0.022);
@@ -40,10 +59,10 @@
   --ls-mono: 0.08em;      /* uppercase mono tracking (CJK gets less, below) */
 
   /* shape */
-  --r-xl: 16px;           /* sections' panels */
-  --r-lg: 12px;           /* cards */
-  --r-md: 8px;            /* inputs, thumbnails, buttons */
-  --r-sm: 6px;            /* small controls */
+  --r-xl: 8px;            /* sections' panels: machined, near-square corners */
+  --r-lg: 6px;            /* cards */
+  --r-md: 4px;            /* inputs, thumbnails, buttons */
+  --r-sm: 3px;            /* small controls */
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4); /* a panel sits on the page; it doesn't float */
 
   /* frame: one centred column under the nav bar */
@@ -173,9 +192,9 @@ html[data-lang="zh-Hant"] .h4 { letter-spacing: 0.02em; }
 .btns--center { justify-content: center; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  height: 48px; padding: 0 22px;
+  height: 46px; padding: 0 20px;
   border: 1px solid transparent; border-radius: var(--r-md); background: transparent;
-  font: 500 15px/1 var(--f-body); letter-spacing: -0.01em;
+  font: 500 13px/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--text); cursor: pointer; white-space: nowrap;
   transition: background-color .2s, color .2s, border-color .2s;
 }
@@ -188,7 +207,7 @@ html[data-lang="zh-Hant"] .h4 { letter-spacing: 0.02em; }
 .btn--text { height: 40px; padding: 0 14px; color: var(--muted); }
 .btn--text:hover { color: var(--text); }
 .btn--block { width: 100%; }
-html[data-lang="zh-Hant"] .btn { letter-spacing: 0.04em; }
+html[data-lang="zh-Hant"] .btn { font-size: 14px; letter-spacing: 0.08em; }
 
 /* text link with an arrow ("SEE THE RESULTS ↓") */
 .more {
@@ -233,7 +252,7 @@ button[aria-selected="true"] .cells__n { color: var(--accent-text); }
 .nav__links { display: flex; align-items: stretch; align-self: stretch; gap: 2px; margin-left: 12px; }
 .nav__links a, .nav__text {
   position: relative; display: flex; align-items: center; padding: 0 12px;
-  font: 500 14.5px/1 var(--f-body); letter-spacing: -0.005em; color: var(--muted);
+  font: 500 12.5px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
   transition: color .2s;
 }
 .nav__links a:hover, .nav__text:hover { color: var(--text); }
@@ -242,6 +261,7 @@ button[aria-selected="true"] .cells__n { color: var(--accent-text); }
 .nav__links a:is([aria-current="true"], [aria-current="page"]) { color: var(--text); }
 .nav__links a:is([aria-current="true"], [aria-current="page"])::after { transform: none; }
 @media (prefers-reduced-motion: reduce) { .nav__links a::after { transition: none; } }
+html[data-lang="zh-Hant"] .nav__links a { font-size: 14px; letter-spacing: 0.06em; }
 .nav__tagcell { display: none; }
 .nav__end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .nav__text { display: none; }
@@ -258,9 +278,9 @@ button[aria-selected="true"] .cells__n { color: var(--accent-text); }
 .nav__menu { display: none; font: 500 14px/1 var(--f-body); }
 .nav__menu[aria-expanded="true"] { color: var(--text); background: rgba(255, 255, 255, 0.08); }
 .nav__cta {
-  display: flex; align-items: center; height: 38px; padding: 0 16px; margin-left: 8px; border-radius: var(--r-md);
+  display: flex; align-items: center; height: 36px; padding: 0 14px; margin-left: 8px; border-radius: var(--r-md);
   background: #fff; color: var(--ink);
-  font: 600 14px/1 var(--f-body); white-space: nowrap;
+  font: 600 12.5px/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
   transition: background-color .2s;
 }
 .nav__cta:hover { background: #dfe2e8; }
@@ -277,7 +297,7 @@ button[aria-selected="true"] .cells__n { color: var(--accent-text); }
   .nav__brand::after { font-size: 14px; }
   .nav__ig { display: none; }
   .nav__menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .nav__cta { padding: 0 14px; font-size: 13.5px; margin-left: 4px; }
+  .nav__cta { padding: 0 12px; font-size: 12px; margin-left: 4px; }
 }
 
 /* Phone / tablet section menu: a solid sheet under the bar */
@@ -315,15 +335,19 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 700; letter-spacing: 0.06em; }
 /* blocks inside a chapter are separated by air, not rules */
 .sec > * + * { margin-top: 0; }
 
-/* Chapter label: "02 — RESULTS" ... meta, a quiet line of mono above each chapter */
+/* Chapter label: a ruled spec header. A hairline across the column with an accent segment at its start,
+   "■ 02 / RESULTS" under it on the left and a mono meta line on the right. */
 .strip {
+  position: relative;
   display: flex; align-items: baseline; justify-content: space-between; gap: 24px;
-  padding: 0 var(--pad); margin-bottom: clamp(28px, 3.2vw, 44px);
+  margin: 0 var(--pad) clamp(28px, 3.2vw, 44px); padding-top: 14px;
+  border-top: 1px solid var(--rule-2);
   font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--dim);
 }
+.strip::before { content: ""; position: absolute; left: 0; top: -1px; width: 48px; height: 1px; background: var(--accent); }
 .strip p { min-width: 0; }
-.strip__id { flex: none; display: flex; align-items: center; gap: 12px; }
-.strip__id::before { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, var(--accent-text), transparent); }
+.strip__id { flex: none; display: flex; align-items: center; gap: 10px; }
+.strip__id::before { content: ""; width: 6px; height: 6px; background: var(--accent); }
 .strip__id b { color: var(--text); font-weight: 500; }
 .strip__meta { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero > .strip { display: none; } /* the hero has its own eyebrow */
@@ -349,7 +373,7 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 700; letter-spacing: 0.06em; }
 
 /* Card grid: flat cards with air between them. */
 .grid { display: grid; gap: clamp(10px, 1.2vw, 16px); background: transparent; margin-inline: var(--pad); }
-.grid > * { min-width: 0; border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--bg-2); background-image: var(--card); }
+.grid > * { min-width: 0; border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--ticks), var(--bg-2); }
 .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -360,7 +384,7 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 700; letter-spacing: 0.06em; }
 .split {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   margin: clamp(56px, 6vw, 88px) var(--pad) 0; overflow: hidden;
-  border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--bg-2); background-image: var(--card);
+  border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--ticks), var(--bg-2);
 }
 .split > img, .split > .mosaic { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }
 .split__body { padding: clamp(28px, 4vw, 60px); display: flex; flex-direction: column; justify-content: center; gap: 16px; min-width: 0; }
@@ -396,6 +420,14 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 700; letter-spacing: 0.06em; }
 
 /* The product shot: the team's own 3D model, rendered in the studio, with hairline callouts. */
 .hero__product { position: relative; z-index: 1; margin: clamp(8px, 2vw, 24px) auto 0; max-width: 1120px; padding: 0 var(--pad); }
+/* The team number as the product's model number: outlined numerals behind the render. Decorative (the
+   alternative text after the slash is empty, so screen readers skip it). */
+.hero__product::before {
+  content: "8806"; content: "8806" / ""; position: absolute; z-index: -1; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  font: 700 clamp(min(140px, 34vw), 27vw, 400px)/0.8 var(--f-display); letter-spacing: -0.06em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
+  pointer-events: none; user-select: none;
+}
 .hero__render { position: relative; width: min(100%, 860px); margin: 0 auto; }
 /* the callouts reach 14% of the render past each side (--to): the render leaves them that room in the column */
 @media (min-width: 901px) { .hero__render { width: min(100%, 860px, calc((50vw - var(--pad) - 12px) / 0.64)); } }
@@ -435,12 +467,14 @@ html[data-lang="zh-Hant"] .hero__partners li { letter-spacing: 0.04em; }
 .scorebar {
   position: relative; z-index: 2;
   margin: clamp(56px, 7vw, 96px) var(--pad) 0;
-  border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--bg-2); background-image: var(--card);
+  border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--ticks), var(--bg-2);
   box-shadow: var(--shadow);
 }
-.scorebar__label { padding: 22px var(--cell-pad) 0; font: 500 12px/1.45 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--dim); }
-.scoreboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.score { padding: 18px var(--cell-pad) 28px; min-width: 0; }
+.scorebar__label { padding: 18px var(--cell-pad) 16px; border-bottom: 1px solid var(--rule); font: 500 12px/1.45 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--dim); }
+/* a spec sheet: each readout carries its index (01 – 04) */
+.scoreboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); counter-reset: spec; }
+.score { padding: 18px var(--cell-pad) 28px; min-width: 0; counter-increment: spec; }
+.score::before { content: counter(spec, decimal-leading-zero); content: counter(spec, decimal-leading-zero) / ""; display: block; margin-bottom: 14px; font: 500 11px/1 var(--f-mono); letter-spacing: var(--ls-mono); color: var(--accent-text); }
 .score + .score { border-left: 1px solid var(--rule); }
 .score__num {
   font: 600 clamp(44px, 4.4vw, 64px)/1 var(--f-display); letter-spacing: -0.05em;
@@ -488,7 +522,7 @@ html[data-lang="zh-Hant"] .hero__partners li { letter-spacing: 0.04em; }
   display: grid; grid-template-columns: clamp(220px, 24%, 300px) minmax(0, 1fr);
   grid-template-areas: "media head" "media rec"; grid-template-rows: auto 1fr;
   overflow: hidden; border: 1px solid var(--rule); border-radius: var(--r-xl);
-  background: var(--bg-2); background-image: var(--card);
+  background: var(--ticks), var(--bg-2);
 }
 .season__media { grid-area: media; display: flex; flex-direction: column; min-width: 0; padding: 12px 0 12px 12px; }
 .season__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--r-xl) - 10px); }
@@ -599,7 +633,7 @@ html[data-lang="zh-Hant"] :is(.season__game, .season__sum) { font-size: 12.5px; 
   background: var(--bg-3);
 }
 .benefit__post-head { display: flex; align-items: center; gap: 10px; font: 500 12px/1 var(--f-mono); letter-spacing: 0.06em; color: var(--muted); }
-.benefit__post-head b { font-weight: 500; }
+.benefit__post-head b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; } /* the handle wraps in a narrow tile */
 .benefit .benefit__post-head img { width: 30px; height: 30px; aspect-ratio: 1; border: 0; border-radius: 50%; }
 .benefit__post-body { font: 600 clamp(17px, 1.6vw, 22px)/1.25 var(--f-display); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
 html[data-lang="zh-Hant"] .benefit__post-body { font-weight: 700; letter-spacing: 0.02em; line-height: 1.4; }
@@ -815,7 +849,7 @@ html[data-lang="zh-Hant"] .showcase__head .h2 { font-size: clamp(30px, 3.5cqi, 4
   min-height: clamp(520px, 78svh, 740px);
   overflow: hidden;
   border: 1px solid var(--rule); border-radius: var(--r-xl);
-  background: linear-gradient(180deg, #14161a, #0c0d10);
+  background: var(--ticks), var(--viewport-grid), linear-gradient(180deg, #14161a, #0c0d10);
 }
 #robot-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
@@ -922,10 +956,9 @@ html[data-lang="zh-Hant"] .showcase__head .h2 { font-size: clamp(30px, 3.5cqi, 4
 
 /* ------------------------------------------------------------------ 07. the ask */
 
-.strip--sub { border-top: 0; }
 
 /* season clock: a rounded panel, the months along its foot */
-.now { margin: 0 var(--pad); overflow: hidden; border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--bg-2); background-image: var(--card); }
+.now { margin: 0 var(--pad); overflow: hidden; border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--ticks), var(--bg-2); }
 .now__top { padding: clamp(28px, 3.4vw, 44px) clamp(22px, 3vw, 44px); }
 .now__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 500 11.5px/1.4 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--dim); }
 .now__line b { color: var(--text); font-weight: 700; }
@@ -951,7 +984,7 @@ html[data-lang="zh-Hant"] .now__title em { white-space: nowrap; } /* never split
   --buy-w: 150px; /* the bill of materials' price column: the custom amount's width (the stepper is 124px) */
   --bom-pad: clamp(16px, 2.2vw, 30px); /* the list's inner gutter (the column rules in cad.css follow it) */
 }
-.bom, .cart { border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--bg-2); background-image: var(--card); }
+.bom, .cart { border: 1px solid var(--rule); border-radius: var(--r-xl); background: var(--ticks), var(--bg-2); }
 .bom { overflow: clip; }
 .part {
   position: relative; /* the BOM column rules (cad.css) */
@@ -1087,7 +1120,7 @@ html[data-lang="zh-Hant"] .budget__total { font-weight: 700; letter-spacing: 0.0
 .shopband__panel {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; overflow: hidden;
   margin-inline: var(--pad); border: 1px solid var(--rule); border-radius: var(--r-xl);
-  background: var(--bg-2);
+  background: var(--ticks), var(--bg-2);
 }
 .shopband__body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(28px, 4vw, 60px); }
 .shopband__title { font: 600 clamp(32px, 3.6vw, 48px)/1.05 var(--f-display); letter-spacing: -0.04em; color: var(--text); }
@@ -1106,7 +1139,7 @@ html[data-lang="zh-Hant"] .shopband__title { font-weight: 700; letter-spacing: 0
   margin: clamp(28px, 3vw, 40px) var(--pad) 0;
   padding: clamp(64px, 8vw, 120px) clamp(20px, 4vw, 64px) clamp(64px, 7vw, 104px);
   border: 1px solid var(--rule); border-top: 2px solid var(--accent); border-radius: var(--r-xl);
-  background: var(--bg-2);
+  background: var(--ticks), var(--bg-2);
 }
 .cta__body > * { position: relative; }
 .cta__mark { position: absolute !important; z-index: -1; left: 50%; top: 50%; width: min(480px, 90vw); transform: translate(-50%, -50%); opacity: .04; pointer-events: none; }
@@ -1132,6 +1165,13 @@ html[data-lang="zh-Hant"] .cta__title { font-size: clamp(32px, 5.8cqi, 76px); }
   .footer__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .footer__links > :first-child { grid-column: 1 / -1; }
   .footer__links a { justify-content: center; text-align: center; }
+}
+/* the team number, set large and outlined across the foot of every page (decorative) */
+.footer__mark {
+  overflow: hidden; padding: 0 var(--pad); margin: 0 0 -0.04em; text-align: center;
+  font: 700 clamp(min(112px, 28vw), 25vw, 360px)/0.78 var(--f-display); letter-spacing: -0.06em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px var(--rule-2);
+  user-select: none; pointer-events: none;
 }
 .footer__legal {
   padding: 16px var(--pad) 28px; border-top: 1px solid var(--rule);
