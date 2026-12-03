@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Product · 8806 Supply</title>
   <meta name="description" content="Merch for FRC Team 8806, designed around our robot and our crest. Made to order.">
-  <meta name="theme-color" content="#0f1127">
+  <meta name="theme-color" content="#121316">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Product · 8806 Supply">
@@ -17,25 +17,30 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Web fonts never block the first paint; Noto Sans TC loads only for Chinese (as on the home page). -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Syne:wght@600..800&amp;family=VT323&amp;display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Syne:wght@600..800&amp;family=VT323&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&amp;display=swap"></noscript>
+  <!-- The home page's fonts, loaded the same way (index.html explains each line). -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&amp;display=swap"></noscript>
   <link rel="stylesheet" href="../assets/css/main.css">
   <link rel="stylesheet" href="../assets/css/cad.css">
   <link rel="stylesheet" href="../assets/css/motion.css">
   <link rel="stylesheet" href="../assets/css/shop.css">
 
   <script>
-    // Language and motion before first paint, as on the home page (index.html explains each line).
+    // Style, language and motion before the first paint, as on the home page (index.html explains each line).
     (function () {
       var d = document.documentElement, l;
+      // The Y2K edition is a style easter egg (assets/js/egg.js): once it is switched on, every page opens
+      // in it until it is switched back. ?style=main skips it for one visit.
+      try {
+        if (localStorage.getItem('style-8806') === 'y2k' && !/[?&]style=main/.test(location.search)) {
+          d.style.visibility = 'hidden';
+          location.replace('../y2k/shop/' + (location.pathname.split('/').pop() || '') + location.search + location.hash);
+          return;
+        }
+      } catch (e) {}
       var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       d.className = d.className.replace('no-js', 'js') + (rm ? '' : ' mo');
-      if (!rm) {
-        if (window.CSS && CSS.supports('animation-timeline: view()') && CSS.supports('animation-range: entry 0% cover 50%')
-            && !/[?&]sda=0/.test(location.search)) d.classList.add('sda');
-        setTimeout(function () { if (!window.__motionReady) d.classList.remove('mo'); }, 3000);
-      }
+      if (!rm) setTimeout(function () { if (!window.__motionReady) d.classList.remove('mo'); }, 3000);
       var q = /[?&]lang=(zh|en)/i.exec(location.search);
       if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
       if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
@@ -56,23 +61,26 @@
     { "imports": { "lenis": "../assets/vendor/lenis/lenis.mjs" } }
   </script>
   <link rel="modulepreload" href="../assets/vendor/lenis/lenis.mjs" media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
-  <script type="module" src="../assets/js/shop.js" data-page="product"></script>
-</head><body data-page="product">
+  <script type="module" src="../assets/js/shop.js"></script>
+  <script type="module" src="../assets/js/egg.js"></script>
+</head>
+<body data-page="product">
   <a class="skip" href="#main" data-zh="跳至主要內容">Skip to content</a>
 
-  <!-- ============================== MENU BAR ============================== -->
+  <!-- ============================== NAV (the home page's, plus the shop and the bag) ============================== -->
   <header class="nav" id="nav">
     <a class="nav__brand" href="../" aria-label="FRC 8806 home" data-zh-aria="FRC 8806 首頁">
-      <img src="../assets/img/logo-160.webp" width="26" height="26" alt="">
+      <img src="../assets/img/mark-white.webp" width="34" height="34" alt="">
     </a>
     <nav class="nav__links" aria-label="Site" data-zh-aria="網站">
       <a href="../#results" data-zh="戰績">Results</a>
-      <a href="../#partner" data-zh="回饋">Perks</a>
+      <a href="../#partner" data-zh="贊助效益">Benefits</a>
       <a href="../#impact" data-zh="影響力">Impact</a>
       <a href="../#team" data-zh="團隊">Team</a>
       <a href="../#robot" data-zh="機器人">Robot</a>
-      <a href="./" aria-current="page" data-zh="商店">Shop</a>
+      <a href="./" aria-current="true" data-zh="商店">Shop</a>
     </nav>
+    <a class="nav__tagcell" href="../#pledge"><span class="nav__tag" data-zh="認養零件">Sponsor a part</span></a>
     <div class="nav__end">
       <button class="nav__cell nav__menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
@@ -87,103 +95,88 @@
         <span data-zh="購物袋">Bag</span><span class="nav__count" id="bag-count" hidden>0</span>
       </a>
     </div>
-    <i class="nav__progress" aria-hidden="true"></i>
   </header>
 
+  <!-- Phone / tablet menu -->
   <nav class="menu" id="menu" aria-label="Site" data-zh-aria="網站" data-lenis-prevent hidden>
     <ol>
-      <li><a href="../"><span class="menu__n">01</span><span data-zh="首頁">Start</span></a></li>
-      <li><a href="../#results"><span class="menu__n">02</span><span data-zh="戰績">Results</span></a></li>
-      <li><a href="../#partner"><span class="menu__n">03</span><span data-zh="贊助回饋">Perks</span></a></li>
-      <li><a href="../#impact"><span class="menu__n">04</span><span data-zh="影響力">Impact</span></a></li>
-      <li><a href="../#team"><span class="menu__n">05</span><span data-zh="團隊">Team</span></a></li>
-      <li><a href="../#robot"><span class="menu__n">06</span><span data-zh="機器人">Robot</span></a></li>
-      <li><a href="../#sponsor"><span class="menu__n">07</span><span data-zh="贊助我們">Sponsor</span></a></li>
-      <li><a href="./" aria-current="page"><span class="menu__n">08</span><span data-zh="商店">Shop</span></a></li>
-      <li><a href="bag.html"><span class="menu__n">08.1</span><span data-zh="購物袋">Bag</span></a></li>
+      <li><a href="./"><span class="menu__n">S1</span><span>8806 Supply</span></a></li>
+      <li><a href="./#collection"><span class="menu__n">S2</span><span data-zh="商品">Collection</span></a></li>
+      <li><a href="./#how"><span class="menu__n">S4</span><span data-zh="怎麼訂">How to order</span></a></li>
+      <li><a href="bag.html"><span class="menu__n">S5</span><span data-zh="購物袋">Bag</span></a></li>
+      <li><a href="../"><span class="menu__n">01</span><span data-zh="FRC 8806 首頁">FRC 8806 home</span></a></li>
+      <li><a href="../#sponsor"><span class="menu__n">07</span><span data-zh="支持我們">Sponsor</span></a></li>
     </ol>
   </nav>
 
   <div class="frame">
   <main id="main">
+
+    <!-- ============================== S2. PRODUCT SHEET ============================== -->
     <article class="sec pdp" id="top" aria-labelledby="pdp-name">
-      <div class="win">
-        <div class="win__bar">
-          <svg class="px" aria-hidden="true"><use href="../assets/img/pixel-icons.svg#px-bag"/></svg>
-          <p class="win__title" data-zh="商品檢視器">PRODUCT_VIEWER</p>
-          <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
-        </div>
-        <nav class="crumbs" aria-label="Breadcrumb" data-zh-aria="導覽路徑">
-          <span class="crumbs__k" aria-hidden="true" data-zh="位置">Address</span>
-          <ol><li><a href="./" data-zh="商店">Shop</a></li><li><a id="crumb-cat" href="./#collection"></a></li><li><span id="crumb-name" aria-current="page"></span></li></ol>
+      <div class="strip">
+        <nav class="crumbs strip__id" aria-label="Breadcrumb" data-zh-aria="導覽路徑">
+          <ol><li><a href="./">8806 Supply</a></li><li><a id="crumb-cat" href="./#collection"></a></li><li><span id="crumb-name" aria-current="page"></span></li></ol>
         </nav>
-        <div class="win__body">
-          <div class="pdp__grid" id="pdp" hidden>
-            <div class="pdp__gallery">
-              <div class="pdp__stage" id="pdp-stage"><img id="pdp-img" alt="" width="1200" height="1200" fetchpriority="high"></div>
-              <div class="pdp__thumbs" id="pdp-thumbs" role="group" aria-label="Views" data-zh-aria="視角"></div>
-            </div>
-            <div class="pdp__info">
-              <p class="pdp__badge" id="pdp-badge" hidden></p>
-              <h1 class="pdp__name" id="pdp-name"></h1>
-              <p class="pdp__price" id="pdp-price"></p>
-              <p class="pdp__tagline" id="pdp-tagline"></p>
-              <form class="pdp__form" id="pdp-form" novalidate>
-                <fieldset class="opt" id="opt-color"><legend class="opt__legend"><span data-zh="顏色">Colour</span> <b id="color-name"></b></legend><div class="swatches" id="swatches"></div></fieldset>
-                <fieldset class="opt" id="opt-size" aria-describedby="size-error"><legend class="opt__legend"><span data-zh="尺寸">Size</span> <b id="size-name"></b></legend><div class="sizes" id="sizes"></div>
-                  <p class="opt__error" id="size-error" hidden data-zh="先選一個尺寸。">Pick a size first.</p>
-                </fieldset>
-                <div class="opt opt--row">
-                  <span class="opt__legend" id="qty-label" data-zh="數量">Quantity</span>
-                  <div class="stepper" role="group" aria-labelledby="qty-label">
-                    <button type="button" id="qty-minus" aria-label="One fewer" data-zh-aria="減少一件">−</button><output id="qty" aria-live="polite">1</output><button type="button" id="qty-plus" aria-label="One more" data-zh-aria="增加一件">+</button>
-                  </div>
-                </div>
-                <button class="btn btn--primary btn--block pdp__add" id="pdp-add" type="submit"></button>
-                <p class="pdp__made" data-zh="接單後製作 · 訂單在 Instagram 確認 · 網站不收款">Made to order · confirmed on Instagram · no payment on this site</p>
-              </form>
-              <div class="pdp__more">
-                <details class="disclosure" open><summary data-zh="商品細節">Details</summary><ul class="pdp__details" id="pdp-details"></ul></details>
-                <details class="disclosure" id="pdp-fit"><summary data-zh="尺寸表">Size &amp; fit</summary><div id="pdp-sizes"></div></details>
-                <details class="disclosure"><summary data-zh="怎麼訂">Ordering</summary><p class="pdp__p" data-zh="先加進購物袋，再從購物袋用 Instagram 傳給我們。總額、付款方式，還有到校取貨或台灣宅配，都在對話裡講好。">Add it to your bag, then send the bag to us on Instagram. We settle the total, how to pay, and pickup at school or delivery in Taiwan in the chat.</p></details>
+        <p class="strip__meta" data-zh="S2 · 商品圖紙">S2 · Product sheet</p>
+      </div>
+      <div class="pdp__grid" id="pdp" hidden>
+        <div class="pdp__gallery">
+          <div class="pdp__stage stage" id="pdp-stage"><img id="pdp-img" alt="" width="1200" height="1200" fetchpriority="high"><span class="stage__note" aria-hidden="true">FRC 8806 · 8806 Supply</span></div>
+          <div class="pdp__thumbs" id="pdp-thumbs" role="group" aria-label="Views" data-zh-aria="視角"></div>
+        </div>
+        <div class="pdp__info">
+          <p class="pdp__badge" id="pdp-badge" hidden></p>
+          <h1 class="pdp__name" id="pdp-name"></h1>
+          <p class="pdp__price" id="pdp-price"></p>
+          <p class="pdp__tagline" id="pdp-tagline"></p>
+          <form class="pdp__form" id="pdp-form" novalidate>
+            <fieldset class="opt" id="opt-color"><legend class="opt__legend"><span data-zh="顏色">Colour</span> <b id="color-name"></b></legend><div class="swatches" id="swatches"></div></fieldset>
+            <fieldset class="opt" id="opt-size" aria-describedby="size-error"><legend class="opt__legend"><span data-zh="尺寸">Size</span> <b id="size-name"></b></legend><div class="sizes" id="sizes"></div>
+              <p class="opt__error" id="size-error" hidden data-zh="先選一個尺寸。">Pick a size first.</p>
+            </fieldset>
+            <div class="opt opt--row">
+              <span class="opt__legend" id="qty-label" data-zh="數量">Quantity</span>
+              <div class="stepper" role="group" aria-labelledby="qty-label">
+                <button type="button" id="qty-minus" aria-label="One fewer" data-zh-aria="減少一件">−</button><output id="qty" aria-live="polite">1</output><button type="button" id="qty-plus" aria-label="One more" data-zh-aria="增加一件">+</button>
               </div>
             </div>
+            <button class="btn btn--primary btn--block pdp__add" id="pdp-add" type="submit"></button>
+            <p class="pdp__made" data-zh="接單後製作 · 訂單在 Instagram 確認 · 網站不收款">Made to order · confirmed on Instagram · no payment on this site</p>
+          </form>
+          <div class="pdp__more">
+            <details class="disclosure" open><summary data-zh="商品細節">Details</summary><ul class="pdp__details" id="pdp-details"></ul></details>
+            <details class="disclosure" id="pdp-fit"><summary data-zh="尺寸表">Size &amp; fit</summary><div id="pdp-sizes"></div></details>
+            <details class="disclosure"><summary data-zh="怎麼訂">Ordering</summary><p class="pdp__p" data-zh="先加進購物袋，再從購物袋用 Instagram 傳給我們。總額、付款方式，還有到校取貨或台灣宅配，都在對話裡講好。">Add it to your bag, then send the bag to us on Instagram. We settle the total, how to pay, and pickup at school or delivery in Taiwan in the chat.</p></details>
           </div>
-          <div class="pdp__missing" id="pdp-missing" hidden>
-            <h1 class="h2" data-zh="找不到這件商品。">Can't find that item.</h1>
-            <p class="lead" data-zh="這批可能已經賣完了。回商店看看別的。">This batch may have sold out. Have a look at the rest of the shop.</p>
-            <div class="btns"><a class="btn btn--primary" href="./" data-zh="回到商店">Back to the shop</a></div>
-          </div>
-          <noscript><p class="shop__nojs" data-zh="商店要開 JavaScript 才能用。想訂購的話，直接在 Instagram 私訊 @frc_team_8806。">The shop needs JavaScript. To order, message <a href="https://ig.me/m/frc_team_8806">@frc_team_8806 on Instagram</a>.</p></noscript>
         </div>
       </div>
+      <div class="pdp__missing" id="pdp-missing" hidden>
+        <h1 class="h2" data-zh="找不到這件商品。">Can't find that item.</h1>
+        <p class="lead" data-zh="這批可能已經賣完了。回商店看看別的。">This batch may have sold out. Have a look at the rest of the shop.</p>
+        <div class="btns"><a class="btn btn--primary" href="./" data-zh="回到商店">Back to the shop</a></div>
+      </div>
+      <noscript><p class="shop__nojs" data-zh="商店要開 JavaScript 才能用。想訂購的話，直接在 Instagram 私訊 <a href='https://ig.me/m/frc_team_8806'>@frc_team_8806</a>。">The shop needs JavaScript. To order, message <a href="https://ig.me/m/frc_team_8806">@frc_team_8806 on Instagram</a>.</p></noscript>
     </article>
 
+    <!-- ============================== S2.1 DESIGN NOTE ============================== -->
     <section class="sec pdp-story" id="story" aria-labelledby="story-title" hidden>
-      <div class="win pdp-story__panel" data-reveal>
-        <div class="win__bar">
-          <svg class="px" aria-hidden="true"><use href="../assets/img/pixel-icons.svg#px-star"/></svg>
-          <p class="win__title" id="story-title" data-zh="設計筆記.TXT">DESIGN_NOTES.TXT</p>
-          <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
-        </div>
-        <div class="win__body"><p class="pdp-story__text" id="pdp-story"></p></div>
+      <div class="strip">
+        <p class="strip__id"><span class="strip__n">S2.1</span> / <b id="story-title" data-zh="設計筆記">Design note</b></p>
+        <p class="strip__meta" data-zh="隊伍自己設計">Designed by the team</p>
       </div>
+      <p class="pdp-story__text" id="pdp-story" data-reveal></p>
     </section>
 
+    <!-- ============================== S2.2 MORE ============================== -->
     <section class="sec" id="more" aria-labelledby="more-title" hidden>
-      <div class="win">
-        <div class="win__bar">
-          <svg class="px" aria-hidden="true"><use href="../assets/img/pixel-icons.svg#px-heart"/></svg>
-          <p class="win__title" data-zh="你可能也喜歡">YOU_MAY_ALSO_LIKE</p>
-          <p class="win__meta"><a href="./" data-zh="全部商品">All products</a></p>
-          <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
-        </div>
-        <div class="win__body">
-          <h2 class="sr-only" id="more-title" data-zh="你可能也喜歡">You may also like</h2>
-          <ul class="products products--row" id="more-products" data-reveal data-stagger></ul>
-        </div>
+      <div class="strip">
+        <p class="strip__id"><span class="strip__n">S2.2</span> / <b id="more-title" data-zh="你可能也喜歡">You may also like</b></p>
+        <p class="strip__meta"><a href="./#collection" data-zh="全部商品">All products</a></p>
       </div>
+      <ul class="products products--row" id="more-products" data-reveal data-stagger></ul>
     </section>
+
   </main>
 
   <!-- ============================== FOOTER ============================== -->
@@ -196,18 +189,26 @@
           <span data-zh="天主教崇光高級中學 · 新北市">Our Lady of Providence High School · New Taipei City, Taiwan</span>
         </div>
       </div>
+      <!-- The shop's drawing title block (no rail here, so it stays at every width) -->
+      <div class="tblock tblock--footer">
+        <dl class="tblock__cells">
+          <div class="tblock__cell tblock__cell--wide"><dt data-zh="專案">Project</dt><dd>8806 Supply · FRC 8806</dd></div>
+          <div class="tblock__cell"><dt data-zh="批次">Batch</dt><dd data-zh="2026 賽季">Season 2026</dd></div>
+          <div class="tblock__cell"><dt data-zh="單位">Units</dt><dd>NT$</dd></div>
+          <div class="tblock__cell"><dt data-zh="圖紙">Sheet</dt><dd>S2</dd></div>
+          <div class="tblock__cell"><dt data-zh="付款">Payment</dt><dd data-zh="在對話中">In the chat</dd></div>
+        </dl>
+        <a class="tblock__approve" href="../#sponsor" aria-label="Approved by: your brand? Become a sponsor" data-zh-aria="核准：你的品牌？成為贊助夥伴">
+          <span class="tblock__k" data-zh="核准">Approved by</span>
+          <span class="tblock__v"><span data-zh="你的品牌？">Your brand?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span>
+        </a>
+      </div>
       <ul class="cells footer__links" id="footer-links"></ul>
     </div>
-    <ul class="badges" aria-hidden="true">
-      <li class="badge88 badge88--pink"><b>FRC</b>8806</li>
-      <li class="badge88 badge88--mint"><b>MADE</b>TO ORDER</li>
-      <li class="badge88 badge88--sky"><b>NO PAY</b>ON THIS SITE</li>
-      <li class="badge88"><b>OLPDL</b>EST. 2022</li>
-    </ul>
-    <p class="footer__mark" aria-hidden="true">8806</p>
     <div class="footer__legal">
       <p data-zh="FIRST® 與 FIRST® Robotics Competition 為 FIRST® 之註冊商標。本網站與 FIRST® 無隸屬關係。">FIRST® and FIRST® Robotics Competition are registered trademarks of FIRST®, which is not affiliated with this site.</p>
-      <p id="concept-notice" hidden data-zh="本網站為提供給 FRC 8806 的概念設計範例，並非官方網站。商品、價格與材質都還是提案，要等隊伍確認。">Concept site prepared for FRC Team 8806. Not an official team page. Products, prices and materials are proposals until the team confirms them.</p>
+      <p id="concept-notice" hidden data-zh="本網站為提供給 FRC 8806 的概念設計範例，並非官方網站。商品、價格與材質都還是提案，要等隊伍確認。">Concept site prepared for FRC Team 8806 — not an official team page. Products, prices and materials are proposals until the team confirms them.</p>
+      <p class="footer__credit" data-zh="網站設計與製作：cat 與 Claude">Site by cat &amp; Claude</p>
     </div>
   </footer>
   </div>
