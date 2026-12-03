@@ -10,7 +10,7 @@ export const SHOP = {
   batch: { en: 'Season 2026 batch', zh: '2026 賽季批次' },
   // How an order is filled. The first option is the default in the bag.
   fulfilment: [
-    { id: 'pickup', label: { en: 'Pick up at school', zh: '到校取貨' }, note: { en: 'Our Lady of Providence High School, New Taipei City — free', zh: '新北市崇光高中 — 免運費' } },
+    { id: 'pickup', label: { en: 'Pick up at school', zh: '到校取貨' }, note: { en: 'Our Lady of Providence High School, New Taipei City. Free.', zh: '新北市崇光高中，免運費。' } },
     { id: 'delivery', label: { en: 'Delivery in Taiwan', zh: '台灣宅配' }, note: { en: 'We\'ll quote shipping in the chat', zh: '運費將在對話中報價' } },
   ],
   // Most a bag holds of one item in one size (larger orders: message the team).
@@ -39,8 +39,8 @@ export const PRODUCTS = [
     badge: { en: 'Team favourite', zh: '隊員最愛' },
     tagline: { en: 'The crest on the chest. 8806 across the back.', zh: '胸前是隊徽，背後是 8806。' },
     story: {
-      en: 'Our scorpion crest, small on the chest. On the back, 8806 sits over a dimension line that reads “45 students” — because that is how the robot gets built — and the line from the team’s own shirts: always ready to strike.',
-      zh: '胸前是小小的蠍子隊徽；背後的 8806 下方標了一條尺寸線，寫著「45 位學生」——機器人就是這樣做出來的。最下方是隊服上的那句話：隨時準備出擊。',
+      en: 'A small scorpion crest on the chest. On the back, 8806 over a dimension line marked “45 students”, and under it the line from the team’s own shirts: always ready to strike.',
+      zh: '胸前一隻小蠍子隊徽。背後是 8806，下面一條尺寸線標著「45 位學生」，最下方是隊服上那句：隨時準備出擊。',
     },
     details: [
       { en: '240 g/m² cotton, relaxed fit', zh: '240 g/m² 純棉，寬鬆版型' },
@@ -64,8 +64,8 @@ export const PRODUCTS = [
     badge: { en: 'New', zh: '新品' },
     tagline: { en: 'Our robot as a line drawing, on blueprint navy.', zh: '把機器人畫成線稿，印在藍圖色上。' },
     story: {
-      en: 'The front is a hidden-line drawing rendered from the 3D robot on this site — every line in the print is an edge of the model — set in a drawing frame with zone letters and a title block: DWG 8806-001, built by students.',
-      zh: '正面是由本網站的 3D 機器人模型算出的消隱線稿——印花上的每一條線都是模型真實的邊——再放進有分區編號與標題欄的圖框：圖號 8806-001，由學生繪製。',
+      en: 'The front is a hidden-line drawing of the 3D robot on this site. Each line in the print is a real edge of the model. It sits in a drawing frame with zone letters and a title block: DWG 8806-001, built by students.',
+      zh: '正面是本網站 3D 機器人的消隱線稿，印花上每一條線都是模型真實的邊。外面套上有分區編號和標題欄的圖框：圖號 8806-001，由學生繪製。',
     },
     details: [
       { en: '240 g/m² cotton, blueprint navy', zh: '240 g/m² 純棉，藍圖深藍色' },
@@ -85,7 +85,7 @@ export const PRODUCTS = [
     badge: { en: 'Limited batch', zh: '限量批次' },
     tagline: { en: 'Heavyweight black, with a cobalt hood lining.', zh: '厚磅黑色，鈷藍色帽裡。' },
     story: {
-      en: 'Made for long days in the pit: 8806 on the chest, the team motto — dream big, and never give up — down the sleeve, and the crest on the back. The hood is lined in alliance blue.',
+      en: 'For long days in the pit. 8806 on the chest, the team motto (dream big, and never give up) down the sleeve, the crest on the back. The hood is lined in alliance blue.',
       zh: '為 Pit 區的漫長比賽日而做：胸前 8806，袖子上是隊訓「敢於夢想，永不放棄」，背後是隊徽。帽裡是聯盟藍。',
     },
     details: [
@@ -105,8 +105,8 @@ export const PRODUCTS = [
     name: { en: 'Alliance Cap', zh: 'Alliance 棒球帽' },
     tagline: { en: 'Embroidered crest, 8806 in alliance blue.', zh: '刺繡隊徽，側邊是聯盟藍的 8806。' },
     story: {
-      en: 'A six-panel cap with the scorpion embroidered in white on the front and 8806 in alliance blue on the side — for the stands, the pit and every bright day of queueing.',
-      zh: '六片式棒球帽，正面是白色刺繡蠍子，側邊是聯盟藍的 8806——看台、Pit 區、排隊上場的大太陽下都用得到。',
+      en: 'Six-panel cap. The scorpion in white embroidery on the front, 8806 in alliance blue on the side. Good for the stands, the pit and sunny days in the queue.',
+      zh: '六片式棒球帽。正面白色刺繡蠍子，側邊聯盟藍 8806。看台、Pit 區、大太陽下排隊都戴得到。',
     },
     details: [
       { en: 'Cotton twill, adjustable strap', zh: '棉質斜紋布、可調式後扣' },
@@ -145,8 +145,8 @@ export const PRODUCTS = [
     name: { en: 'Sticker Pack', zh: '貼紙組' },
     tagline: { en: 'Six die-cut stickers for laptops, toolboxes and robot carts.', zh: '六張造型貼紙，貼筆電、工具箱、機器人推車都好。' },
     story: {
-      en: 'The crest, an 8806 badge, the warning sign from the team\'s shirts, “Built by 45 students.”, the robot blueprint — and one blank “your logo here” for the sponsor in your life.',
-      zh: '隊徽、8806 徽標、隊服上的警告標誌、「Built by 45 students.」、機器人藍圖——還有一張留白的「YOUR LOGO HERE」，送給你身邊的贊助夥伴。',
+      en: 'The crest, an 8806 badge, the warning sign from the team\'s shirts, “Built by 45 students.”, the robot blueprint, and a blank “your logo here” for the sponsor you know.',
+      zh: '隊徽、8806 徽標、隊服上的警告標誌、「Built by 45 students.」、機器人藍圖，再加一張空白的「YOUR LOGO HERE」，留給你認識的贊助商。',
     },
     details: [
       { en: 'Six matte vinyl stickers', zh: '六張霧面防水貼紙' },

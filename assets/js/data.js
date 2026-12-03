@@ -43,7 +43,7 @@ export const BUDGET = [
     detail: { en: 'Crating and shipping the robot overseas, NT$60,000 × 4 trips', zh: '出國打包之機器人托運費 6 萬 × 4' } },
   { id: 'marketing', group: 'build', amount: 180_000,
     label: { en: 'Outreach & sponsor materials', zh: '行銷品製作' },
-    detail: { en: 'Pins, keychains, business plan, engineering notebooks — 100 sets', zh: '胸章、鑰匙圈、商業計劃書、工程筆記本 — 100 套' } },
+    detail: { en: 'Pins, keychains, business plan, engineering notebooks: 100 sets', zh: '胸章、鑰匙圈、商業計劃書、工程筆記本，共 100 套' } },
   { id: 'misc', group: 'build', amount: 50_000,
     label: { en: 'Miscellaneous', zh: '雜支' },
     detail: { en: 'Everything else that keeps a season running', zh: '其他雜項支出' } },
@@ -72,7 +72,7 @@ export const PARTS = [
     blurb: { en: 'Crate, insure and air-freight the robot to an overseas event.', zh: '打包並空運機器人至海外賽場。' } },
   { id: 'student', price: 100_000, need: 64, icon: 'student',
     name: { en: 'Send a student overseas', zh: '支持一位學生出國比賽' },
-    blurb: { en: 'One student, one international regional — the trip that changes careers.', zh: '一位學生、一場國際賽事 — 改變人生方向的旅程。' } },
+    blurb: { en: 'One student’s trip to one international regional.', zh: '一位學生出國參加一場國際區域賽的旅費。' } },
 ];
 
 // ---------------------------------------------------------------------------
