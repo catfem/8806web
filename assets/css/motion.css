@@ -75,7 +75,7 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
 
 /* Jump mode (html.is-jumping, for the length of an in-page jump): content is simply there on arrival.
    Scroll-linked linework needs nothing (it is mapped to the position, so it lands finished). */
-.is-jumping :is([data-reveal], [data-stagger] > *, .grid, .strip, .ln__i) { transition-duration: 0s !important; transition-delay: 0s !important; }
+.is-jumping :is([data-reveal], [data-stagger] > *, .grid, .ln__i) { transition-duration: 0s !important; transition-delay: 0s !important; }
 
 /* ------------------------------------------------------------------ odometer counts (never money) */
 
@@ -108,15 +108,14 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
 [data-reveal="lines"] { display: flex; flex-direction: column; }
 .ln { display: block; overflow: hidden; padding: 0.08em 0.1em 0.18em; margin: -0.08em -0.1em -0.18em; text-wrap: wrap; }
 .ln__i { display: block; }
-.mo .cta__title { align-items: center; }
 .mo [data-reveal="lines"] .ln__i {
   transition: transform 1100ms var(--ease) calc(var(--d, 0ms) + var(--l, 0) * 90ms), opacity 700ms var(--ease) calc(var(--d, 0ms) + var(--l, 0) * 90ms);
 }
 @media screen { .mo [data-reveal="lines"]:not(.is-in) .ln__i { transform: translateY(105%); opacity: 0; } }
 
-/* A section's chapter label (.strip) rises in with the section. */
-.mo .strip { transition: opacity var(--t-reveal) var(--ease), transform var(--t-reveal) var(--ease); }
-@media screen { .mo .sec:not(.is-in) > .strip { opacity: 0; transform: translateY(var(--rise)); } }
+/* A window opens: it grows a little from its top-left corner as it fades in. */
+.mo .win[data-reveal=""] { transform-origin: 0 0; }
+@media screen { .mo .win[data-reveal=""]:not([data-stagger]):not(.is-in) { opacity: 0; transform: translateY(10px) scale(0.97); } }
 
 @keyframes grow-y { from { transform: scaleY(0); } }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -227,7 +226,7 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
   transform: translateX(101%);
 }
 .mo .bar__fill::after { background: var(--bg-3); transition: transform 700ms var(--ease) calc(120ms + min(var(--k, 0), 8) * 45ms); }
-.mo .stack__seg::after { transition: transform 700ms var(--ease) calc(var(--k, 0) * 120ms); }
+.mo .stack__seg::after { background: var(--bg-3); transition: transform 700ms var(--ease) calc(var(--k, 0) * 120ms); }
 .mo #bars.is-replot .bar__fill::after { transition-duration: 360ms; transition-delay: calc(min(var(--k, 0), 8) * 30ms); }
 @media screen {
   .mo #budget-stack:not(.is-in) .stack__seg::after, .mo #bars:not(.is-in) .bar__fill::after { transform: none; }
@@ -256,7 +255,7 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
 .mo:not(.sda) .part__icon .balloon { transition: opacity var(--t-state) var(--ease), transform var(--t-state) var(--ease); transition-delay: calc(min(var(--k, 0), 6) * 50ms); }
 @media screen { .mo:not(.sda) #parts:not(.is-in) .part__icon .balloon { opacity: 0; transform: scale(0.6); } }
 .mo .part.is-flash .balloon { animation: ping 600ms var(--ease); }
-@keyframes ping { 40% { transform: scale(1.25); border-color: var(--accent); } }
+@keyframes ping { 40% { transform: scale(1.25); border-color: var(--ink); background-color: var(--mint); } }
 
 /* ------------------------------------------------------------------ pledge chain */
 
@@ -301,18 +300,15 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
 .mo .now.is-in .now__pulse { animation: blink 1.6s steps(2, jump-none) 400ms 3; }
 @keyframes blink { 50% { opacity: 0.25; } }
 
-/* Photo strip: the only endless motion, so it has a Pause / Play button (initMarquee in main.js; it is
-   hidden until wired up, and with reduced motion the strip is a manual scroller instead). It also rests
-   while hovered and while off screen. */
+/* Photo strip and ticker: the only endless motion, so each has a Pause / Play button (initMarquee,
+   initTicker in main.js; hidden until wired up, and with reduced motion they sit still). They also rest
+   while hovered, and the strip while off screen. The strip's button sits in its window's title bar. */
 .gallery__toggle {
-  position: absolute; right: calc(var(--pad) + 4px); bottom: 14px; z-index: 2;
-  min-width: 34px; height: 34px; padding: 0 14px;
-  border: 1px solid var(--rule-2); border-radius: var(--r-sm); color: var(--text); cursor: pointer;
-  background: var(--bg-2);
-  font: 500 11px/1 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
-  transition: border-color var(--t-micro);
+  flex: none; min-width: 34px; height: 20px; padding: 0 10px;
+  border: 0; background: var(--face); color: var(--on-face); box-shadow: var(--bevel-out);
+  font: 400 8px/1 var(--f-pixel); text-transform: uppercase;
 }
-.gallery__toggle:hover { border-color: rgba(255, 255, 255, 0.5); }
-@media (max-width: 760px) { .gallery__toggle { bottom: 12px; } }
+.gallery__toggle:active { box-shadow: var(--bevel-in); transform: translate(1px, 1px); }
+html[data-lang="zh-Hant"] .gallery__toggle { font: 700 12px/1 var(--f-body); }
 @media (prefers-reduced-motion: reduce) { .gallery__toggle { display: none; } }
 .marquee.is-paused .marquee__track, .gallery.is-off .marquee__track { animation-play-state: paused; }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Your bag · 8806 Supply</title>
   <meta name="description" content="Your 8806 Supply bag. Send your order to FRC Team 8806 on Instagram — no payment is taken on this site.">
-  <meta name="theme-color" content="#08090b">
+  <meta name="theme-color" content="#0f1127">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Your bag · 8806 Supply">
@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Web fonts never block the first paint; Noto Sans TC loads only for Chinese (as on the home page). -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Syne:wght@600..800&amp;family=VT323&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Syne:wght@600..800&amp;family=VT323&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&amp;display=swap"></noscript>
   <link rel="stylesheet" href="../assets/css/main.css">
   <link rel="stylesheet" href="../assets/css/cad.css">
   <link rel="stylesheet" href="../assets/css/motion.css">
@@ -60,13 +60,14 @@
 </head><body data-page="bag">
   <a class="skip" href="#main" data-zh="跳至主要內容">Skip to content</a>
 
+  <!-- ============================== MENU BAR ============================== -->
   <header class="nav" id="nav">
     <a class="nav__brand" href="../" aria-label="FRC 8806 home" data-zh-aria="FRC 8806 首頁">
-      <img src="../assets/img/mark-white.webp" width="34" height="34" alt="">
+      <img src="../assets/img/logo-160.webp" width="26" height="26" alt="">
     </a>
     <nav class="nav__links" aria-label="Site" data-zh-aria="網站">
       <a href="../#results" data-zh="戰績">Results</a>
-      <a href="../#partner" data-zh="贊助效益">Benefits</a>
+      <a href="../#partner" data-zh="回饋">Perks</a>
       <a href="../#impact" data-zh="影響力">Impact</a>
       <a href="../#team" data-zh="團隊">Team</a>
       <a href="../#robot" data-zh="機器人">Robot</a>
@@ -91,13 +92,13 @@
 
   <nav class="menu" id="menu" aria-label="Site" data-zh-aria="網站" data-lenis-prevent hidden>
     <ol>
-      <li><a href="../"><span class="menu__n">01</span><span data-zh="總覽">Overview</span></a></li>
+      <li><a href="../"><span class="menu__n">01</span><span data-zh="首頁">Start</span></a></li>
       <li><a href="../#results"><span class="menu__n">02</span><span data-zh="戰績">Results</span></a></li>
-      <li><a href="../#partner"><span class="menu__n">03</span><span data-zh="贊助效益">Partner</span></a></li>
+      <li><a href="../#partner"><span class="menu__n">03</span><span data-zh="贊助回饋">Perks</span></a></li>
       <li><a href="../#impact"><span class="menu__n">04</span><span data-zh="影響力">Impact</span></a></li>
       <li><a href="../#team"><span class="menu__n">05</span><span data-zh="團隊">Team</span></a></li>
       <li><a href="../#robot"><span class="menu__n">06</span><span data-zh="機器人">Robot</span></a></li>
-      <li><a href="../#sponsor"><span class="menu__n">07</span><span data-zh="支持我們">Sponsor</span></a></li>
+      <li><a href="../#sponsor"><span class="menu__n">07</span><span data-zh="贊助我們">Sponsor</span></a></li>
       <li><a href="./"><span class="menu__n">08</span><span data-zh="商店">Shop</span></a></li>
       <li><a href="bag.html" aria-current="page"><span class="menu__n">08.1</span><span data-zh="購物袋">Bag</span></a></li>
     </ol>
@@ -106,48 +107,59 @@
   <div class="frame">
   <main id="main">
     <section class="sec bag" id="top" aria-labelledby="bag-title">
-      <div class="bag__head">
-        <p class="label" data-zh="8806 Supply">8806 Supply</p>
-        <h1 class="h2" id="bag-title" data-zh="你的購物袋">Your bag</h1>
-      </div>
-      <div class="bag__grid" id="bag-grid">
-        <div class="bag__list">
-          <ul class="bag__lines" id="bag-lines" aria-label="Items" data-zh-aria="商品"></ul>
-          <div class="bag__empty" id="bag-empty" hidden>
-            <p class="h3" data-zh="購物袋是空的。">Your bag is empty.</p>
-            <p data-zh="T 恤、連帽衫、棒球帽、交換徽章……都在商店裡。">Tees, a hoodie, a cap, trading pins — they're all in the shop.</p>
-            <div class="btns"><a class="btn btn--primary" href="./" data-zh="前往商店">Go to the shop</a></div>
-          </div>
+      <div class="win">
+        <div class="win__bar">
+          <svg class="px" aria-hidden="true"><use href="../assets/img/pixel-icons.svg#px-bag"/></svg>
+          <p class="win__title" data-zh="購物袋.EXE">BAG.EXE</p>
+          <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
         </div>
-        <aside class="bag__side" aria-labelledby="summary-title">
-          <div class="bag__summary">
-            <h2 class="label" id="summary-title" data-zh="訂單摘要">Order summary</h2>
-            <dl class="sum">
-              <div><dt data-zh="小計">Subtotal</dt><dd id="sum-sub">NT$0</dd></div>
-              <div><dt data-zh="運送">Delivery</dt><dd id="sum-ship"></dd></div>
-              <div class="sum__total"><dt data-zh="總計">Total</dt><dd id="sum-total">NT$0</dd></div>
-            </dl>
-            <fieldset class="opt opt--ship" id="ship-opts"><legend class="opt__legend" data-zh="取貨方式">How you'll get it</legend><div class="ship" id="ship"></div></fieldset>
-            <label class="field">
-              <span class="field__label label" data-zh="訂購人姓名（選填）">Name for the order (optional)</span>
-              <input id="order-name" type="text" maxlength="40" autocomplete="name" placeholder="Your name" data-zh-placeholder="你的姓名">
-            </label>
-            <div class="cart__actions">
-              <button class="btn btn--primary btn--block" id="order-send" type="button" disabled>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 2 7 9M14 2l-4.5 12L7 9 2 6.5z"/></svg>
-                <span data-zh="透過 Instagram 傳送訂單">Send order via Instagram</span>
-              </button>
-              <a class="btn btn--ghost btn--block" id="order-mail" href="#" hidden data-zh="以 E-mail 傳送">Send by e-mail</a>
-              <button class="btn btn--text btn--block" id="bag-clear" type="button" hidden data-zh="清空購物袋">Clear bag</button>
-            </div>
-            <p class="cart__note" id="order-note" data-zh="我們會複製你的訂單，並開啟與 @frc_team_8806 的對話。網站不會收取任何款項，總額與付款方式會在對話中確認。">We'll copy your order and open a chat with @frc_team_8806. No payment is taken on this site — we confirm the total and how to pay in the chat.</p>
+        <div class="win__body">
+          <div class="bag__head">
+            <p class="label">8806 Supply</p>
+            <h1 class="h2" id="bag-title" data-zh="你的購物袋">Your bag</h1>
           </div>
-        </aside>
+          <div class="bag__grid" id="bag-grid">
+            <div class="bag__list">
+              <ul class="bag__lines" id="bag-lines" aria-label="Items" data-zh-aria="商品"></ul>
+              <div class="bag__empty" id="bag-empty" hidden>
+                <svg class="px px--lg" aria-hidden="true"><use href="../assets/img/pixel-icons.svg#px-bag"/></svg>
+                <p class="h3" data-zh="購物袋是空的。">Your bag is empty.</p>
+                <p data-zh="還沒放東西。T 恤、連帽衫、棒球帽和徽章都在商店裡。">Nothing in here yet. The tees, the hoodie, the cap and the pins are in the shop.</p>
+                <div class="btns"><a class="btn btn--primary" href="./" data-zh="去商店">Go to the shop</a></div>
+              </div>
+            </div>
+            <aside class="bag__side" aria-labelledby="summary-title">
+              <div class="bag__summary">
+                <h2 class="label" id="summary-title" data-zh="訂單摘要">Order summary</h2>
+                <dl class="sum">
+                  <div><dt data-zh="小計">Subtotal</dt><dd id="sum-sub">NT$0</dd></div>
+                  <div><dt data-zh="運送">Delivery</dt><dd id="sum-ship"></dd></div>
+                  <div class="sum__total"><dt data-zh="總計">Total</dt><dd id="sum-total">NT$0</dd></div>
+                </dl>
+                <fieldset class="opt opt--ship" id="ship-opts"><legend class="opt__legend" data-zh="怎麼拿">How you'll get it</legend><div class="ship" id="ship"></div></fieldset>
+                <label class="field">
+                  <span class="field__label label" data-zh="訂購人姓名（選填）">Name for the order (optional)</span>
+                  <input id="order-name" type="text" maxlength="40" autocomplete="name" placeholder="Your name" data-zh-placeholder="你的姓名">
+                </label>
+                <div class="cart__actions">
+                  <button class="btn btn--primary btn--block" id="order-send" type="button" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 2 7 9M14 2l-4.5 12L7 9 2 6.5z"/></svg>
+                    <span data-zh="用 Instagram 傳送訂單">Send order via Instagram</span>
+                  </button>
+                  <a class="btn btn--block" id="order-mail" href="#" hidden data-zh="用 E-mail 傳送">Send by e-mail</a>
+                  <button class="btn btn--text btn--block" id="bag-clear" type="button" hidden data-zh="清空購物袋">Clear bag</button>
+                </div>
+                <p class="cart__note" id="order-note" data-zh="我們會複製你的訂單，並打開跟 @frc_team_8806 的對話。這個網站不收款，總額和付款方式在對話裡確認。">We'll copy your order and open a chat with @frc_team_8806. This site takes no payment. We sort out the total and how to pay in the chat.</p>
+              </div>
+            </aside>
+          </div>
+          <noscript><p class="shop__nojs" data-zh="商店要開 JavaScript 才能用。想訂購的話，直接在 Instagram 私訊 @frc_team_8806。">The shop needs JavaScript. To order, message <a href="https://ig.me/m/frc_team_8806">@frc_team_8806 on Instagram</a>.</p></noscript>
+        </div>
       </div>
-      <noscript><p class="shop__nojs" data-zh="商店需要 JavaScript 才能運作。想訂購的話，請直接在 Instagram 私訊 @frc_team_8806。">The shop needs JavaScript. To order, message <a href="https://ig.me/m/frc_team_8806">@frc_team_8806 on Instagram</a>.</p></noscript>
     </section>
   </main>
 
+  <!-- ============================== FOOTER ============================== -->
   <footer class="footer">
     <div class="footer__top">
       <div class="footer__brand">
@@ -159,10 +171,16 @@
       </div>
       <ul class="cells footer__links" id="footer-links"></ul>
     </div>
+    <ul class="badges" aria-hidden="true">
+      <li class="badge88 badge88--pink"><b>FRC</b>8806</li>
+      <li class="badge88 badge88--mint"><b>MADE</b>TO ORDER</li>
+      <li class="badge88 badge88--sky"><b>NO PAY</b>ON THIS SITE</li>
+      <li class="badge88"><b>OLPDL</b>EST. 2022</li>
+    </ul>
     <p class="footer__mark" aria-hidden="true">8806</p>
     <div class="footer__legal">
       <p data-zh="FIRST® 與 FIRST® Robotics Competition 為 FIRST® 之註冊商標。本網站與 FIRST® 無隸屬關係。">FIRST® and FIRST® Robotics Competition are registered trademarks of FIRST®, which is not affiliated with this site.</p>
-      <p id="concept-notice" hidden data-zh="本網站為提供給 FRC 8806 的概念設計範例，並非官方網站；商品、價格與材質皆為提案，尚待隊伍確認。">Concept site prepared for FRC Team 8806 — not an official team page. Products, prices and materials are proposals until the team confirms them.</p>
+      <p id="concept-notice" hidden data-zh="本網站為提供給 FRC 8806 的概念設計範例，並非官方網站。商品、價格與材質都還是提案，要等隊伍確認。">Concept site prepared for FRC Team 8806. Not an official team page. Products, prices and materials are proposals until the team confirms them.</p>
     </div>
   </footer>
   </div>

@@ -3,14 +3,14 @@
    Precision kept small: the event records as revision tables, the budget
    bar's dimensions, the bill of materials with its item balloons, and the
    robot viewport's corner readouts and leaders. Grey hairlines frame;
-   blue and white stay for facts and actions. Final states only: nothing
+   blue stays for facts and state, pastel fills only under ink type. Final states only: nothing
    here animates (motion.css times the state changes), and whatever sits on
    static content is drawn without JavaScript. Decorative geometry is
    aria-hidden and never takes pointer events.
    ========================================================================= */
 
 :root {
-  --cad: var(--tick);          /* #6e7179, 3.80:1: dimension, extension and leader lines, arrowheads */
+  --cad: var(--tick);          /* lilac-grey: dimension, extension and leader lines, arrowheads */
   --cad-faint: var(--rule-3);  /* decorative only: centre and hidden lines (the goals, main.css; the off-season rule) */
   /* long-dash-dot centre line (16 · 4 · 3 · 4), horizontal; set `color` on the element */
   --ln-center: repeating-linear-gradient(90deg, currentColor 0 16px, transparent 16px 20px, currentColor 20px 23px, transparent 23px 27px);
@@ -54,10 +54,10 @@
 .rec__dt .rec__v, .rec__rk .rec__v { white-space: nowrap; }
 .rec__aw > td { padding: 12px 0 16px; }
 .rec__awards { display: flex; flex-wrap: wrap; gap: 10px 28px; }
-.rec__awards li { display: flex; align-items: flex-start; gap: 10px; font: 700 16px/1.35 var(--f-display); font-stretch: 106%; letter-spacing: -0.005em; color: var(--text); }
+.rec__awards li { display: flex; align-items: flex-start; gap: 10px; font: 700 15px/1.35 var(--f-display); color: var(--text); }
 .rec__awards .balloon { margin-top: -1px; }
-.rec__awards .is-star .balloon { border-color: var(--accent); color: var(--accent-text); }
-.rec__awards small { font: 500 13px/1.35 var(--f-body); font-stretch: 100%; letter-spacing: 0; color: var(--muted); }
+.rec__awards .is-star .balloon { border-color: var(--ink); background: var(--mint); color: var(--ink); }
+.rec__awards small { font: 400 13px/1.35 var(--f-body); letter-spacing: 0; color: var(--muted); }
 .rec__note { margin-top: 10px; max-width: 72ch; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .rec__group--off { border-top: 1px dashed var(--cad-faint); }
 .rec__offhead th { padding: 14px 0 0; text-align: left; font: 500 11px/1.3 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--dim); }
@@ -104,7 +104,7 @@ html[data-lang="zh-Hant"] .rec__awards li { letter-spacing: 0.02em; }
 
 /* ------------------------------------------------------------------ cards: picked on touch */
 
-/* A card under the pointer (or holding focus) firms up its border and its index number turns blue.
+/* A card under the pointer (or holding focus) firms up its border and its index number turns pink.
    Nothing moves and nothing glows: a hover changes colour only. */
 :is(.reason, .benefit, .subteam, .kpis .cell) { transition: border-color var(--t-micro, 160ms) ease; }
 :is(.reason, .benefit, .subteam, .kpis .cell):focus-within { border-color: var(--rule-3); }
@@ -112,8 +112,8 @@ html[data-lang="zh-Hant"] .rec__awards li { letter-spacing: 0.02em; }
   :is(.reason, .benefit, .subteam, .kpis .cell):hover { border-color: var(--rule-3); }
 }
 .cell__n { width: fit-content; transition: color var(--t-micro, 160ms) ease; }
-:is(.reason, .benefit, .subteam):focus-within .cell__n { color: var(--accent-text); }
-@media (hover: hover) { :is(.reason, .benefit, .subteam):hover .cell__n { color: var(--accent-text); } }
+:is(.reason, .benefit, .subteam):focus-within .cell__n { color: var(--pink); }
+@media (hover: hover) { :is(.reason, .benefit, .subteam):hover .cell__n { color: var(--pink); } }
 
 /* ------------------------------------------------------------------ budget dimensions */
 
@@ -130,7 +130,7 @@ html[data-lang="zh-Hant"] .rec__awards li { letter-spacing: 0.02em; }
 .dim__ln--l::before, .dim--chain .dim__ln::before { left: 0; border-width: 3px 8px 3px 0; border-color: transparent currentColor transparent transparent; }
 .dim__ln--r::after, .dim--chain .dim__ln::after { right: 0; border-width: 3px 0 3px 8px; border-color: transparent transparent transparent currentColor; }
 .dim__lbl { font: 500 11px/1.3 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--dim); }
-.dim__val { font: 700 12px/1.3 var(--f-mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.dim__val { font: 400 18px/1.1 var(--f-lcd); color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* Overall: the total sits in a break of the dimension line (14px clear each side), its label above.
    The extension lines rise from 3px above the bar to 6px past the line. */
@@ -142,8 +142,7 @@ html[data-lang="zh-Hant"] .rec__awards li { letter-spacing: 0.02em; }
 .dim__txt { position: relative; display: flex; padding: 0 14px; white-space: nowrap; } /* flex: no stray space before the value */
 .dim--total .dim__lbl { position: absolute; left: 50%; bottom: 100%; translate: -50% -6px; font-size: 11.5px; }
 /* phones scale it down (10vw), so each half-line keeps at least 24px down to a 320px screen */
-.dim--total .dim__val { font: 800 clamp(min(40px, 10vw), 4.4vw, 60px)/1 var(--f-display); font-stretch: 112%; letter-spacing: -0.035em; }
-html[data-lang="zh-Hant"] .dim--total .dim__val { font-weight: 900; }
+.dim--total .dim__val { font: 400 clamp(min(46px, 11vw), 5vw, 72px)/1 var(--f-lcd); }
 
 /* Chain: one span per group, flex-based like the bar's segments (same 2px gap), so each boundary
    lands on the bar's. Adjacent spans share one extension line: the first span draws both of its
@@ -248,14 +247,14 @@ html[data-lang="zh-Hant"] .dim--total .dim__val { font-weight: 900; }
 /* the view label rolls up to the new view inside its corner (motion.js rollIn) */
 #view-label { overflow: clip; }
 #view-label b { display: inline-block; }
-/* The tabs' selection pill (initShowcase in main.js): one lit pill that slides to the selected tab, by
-   transform, its size set to the tab's. */
+/* The tabs' selection block (initShowcase in main.js): one mint block, pressed in, that slides to the
+   selected tab by transform, its size set to the tab's. */
 .cells--tabs.has-bar { position: relative; }
 .tabs__bar {
   position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0;
-  border-radius: 5px; pointer-events: none;
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 0 0 1px var(--rule-2);
+  pointer-events: none;
+  background: var(--mint);
+  box-shadow: var(--bevel-in);
 }
 
 /* a custom model in the price tab lists its tags in this corner (main.css) */

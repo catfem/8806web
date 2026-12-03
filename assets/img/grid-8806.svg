@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<!-- The 8806 mechanic grid: one 192px bay of the page background (main.css, body). A fine grid on a
+     24px pitch; two box-tube rails crossing at the bay's centre, drilled on the same pitch; a gusset
+     plate bolted over the crossing with a hex bearing in the middle; a datum mark in each quarter;
+     and the team number stamped beside the plate. Tiled, the rails form a chassis-like lattice. -->
+<path fill="none" stroke="#aab8ff" stroke-opacity=".06" d="M.5 0V192M24.5 0V192M48.5 0V192M72.5 0V192M120.5 0V192M144.5 0V192M168.5 0V192M0 .5H192M0 24.5H192M0 48.5H192M0 72.5H192M0 120.5H192M0 144.5H192M0 168.5H192"/>
+<path fill="#161a36" d="M88 0h16v192H88zM0 88h192v16H0z"/>
+<path fill="none" stroke="#aab8ff" stroke-opacity=".17" d="M88.5 0V192M103.5 0V192M0 88.5H192M0 103.5H192"/>
+<g fill="#0f1127" stroke="#aab8ff" stroke-opacity=".3">
+  <circle cx="96" cy="12" r="2.5"/><circle cx="96" cy="36" r="2.5"/><circle cx="96" cy="60" r="2.5"/>
+  <circle cx="96" cy="132" r="2.5"/><circle cx="96" cy="156" r="2.5"/><circle cx="96" cy="180" r="2.5"/>
+  <circle cx="12" cy="96" r="2.5"/><circle cx="36" cy="96" r="2.5"/><circle cx="60" cy="96" r="2.5"/>
+  <circle cx="132" cy="96" r="2.5"/><circle cx="156" cy="96" r="2.5"/><circle cx="180" cy="96" r="2.5"/>
+</g>
+<rect x="78.5" y="78.5" width="35" height="35" rx="2" fill="#1c2146" stroke="#aab8ff" stroke-opacity=".26"/>
+<g fill="#0f1127" stroke="#aab8ff" stroke-opacity=".36">
+  <circle cx="96" cy="84" r="2.5"/><circle cx="96" cy="108" r="2.5"/><circle cx="84" cy="96" r="2.5"/><circle cx="108" cy="96" r="2.5"/>
+</g>
+<circle cx="96" cy="96" r="6.5" fill="none" stroke="#aab8ff" stroke-opacity=".26"/>
+<path fill="none" stroke="#ff9ccb" stroke-opacity=".34" d="M100 96l-2 3.46h-4L92 96l2-3.46h4z"/>
+<path fill="none" stroke="#aab8ff" stroke-opacity=".2" d="M42 48.5h13M48.5 42v13M138 48.5h13M144.5 42v13M42 144.5h13M48.5 138v13M138 144.5h13M144.5 138v13"/>
+<text x="117" y="125" fill="#aab8ff" fill-opacity=".3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="7" letter-spacing="1">8806</text>
+</svg>

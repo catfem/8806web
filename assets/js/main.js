@@ -228,6 +228,11 @@ function renderSeason(s, latest) {
   const sum = [s.note && t(s.note), regionals, UI(`${n} FRC award${n === 1 ? '' : 's'}`, `${n} 座 FRC 獎項`)].filter(Boolean).join(' · ');
   return `
     <article class="season${latest ? ' season--latest' : ''}" aria-labelledby="season-${s.year}" data-plot data-key="${s.year}">
+      <div class="win__bar season__bar${latest ? '' : ' win__bar--idle'}" aria-hidden="true">
+        <svg class="px"><use href="assets/img/pixel-icons.svg#px-${latest ? 'trophy' : 'disk'}"/></svg>
+        <p class="win__title">SEASON_${s.year}.LOG</p>
+        <span class="win__ctl"><i>_</i><i>□</i><i>×</i></span>
+      </div>
       <div class="season__media">${media}</div>
       <div class="season__head">
         ${latest ? `<p class="badge season__badge">${UI('Latest season', '最新賽季')}</p>` : ''}
@@ -295,6 +300,57 @@ function initMarquee() {
   };
   set(REDUCED.matches);
   REDUCED.addEventListener?.('change', (e) => set(e.matches));
+}
+
+// ============================================================ ticker + clock
+
+// The ticker (the hero's marquee) loops a copy of its items: the copies are aria-hidden and carry no
+// data-zh, so applyLang leaves them alone; they are rebuilt after every language switch. Like the photo
+// strip it has a Pause / Play button, rests while hovered, and sits still with reduced motion.
+function initTicker() {
+  const box = $('.ticker'), track = $('#ticker'), btn = $('#ticker-toggle');
+  if (!box || !track || !btn) return;
+  let paused = false;
+  try { paused = localStorage.getItem('ticker') === 'paused'; } catch (e) { /* storage unavailable */ }
+  const paint = () => {
+    box.classList.toggle('is-paused', paused);
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.textContent = paused ? '\u25B6' : '\u275A\u275A';
+    btn.setAttribute('aria-label', paused ? UI('Play the ticker', '播放跑馬燈') : UI('Pause the ticker', '暫停跑馬燈'));
+  };
+  const loop = () => {
+    $$('[data-clone]', track).forEach((li) => li.remove());
+    if (!box.classList.contains('is-live')) return;
+    [...track.children].forEach((li) => {
+      const c = li.cloneNode(true);
+      c.removeAttribute('data-zh'); c.setAttribute('aria-hidden', 'true'); c.dataset.clone = '';
+      track.appendChild(c);
+    });
+    // a steady reading speed: about 70px a second, whatever length the language gives it
+    box.style.setProperty('--ticker-t', `${Math.max(20, Math.round(track.scrollWidth / 2 / 70))}s`);
+  };
+  const set = (still) => { box.classList.toggle('is-live', !still); btn.hidden = still; loop(); };
+  btn.addEventListener('click', () => {
+    paused = !paused;
+    try { localStorage.setItem('ticker', paused ? 'paused' : 'playing'); } catch (e) { /* storage unavailable */ }
+    paint();
+  });
+  onLang(() => { paint(); loop(); });
+  paint();
+  set(REDUCED.matches);
+  REDUCED.addEventListener?.('change', (e) => set(e.matches));
+}
+
+// The menu bar's clock (decorative, aria-hidden): the visitor's own time, like a desktop's.
+function initClock() {
+  const el = $('#clock');
+  if (!el) return;
+  const tick = () => {
+    const d = new Date();
+    el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  tick();
+  setInterval(tick, 15000);
 }
 
 // ============================================================ impact
@@ -1026,6 +1082,8 @@ initProgress();
 initNav();
 initMotion();
 initMarquee();
+initTicker();
+initClock();
 initDock();
 initShowcase();
 initSmoothScroll();
