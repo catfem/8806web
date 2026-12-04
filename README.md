@@ -115,9 +115,33 @@ On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `mo
 - **2026 team exchanges** are not in `EXCHANGES` yet.
 - Photos and sponsor names are taken from the team's own proposal.
 
+## Also in this repository
+
+| Path | What it is |
+|---|---|
+| `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |
+| `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home and shop) as a pastel desktop of windows, with Hex, an original pixel helper (`assets/js/hex.js`). It is the site's style easter egg, see below. |
+| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (later) workshop status, in one of five styles; `m/make.html` is the card maker. Unlisted: nothing on the site links there. See [`m/README.md`](m/README.md). |
+| `merch/` | **Production files** for the team's machines: vinyl cutter (HTV and decals), heat-transfer paper sheets, laser DXFs and a CNC sign. See [`merch/README.md`](merch/README.md). |
+| `tools/merch/` | The shop's product mockups and the generator of the production files. |
+| `docs/ROADMAP.md` | What waits for the shared back system: orders without copy and paste, the workshop status feed, member cards from a server, one login. |
+
+### The Y2K easter egg
+
+The crest at the top of the home page is drawn as *Detail A*, an annotation, not a button, but most
+people click a logo like that: one click re-plots it and a short boot screen opens the Y2K edition
+(*Cancel* stays on the main site). Keyboards also have the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on every
+main page. The choice is remembered (localStorage `style-8806`); Hex's window or the menu bar in the
+Y2K edition switch back, and `?style=main` skips the redirect for one visit. Hex can be swapped for
+hand-drawn pixel art: see [`assets/img/mascot/README.md`](assets/img/mascot/README.md).
+
+The footer of every page credits the site to *cat & Claude*.
+
 ## Credits
 
 - [three.js](https://threejs.org) (MIT).
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 by Kazuhiko Arase (MIT), for the member card QR codes.
+- Geist, Geist Mono, Press Start 2P, VT323 and Noto Sans TC (SIL Open Font License), outlined in the merch files.
 - [Lenis](https://github.com/darkroomengineering/lenis) 1.3.26 by darkroom.engineering (MIT), for desktop smooth scrolling.
 - World map dots generated from Natural Earth 110m land via [world-atlas](https://github.com/topojson/world-atlas).
 - *FIRST*® and *FIRST*® Robotics Competition are registered trademarks of *FIRST*®, which is not affiliated with this site.
