@@ -3,7 +3,7 @@ import { MEMBERS, CARD_BASE } from '../members.js';
 import { renderCard, STYLES, styleOf, ID_RE, pick, vcard, esc, icon, TEAM, cardUrl, copyText } from './render.js';
 import { getStatus } from './status.js';
 import { qrSVG } from './qr.js';
-import { artCredit } from '../../assets/js/hex.js';
+import { artCredit } from '../../assets/js/cat.js';
 
 const root = document.documentElement;
 const page = document.getElementById('page');
@@ -126,7 +126,8 @@ function render() {
   document.getElementById('lang').textContent = l === 'zh' ? 'EN' : '中文';
   document.getElementById('lang').setAttribute('aria-label', l === 'zh' ? 'Switch to English' : '切換到中文');
   document.getElementById('home-t').textContent = pick(TEAM, l);
-  const art = member?.avatar === 'hex' ? artCredit(l === 'zh') : ''; // swapped-in pixel art names its artist
+  document.getElementById('site-t').textContent = T('Back to the FRC 8806 website', '回到 FRC 8806 網站');
+  const art = ['cat', 'hex'].includes(member?.avatar) ? artCredit(l === 'zh') : ''; // swapped-in pixel art names its artist
   document.getElementById('credit').textContent = T('Member cards by cat & Claude', '成員卡設計與製作：cat 與 Claude') + (art ? ` · ${art}` : '');
 
   if (!member) {

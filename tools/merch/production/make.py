@@ -540,8 +540,8 @@ def make_transfers():
     transfer('heat-transfer/tote-front', 'Tote, front', [(INK, place(tote, k, -X0 * k, -Y0 * k))], (1070 - X0) * k, (1362 - Y0) * k, False, CANVAS,
              images=[(href, (590 - X0) * k, (740 - Y0) * k, lw * k, lw * 1742 / 1488 * k)], note='Natural canvas tote.')
 
-    # Y2K tee: the easter egg's boot window with Hex (pixel art from assets/js/hex.js), 160 mm wide.
-    src = (ROOT / 'assets/js/hex.js').read_text()
+    # Y2K tee: the easter egg's boot window with the cat (pixel art from assets/js/cat.js), 160 mm wide.
+    src = (ROOT / 'assets/js/cat.js').read_text()
     pal = dict(re.findall(r"'?([A-Za-z])'?:\s*'(#[0-9a-fA-F]{6})'", src.split('export const PALETTE')[1].split('};')[0]))
     idle = re.findall(r"'([.A-Za-z]+)'", src.split('export const FRAMES')[1].split('idle:')[1].split(']')[0])
     for dark in (True, False):
@@ -570,8 +570,8 @@ def make_transfers():
         grad = '<defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#f7aad1"/><stop offset=".42" stop-color="#c7b9ff"/><stop offset="1" stop-color="#8fb2ff"/></linearGradient></defs>'
         # the title bar's gradient goes in as an image-free rect before the layers
         bar = (f'data:image/svg+xml;base64,' + base64.b64encode(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W - 2 * pad}" height="{bar_h - pad}" viewBox="0 0 {W - 2 * pad} {bar_h - pad}">{grad}<rect width="100%" height="100%" fill="url(#bar)"/></svg>'.encode()).decode())
-        transfer('heat-transfer/y2k-hex-tee', 'Y2K Hex tee', lay, W, H, dark, TEE_BLACK if dark else TEE_WHITE,
-                 images=[(bar, pad, pad, W - 2 * pad, bar_h - pad)], note='Hex, the Y2K edition’s helper, in the boot window. Any tee colour.')
+        transfer('heat-transfer/y2k-cat-tee', 'Y2K cat tee', lay, W, H, dark, TEE_BLACK if dark else TEE_WHITE,
+                 images=[(bar, pad, pad, W - 2 * pad, bar_h - pad)], note='The easter egg’s black cat in the boot window. Any tee colour.')
 
 # ------------------------------------------------------------------ laser
 
@@ -613,7 +613,7 @@ def make_laser():
               texts=['FRC 8806 crest keychain, about 51 x 60 mm', 'Stock: 3 mm acrylic or birch ply. ' + notes_common, 'Order: engrave, cut the hole, cut the outline.'])
     laser_svg('laser/crest-keychain-60mm.svg', S, S + 4, [('ENGRAVE', 5, m), ('CUT', 1, Polygon(outline.exterior).exterior.buffer(0.05))], [('HOLE', tab_c[0], tab_c[1], 2.2)], 'Crest keychain', notes_common)
 
-    # Hex-nut keychain: a nut 40 mm across the flats, like Hex's hair clip, keyring through the middle.
+    # Hex-nut keychain: a nut 40 mm across the flats (like the cat's collar tag), keyring through the middle.
     AF = 40
     Rc = AF / math.sqrt(3)
     cx = cy = Rc + 1

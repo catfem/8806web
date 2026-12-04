@@ -56,8 +56,8 @@ Sans TC). `names/BOLT-*` is the example.
 | `scorpion-tee-back-A4-dark` | 206 × 266 | dark-fabric |
 | `scorpion-tee-back-A4-light-mirrored` | 206 × 266 | light-fabric |
 | `tote-front-A4-light-mirrored` | 205 × 266 | light-fabric (natural canvas) |
-| `y2k-hex-tee-A4-dark` | 160 × 163 | dark-fabric |
-| `y2k-hex-tee-A4-light-mirrored` | 160 × 163 | light-fabric |
+| `y2k-cat-tee-A4-dark` | 160 × 163 | dark-fabric |
+| `y2k-cat-tee-A4-light-mirrored` | 160 × 163 | light-fabric |
 
 Each sheet is an A4 page (`.svg`, plus a `.pdf` to print from). Print the **PDF at 100 %** (turn off
 *fit to page*), on the paper's printable side, at best quality.
@@ -124,7 +124,7 @@ The crest has fine parts that a 1/8 in end mill can't reach, so it has to be V-c
 * **Fonts** are Geist and Geist Mono (the site's own type), Press Start 2P and VT323 (the Y2K edition),
   and Noto Sans TC for Chinese names. All are under the SIL Open Font License, which allows them on
   merch. In these files they are already outlines.
-* **Hex**, on the Y2K tee, is the Y2K edition's own original mascot (`assets/js/hex.js`).
+* **The black cat** on the Y2K tee is the easter egg's own original mascot (`assets/js/cat.js`).
 * **Colours** in the proofs: white `#f2f3f5`, sky `#7aaaff`, cobalt `#2a6df4`, navy `#1b2a5c`, on a
   black tee `#141518`, a navy tee `#20347a` or a white tee `#efeeea`. Match them to the nearest vinyl
   colour you can buy.

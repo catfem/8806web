@@ -83,7 +83,7 @@ Only `id` and `nickname` are required. Text can be one string, or `{ en, zh }` f
   since: 2024,
   bio: { en: 'I build swerve modules.', zh: '我負責做 swerve 模組。' },
   style: 'pit',
-  avatar: 'monogram',         // monogram | hex | crest | 'avatars/bolt.webp'
+  avatar: 'monogram',         // monogram | cat | crest | 'avatars/bolt.webp'
   links: [
     { type: 'instagram', value: 'bolt.8806' },
     { type: 'line', value: 'bolt_8806' },

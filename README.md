@@ -120,8 +120,8 @@ On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `mo
 | Path | What it is |
 |---|---|
 | `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |
-| `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home and shop) as a pastel desktop of windows, with Hex, an original pixel helper (`assets/js/hex.js`). It is the site's style easter egg, see below. |
-| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (later) workshop status, in one of five styles; `m/make.html` is the card maker. Unlisted: nothing on the site links there. See [`m/README.md`](m/README.md). |
+| `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home and shop) as a pastel desktop of windows, with a black cat as its pixel helper (`assets/js/cat.js`). It is the site's style easter egg, see below. |
+| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (later) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker. Unlisted: nothing on the site links there. See [`m/README.md`](m/README.md). |
 | `merch/` | **Production files** for the team's machines: vinyl cutter (HTV and decals), heat-transfer paper sheets, laser DXFs and a CNC sign. See [`merch/README.md`](merch/README.md). |
 | `tools/merch/` | The shop's product mockups and the generator of the production files. |
 | `docs/ROADMAP.md` | What waits for the shared back system: orders without copy and paste, the workshop status feed, member cards from a server, one login. |
@@ -129,11 +129,12 @@ On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `mo
 ### The Y2K easter egg
 
 The crest at the top of the home page is drawn as *Detail A*, an annotation, not a button, but most
-people click a logo like that: one click re-plots it and a short boot screen opens the Y2K edition
-(*Cancel* stays on the main site). Keyboards also have the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on every
-main page. The choice is remembered (localStorage `style-8806`); Hex's window or the menu bar in the
-Y2K edition switch back, and `?style=main` skips the redirect for one visit. Hex can be swapped for
-hand-drawn pixel art: see [`assets/img/mascot/README.md`](assets/img/mascot/README.md).
+people click a logo like that: one click re-plots it (the callout reads *Easter egg*) and a short boot
+screen with a black cat says *You found the easter egg!* before it opens the Y2K edition (*Cancel* stays
+on the main site). Keyboards also have the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on every
+main page. The choice is remembered (localStorage `style-8806`); the cat's window or the menu bar in the
+Y2K edition switch back, and `?style=main` skips the redirect for one visit. The cat can be swapped for
+other pixel art: see [`assets/img/mascot/README.md`](assets/img/mascot/README.md).
 
 The footer of every page credits the site to *cat & Claude*.
 

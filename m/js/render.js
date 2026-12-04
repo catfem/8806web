@@ -4,7 +4,7 @@
 // Everything a member typed is escaped before it goes into the page, and links are rebuilt from a checked
 // handle (or, for websites, a parsed http/https address), so a card can never inject markup or a
 // javascript: link.
-import { hexSVG } from '../../assets/js/hex.js';
+import { catSVG } from '../../assets/js/cat.js';
 
 export const TEAM = { en: 'FRC 8806 · OLPDL', zh: 'FRC 8806 · 崇光 OLPDL' };
 
@@ -188,8 +188,8 @@ const AVATAR_RE = /^avatars\/[a-z0-9][a-z0-9._-]{0,60}\.(?:webp|png|jpe?g)$/;
 const asset = (p) => new URL(p, import.meta.url).href;
 
 function avatar(m, lang) {
-  const a = m.avatar || 'monogram';
-  if (a === 'hex') return `<div class="mc__avatar mc__avatar--hex">${hexSVG('idle', { cls: 'mc__hex' })}</div>`;
+  const a = m.avatar === 'hex' ? 'cat' : m.avatar || 'monogram'; // 'hex' was the old pixel helper
+  if (a === 'cat') return `<div class="mc__avatar mc__avatar--cat">${catSVG('idle', { cls: 'mc__cat' })}</div>`;
   if (a === 'crest') return '<div class="mc__avatar mc__avatar--crest" aria-hidden="true"><span class="mc__crest"></span></div>'; // the image is set per style in card.css
   if (typeof a === 'string' && AVATAR_RE.test(a)) {
     return `<div class="mc__avatar mc__avatar--photo"><img src="${esc(asset('../' + a))}" alt="${esc(T(lang, `Photo of ${m.nickname}`, `${m.nickname} 的照片`))}" loading="lazy"></div>`;

@@ -16,7 +16,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const form = $('#form');
 const KEY = 'card-draft-8806';
 const YEAR = new Date().getFullYear();
-const AVATARS = ['monogram', 'hex', 'crest', 'photo'];
+const AVATARS = ['monogram', 'cat', 'crest', 'photo'];
 const PHOTO_RE = /^[a-z0-9][a-z0-9._-]{0,60}\.(?:webp|png|jpe?g)$/;
 const ui = () => (root.getAttribute('data-lang') === 'zh-Hant' ? 'zh' : 'en');
 const T = (en, zh) => (ui() === 'zh' ? zh : en);
@@ -46,7 +46,7 @@ function normalize(j) {
     id: str(j.id, 32), no: str(j.no, 6), nickname: str(j.nickname, 24),
     name: pair(j.name), role: pair(j.role), pronouns: str(j.pronouns, 20), since: str(j.since, 4) || b.since,
     bio: pair(j.bio), style: Object.hasOwn(STYLES, j.style) ? j.style : 'drawing',
-    avatar: AVATARS.includes(j.avatar) ? j.avatar : 'monogram', photo: str(j.photo, 64),
+    avatar: j.avatar === 'hex' ? 'cat' : AVATARS.includes(j.avatar) ? j.avatar : 'monogram', photo: str(j.photo, 64),
     links: Array.isArray(j.links) ? j.links.slice(0, 12).map((l) => ({ type: Object.hasOwn(LINKS, l?.type) ? l.type : 'web', value: str(l?.value, 200), label: str(l?.label, 40) })) : b.links,
     more: Array.isArray(j.more) ? j.more.slice(0, 6).map((r) => ({ label: str(r?.label, 40), value: str(r?.value, 120) })) : [],
   };

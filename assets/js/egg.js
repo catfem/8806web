@@ -2,20 +2,20 @@
 //
 // The door is the crest at the top of the home page. It is drawn as "Detail A", an annotation on the
 // drawing, not a control (no pointer cursor, no hover), but most visitors click or tap a logo like that.
-// One click re-plots the detail (the ring turns, the callout reads "Rev. Y2K") and a short boot screen
-// starts the Y2K edition of the same page; it can be cancelled. Keyboards also have the Konami code
+// One click re-plots the detail (the ring turns, the callout reads "Easter egg") and a short boot screen
+// says the visitor found the easter egg and starts the Y2K edition of the same page; it can be cancelled. Keyboards also have the Konami code
 // (↑ ↑ ↓ ↓ ← → ← → B A) on every main page.
 //
 // The choice is remembered (localStorage 'style-8806' = 'y2k'): the head script of every main page sends
-// the visitor to its Y2K twin until they switch back there (Hex's window or the menu bar). ?style=main skips
-// the redirect for one visit. Hex, the helper on the boot screen, is in hex.js (loaded only on boot).
+// the visitor to its Y2K twin until they switch back there (the cat's window or the menu bar). ?style=main
+// skips the redirect for one visit. The cat on the boot screen is in cat.js (loaded only on boot).
 
 const KEY = 'style-8806';
 const root = document.documentElement;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const UI = (en, zh) => (root.getAttribute('data-lang') === 'zh-Hant' ? zh : en);
-const hello = (name) => UI(`Hi, I’m ${name}! You found the secret style: the same site on a computer from 2000. You can switch back any time.`,
-  `嗨，我是 ${name}！你找到隱藏風格了：同一個網站，開在 2000 年的電腦上。隨時都可以切換回來。`);
+const hello = (name) => UI(`${name ? `Hi, I’m ${name}!` : 'Meow!'} Welcome to the secret style: the same site on a computer from 2000. You can switch back any time.`,
+  `${name ? `嗨，我是 ${name}！` : '喵！'}歡迎來到隱藏風格：同一個網站，開在 2000 年的電腦上。隨時都可以切換回來。`);
 
 // The same page in the Y2K edition: the query (language, product) and the section come along.
 export function y2kUrl() {
@@ -37,7 +37,7 @@ const CSS = `
   background: linear-gradient(90deg, #f7aad1 0%, #c7b9ff 42%, #8fb2ff 100%); color: #160f26;
   font: 400 10px/1.6 "Press Start 2P", ui-monospace, monospace; text-transform: uppercase; }
 .egg__body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 22px 20px 20px; background: #171a33; }
-.egg__hex :is(svg, img) { display: block; width: 128px; height: auto; image-rendering: pixelated; }
+.egg__cat :is(svg, img) { display: block; width: 128px; height: auto; image-rendering: pixelated; }
 .egg__brand { margin: 0; font: 400 34px/1 "VT323", ui-monospace, monospace; color: #a8f0cc; letter-spacing: .02em; }
 .egg__brand small { margin-left: 8px; font-size: 20px; color: #ff9ccb; }
 .egg__title { margin: 10px 0 0; font: 400 11px/1.7 "Press Start 2P", ui-monospace, monospace; color: #eeedfb; text-transform: uppercase; }
@@ -57,7 +57,7 @@ const CSS = `
 .egg__btns button:active { transform: translate(1px, 1px); }
 html[data-lang="zh-Hant"] :is(.egg__title, .egg__btns button) { font: 700 14px/1.5 system-ui, sans-serif; letter-spacing: .06em; }
 .egg__credit { max-width: 128px; margin: 8px 0 0; font: 400 11px/1.4 system-ui, sans-serif; color: #c4c6e6; }
-@media (max-width: 480px) { .egg__body { grid-template-columns: minmax(0, 1fr); justify-items: start; } .egg__hex :is(svg, img) { width: 96px; } }
+@media (max-width: 480px) { .egg__body { grid-template-columns: minmax(0, 1fr); justify-items: start; } .egg__cat :is(svg, img) { width: 96px; } }
 @keyframes egg-in { from { opacity: 0; } }
 @keyframes egg-load { to { transform: scaleX(1); } }
 /* the crest re-plots: the ring turns a third, the disc dips, the callout turns blue */
@@ -97,11 +97,11 @@ export async function boot({ onCancel } = {}) {
     <div class="egg__win">
       <div class="egg__bar"><span>8806_OS.EXE</span><span aria-hidden="true">_ □ ×</span></div>
       <div class="egg__body">
-        <div class="egg__hex"><p class="egg__credit" hidden></p></div>
+        <div class="egg__cat"><p class="egg__credit" hidden></p></div>
         <div>
-          <p class="egg__brand">8806<small>OS · Y2K</small></p>
-          <p class="egg__title" id="egg-title">${UI('Starting the Y2K edition…', '正在啟動 Y2K 版…')}</p>
-          <p class="egg__say">${hello('Hex')}</p>
+          <p class="egg__brand">8806<small>OS</small></p>
+          <p class="egg__title" id="egg-title">${UI('You found the easter egg!', '你找到彩蛋了！')}</p>
+          <p class="egg__say">${hello('')}</p>
           <div class="egg__meter" aria-hidden="true"><i></i></div>
           <div class="egg__btns">
             <button type="button" class="egg__go">${UI('Start now', '立即啟動')}</button>
@@ -115,18 +115,18 @@ export async function boot({ onCancel } = {}) {
   root.style.overflow = 'hidden';
 
   let helper = null, timer = 0;
-  import('./hex.js').then(({ animateHex, helperName, artCredit }) => {
+  import('./cat.js').then(({ animateCat, artName, artCredit }) => {
     if (open !== el) return;
     const zh = root.getAttribute('data-lang') === 'zh-Hant';
     const art = document.createElement('div');
-    el.querySelector('.egg__hex').prepend(art);
-    el.querySelector('.egg__say').textContent = hello(helperName(zh));
+    el.querySelector('.egg__cat').prepend(art);
+    el.querySelector('.egg__say').textContent = hello(artName(zh));
     const credit = el.querySelector('.egg__credit');
     credit.textContent = artCredit(zh);
     credit.hidden = !credit.textContent;
-    helper = animateHex(art);
+    helper = animateCat(art);
     setTimeout(() => helper?.wave(), 350);
-  }).catch(() => { /* the boot screen works without Hex */ });
+  }).catch(() => { /* the boot screen works without the cat */ });
 
   const go = () => {
     try { localStorage.setItem(KEY, 'y2k'); sessionStorage.setItem('egg-hello', '1'); } catch (e) { /* this visit only */ }
@@ -174,7 +174,7 @@ function initCrest() {
     mark.classList.remove('is-replot');
     void mark.offsetWidth; // restart the re-plot on a second visit
     mark.classList.add('is-replot');
-    if (callout) callout.textContent = UI('Detail A · Rev. Y2K', '詳圖 A · Y2K 版');
+    if (callout) callout.textContent = UI('Detail A · Easter egg', '詳圖 A · 彩蛋');
     setTimeout(() => boot({
       onCancel: () => { mark.classList.remove('is-replot'); if (callout && before != null) callout.innerHTML = before; },
     }), REDUCED.matches ? 0 : 650);

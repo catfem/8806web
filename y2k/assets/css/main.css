@@ -1367,7 +1367,7 @@ html[data-lang="zh-Hant"] .cta__title { font-size: clamp(32px, 4.8cqi, 64px); }
   html[data-lang="zh-Hant"] .dock__send { font: 700 14px/1 var(--f-body); }
 }
 
-/* ------------------------------------------------------------------ Hex, the desktop helper (helper.js) */
+/* ------------------------------------------------------------------ the cat, the desktop helper (helper.js) */
 
 /* An original pixel character in a small window in the corner: tips in a speech bubble, a tray button
    when minimised, and the way back to the main style. Above the phone dock (≤900px). */
@@ -1381,9 +1381,9 @@ html[data-lang="zh-Hant"] .cta__title { font-size: clamp(32px, 4.8cqi, 64px); }
 }
 .helper .win__ctl button:active { box-shadow: inset 1px 1px 0 #525a8c, inset -1px -1px 0 #ffffff; }
 .helper__body { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: end; padding: 12px; background: var(--bg); }
-.helper__hex { padding: 0; border: 0; background: none; cursor: pointer; }
-.helper__hex :is(svg, img) { display: block; width: 84px; height: auto; }
-.helper__hex:focus-visible { outline: 1px dotted var(--text); outline-offset: 2px; }
+.helper__cat { padding: 0; border: 0; background: none; cursor: pointer; }
+.helper__cat :is(svg, img) { display: block; width: 84px; height: auto; }
+.helper__cat:focus-visible { outline: 1px dotted var(--text); outline-offset: 2px; }
 .helper__tip {
   position: relative; margin: 0; padding: 10px 12px;
   background: #fff4fa; color: var(--ink); font: 500 14px/1.5 var(--f-body);

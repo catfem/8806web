@@ -1,25 +1,27 @@
-# Helper artwork (optional)
+# Mascot artwork (optional)
 
-Hex, the Y2K edition's helper, is an original character drawn by `assets/js/hex.js` as crisp pixel SVG.
-To use other pixel art instead, put its frames here (PNG or GIF, all the same size, drawn at 1×: they are
-scaled up without smoothing) and fill in `ART` in `assets/js/hex.js`:
+The easter egg's mascot is a black cat in the team's cobalt collar with a hex-nut tag, original pixel
+art drawn in code by `assets/js/cat.js`. To use other pixel art instead, put its frames here (PNG or GIF,
+all the same size, drawn at 1×: they are scaled up without smoothing) and fill in `ART` in
+`assets/js/cat.js`:
 
 ```js
 export const ART = {
   idle: 'idle.png', blink: 'blink.png', wave: 'wave.png', // blink and wave are optional
   w: 32, h: 36,                                          // the frame size in pixels
   alt: '',                                               // leave empty: the art is decorative
-  name: 'Hex',                                           // what the helper calls itself
-  credit: { en: 'Fan art by …', zh: '同人創作：…' },        // shown under the art
+  name: 'Mochi',                                         // optional: what the helper calls itself
+  credit: { en: 'Art by …', zh: '繪：…' },                 // optional: shown under the art
 };
 ```
 
-Every place the helper appears then uses these files: the boot screen of the easter egg, the helper
-window in the Y2K edition and its tray button, and the `hex` avatar on member cards.
+Every place the mascot appears then uses these files: the boot screen of the easter egg, the helper
+window in the Y2K edition and its tray button, and the `cat` avatar on member cards. (The Y2K tee in
+`merch/` is drawn from the built-in cat; regenerate it by hand if the art changes.)
 
-* `name` replaces "Hex" in the greeting, the window title (`NAME.EXE`) and the button labels.
+* `name` replaces "the cat" in the greeting, the window title (`NAME.EXE`) and the button labels.
 * `credit` is a short line shown under the art on the boot screen and in the helper window, and after
-  the credit line of a member card that uses the `hex` avatar. Leave it out for the team's own art.
+  the credit line of a member card that uses the `cat` avatar. Leave it out for the team's own art.
 
 ## Fan art
 
