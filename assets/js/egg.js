@@ -14,6 +14,8 @@ const KEY = 'style-8806';
 const root = document.documentElement;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const UI = (en, zh) => (root.getAttribute('data-lang') === 'zh-Hant' ? zh : en);
+const hello = (name) => UI(`Hi, I’m ${name}! You found the secret style: the same site on a computer from 2000. You can switch back any time.`,
+  `嗨，我是 ${name}！你找到隱藏風格了：同一個網站，開在 2000 年的電腦上。隨時都可以切換回來。`);
 
 // The same page in the Y2K edition: the query (language, product) and the section come along.
 export function y2kUrl() {
@@ -54,6 +56,7 @@ const CSS = `
 .egg__btns button:focus-visible { outline: 1px dotted currentColor; outline-offset: -6px; }
 .egg__btns button:active { transform: translate(1px, 1px); }
 html[data-lang="zh-Hant"] :is(.egg__title, .egg__btns button) { font: 700 14px/1.5 system-ui, sans-serif; letter-spacing: .06em; }
+.egg__credit { max-width: 128px; margin: 8px 0 0; font: 400 11px/1.4 system-ui, sans-serif; color: #c4c6e6; }
 @media (max-width: 480px) { .egg__body { grid-template-columns: minmax(0, 1fr); justify-items: start; } .egg__hex :is(svg, img) { width: 96px; } }
 @keyframes egg-in { from { opacity: 0; } }
 @keyframes egg-load { to { transform: scaleX(1); } }
@@ -94,11 +97,11 @@ export async function boot({ onCancel } = {}) {
     <div class="egg__win">
       <div class="egg__bar"><span>8806_OS.EXE</span><span aria-hidden="true">_ □ ×</span></div>
       <div class="egg__body">
-        <div class="egg__hex"></div>
+        <div class="egg__hex"><p class="egg__credit" hidden></p></div>
         <div>
           <p class="egg__brand">8806<small>OS · Y2K</small></p>
           <p class="egg__title" id="egg-title">${UI('Starting the Y2K edition…', '正在啟動 Y2K 版…')}</p>
-          <p class="egg__say">${UI('Hi, I’m Hex! You found the secret style: the same site on a computer from 2000. You can switch back any time.', '嗨，我是 Hex！你找到隱藏風格了：同一個網站，開在 2000 年的電腦上。隨時都可以切換回來。')}</p>
+          <p class="egg__say">${hello('Hex')}</p>
           <div class="egg__meter" aria-hidden="true"><i></i></div>
           <div class="egg__btns">
             <button type="button" class="egg__go">${UI('Start now', '立即啟動')}</button>
@@ -112,9 +115,16 @@ export async function boot({ onCancel } = {}) {
   root.style.overflow = 'hidden';
 
   let helper = null, timer = 0;
-  import('./hex.js').then(({ animateHex }) => {
+  import('./hex.js').then(({ animateHex, helperName, artCredit }) => {
     if (open !== el) return;
-    helper = animateHex(el.querySelector('.egg__hex'));
+    const zh = root.getAttribute('data-lang') === 'zh-Hant';
+    const art = document.createElement('div');
+    el.querySelector('.egg__hex').prepend(art);
+    el.querySelector('.egg__say').textContent = hello(helperName(zh));
+    const credit = el.querySelector('.egg__credit');
+    credit.textContent = artCredit(zh);
+    credit.hidden = !credit.textContent;
+    helper = animateHex(art);
     setTimeout(() => helper?.wave(), 350);
   }).catch(() => { /* the boot screen works without Hex */ });
 

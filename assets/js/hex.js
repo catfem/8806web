@@ -6,8 +6,14 @@
 // Swap-in art: to use other pixel art for the helper, put its frames in assets/img/mascot/ (PNG or GIF,
 // one size for all frames, drawn at 1x: they are scaled up crisply) and fill in ART. Every Hex on the site
 // (the boot screen, the Y2K helper and its tray button) then uses those images instead of the frames below.
-export const ART = null; // e.g. { idle: 'idle.png', blink: 'blink.png', wave: 'wave.png', w: 32, h: 36, alt: '' }
+// `name` is what the helper calls itself (default Hex). `credit` is a line shown under the art wherever it
+// appears: use it to announce fan art and its artist. Both are one string or { en, zh }. See
+// assets/img/mascot/README.md.
+export const ART = null; // e.g. { idle: 'idle.png', blink: 'blink.png', wave: 'wave.png', w: 32, h: 36, alt: '', name: 'Hex', credit: { en: 'Fan art by …', zh: '同人創作：…' } }
 const artUrl = (f) => new URL(`../img/mascot/${f}`, import.meta.url).href;
+const pick = (v, zh) => (v && typeof v === 'object' ? (zh ? v.zh || v.en : v.en || v.zh) : v) || '';
+export const helperName = (zh = false) => (ART && pick(ART.name, zh)) || 'Hex';
+export const artCredit = (zh = false) => (ART ? pick(ART.credit, zh) : '');
 
 export const PALETTE = {
   'o': '#1b1430',

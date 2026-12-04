@@ -3,7 +3,7 @@
 // a click on Hex waves and shows the next one. The window minimises to a tray button and remembers it
 // (phones start minimised). "Back to main style", here or in the menu bar ("Exit Y2K"), forgets the choice
 // and opens the same page in the main style.
-import { animateHex, hexSVG } from '../../../assets/js/hex.js';
+import { animateHex, artCredit, helperName, hexSVG } from '../../../assets/js/hex.js';
 
 const KEY = 'style-8806';  // 'y2k' while the egg is on (read by the head script of every main page)
 const VIEW = 'hex-8806';   // 'open' or 'min': the helper window
@@ -60,6 +60,7 @@ function init() {
           <button type="button" class="btn helper__next"></button>
           <button type="button" class="btn btn--primary helper__back"></button>
         </div>
+        <p class="helper__credit" hidden></p>
       </div>
     </div>`;
   const tray = document.createElement('button');
@@ -71,13 +72,17 @@ function init() {
   const hex = animateHex($('.helper__hex', win));
   let tip = hello ? -1 : Math.floor(Math.random() * TIPS.length);
   const paint = () => {
-    win.setAttribute('aria-label', UI('Hex, desktop helper', 'Hex 桌面小幫手'));
+    const zh = root.getAttribute('data-lang') === 'zh-Hant', name = helperName(zh), credit = artCredit(zh);
+    win.setAttribute('aria-label', UI(`${name}, desktop helper`, `${name} 桌面小幫手`));
+    $('.win__title', win).textContent = `${name.toUpperCase()}.EXE`;
+    $('.helper__credit', win).textContent = credit;
+    $('.helper__credit', win).hidden = !credit;
     $('.helper__tip', win).textContent = tip < 0 ? UI(...HELLO) : UI(...TIPS[tip]);
     $('.helper__next', win).textContent = UI('Next tip', '下一個提示');
     $('.helper__back', win).textContent = UI('Back to main style', '回到一般版');
-    $('.helper__min', win).setAttribute('aria-label', UI('Minimise Hex', '縮小 Hex'));
-    $('.helper__hex', win).setAttribute('aria-label', UI('Wave to Hex', '跟 Hex 打招呼'));
-    tray.setAttribute('aria-label', UI('Open Hex, desktop helper', '打開 Hex 桌面小幫手'));
+    $('.helper__min', win).setAttribute('aria-label', UI(`Minimise ${name}`, `縮小 ${name}`));
+    $('.helper__hex', win).setAttribute('aria-label', UI(`Wave to ${name}`, `跟 ${name} 打招呼`));
+    tray.setAttribute('aria-label', UI(`Open ${name}, desktop helper`, `打開 ${name} 桌面小幫手`));
   };
   const next = () => { tip = (tip + 1) % TIPS.length; paint(); };
   const set = (s, focus) => {

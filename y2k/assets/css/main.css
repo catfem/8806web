@@ -1398,6 +1398,7 @@ html[data-lang="zh-Hant"] .cta__title { font-size: clamp(32px, 4.8cqi, 64px); }
   border-style: solid; border-width: 5px 7px 5px 0; border-color: transparent #fff4fa transparent transparent;
 }
 .helper__btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.helper__credit { margin: 10px 0 0; font: 400 12px/1.4 var(--f-body); color: var(--muted); }
 .helper__btns .btn { min-height: 34px; padding: 0 10px; font-size: 9px; }
 html[data-lang="zh-Hant"] .helper__btns .btn { font: 700 13px/1 var(--f-body); letter-spacing: 0.06em; }
 .helper__tray {
