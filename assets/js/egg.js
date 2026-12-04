@@ -35,7 +35,7 @@ const CSS = `
   background: linear-gradient(90deg, #f7aad1 0%, #c7b9ff 42%, #8fb2ff 100%); color: #160f26;
   font: 400 10px/1.6 "Press Start 2P", ui-monospace, monospace; text-transform: uppercase; }
 .egg__body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 22px 20px 20px; background: #171a33; }
-.egg__hex svg { display: block; width: 128px; height: auto; image-rendering: pixelated; }
+.egg__hex :is(svg, img) { display: block; width: 128px; height: auto; image-rendering: pixelated; }
 .egg__brand { margin: 0; font: 400 34px/1 "VT323", ui-monospace, monospace; color: #a8f0cc; letter-spacing: .02em; }
 .egg__brand small { margin-left: 8px; font-size: 20px; color: #ff9ccb; }
 .egg__title { margin: 10px 0 0; font: 400 11px/1.7 "Press Start 2P", ui-monospace, monospace; color: #eeedfb; text-transform: uppercase; }
@@ -54,7 +54,7 @@ const CSS = `
 .egg__btns button:focus-visible { outline: 1px dotted currentColor; outline-offset: -6px; }
 .egg__btns button:active { transform: translate(1px, 1px); }
 html[data-lang="zh-Hant"] :is(.egg__title, .egg__btns button) { font: 700 14px/1.5 system-ui, sans-serif; letter-spacing: .06em; }
-@media (max-width: 480px) { .egg__body { grid-template-columns: minmax(0, 1fr); justify-items: start; } .egg__hex svg { width: 96px; } }
+@media (max-width: 480px) { .egg__body { grid-template-columns: minmax(0, 1fr); justify-items: start; } .egg__hex :is(svg, img) { width: 96px; } }
 @keyframes egg-in { from { opacity: 0; } }
 @keyframes egg-load { to { transform: scaleX(1); } }
 /* the crest re-plots: the ring turns a third, the disc dips, the callout turns blue */

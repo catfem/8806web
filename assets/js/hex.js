@@ -3,6 +3,12 @@
 // 32 × 36 pixels each, one letter per pixel ('.' is empty); hexSVG() turns a frame into crisp SVG rects.
 // Shared by the main site's easter egg (egg.js) and the Y2K edition (y2k/assets/js/helper.js).
 
+// Swap-in art: to use other pixel art for the helper, put its frames in assets/img/mascot/ (PNG or GIF,
+// one size for all frames, drawn at 1x: they are scaled up crisply) and fill in ART. Every Hex on the site
+// (the boot screen, the Y2K helper and its tray button) then uses those images instead of the frames below.
+export const ART = null; // e.g. { idle: 'idle.png', blink: 'blink.png', wave: 'wave.png', w: 32, h: 36, alt: '' }
+const artUrl = (f) => new URL(`../img/mascot/${f}`, import.meta.url).href;
+
 export const PALETTE = {
   'o': '#1b1430',
   'h': '#c9b6ff',
@@ -146,6 +152,10 @@ export const FRAMES = {
 
 // One <rect> per run of a colour in a row; `cls` goes on the <svg>, `label` names it (otherwise decorative).
 export function hexSVG(frame = 'idle', { cls = 'hex', label = '' } = {}) {
+  if (ART) {
+    const src = artUrl(ART[frame] || ART.idle);
+    return `<img class="${cls}" src="${src}" width="${ART.w * 4}" height="${ART.h * 4}" alt="${label || ART.alt || ''}" style="image-rendering: pixelated" draggable="false">`;
+  }
   const rows = FRAMES[frame] || FRAMES.idle;
   const w = rows[0].length, h = rows.length;
   let rects = '';

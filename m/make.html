@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Member card maker · FRC 8806</title>
+  <!-- Unlisted: not linked from the site, not indexed. No accounts yet: the maker writes an entry for
+       m/members.js, and someone with access to the repository publishes it (see m/README.md). -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#121316">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- every card style's fonts, so the preview can switch between them -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Press+Start+2P&amp;family=Syne:wght@700..800&amp;family=VT323&amp;display=swap">
+  <link rel="stylesheet" href="css/card.css">
+  <link rel="stylesheet" href="css/make.css">
+  <script>
+    (function () {
+      var d = document.documentElement, l;
+      var q = /[?&]lang=(zh|en)/i.exec(location.search);
+      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
+      if (l !== 'zh-Hant' && l !== 'en') l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      d.setAttribute('data-lang', l);
+      d.lang = l;
+    })();
+  </script>
+  <script type="module" src="js/make.js"></script>
+</head>
+<body class="mk">
+  <header class="mk__top">
+    <a class="mk__home" href="../"><img src="../assets/img/logo-160.webp" width="24" height="24" alt=""><span>FRC 8806</span></a>
+    <p class="mk__title"><span data-zh="成員卡製作">Member card maker</span> <span class="mk__tag" data-zh="不公開頁面">Unlisted</span></p>
+    <button class="mk__btn mk__btn--ghost" id="lang" type="button">中文</button>
+  </header>
+
+  <main class="mk__grid">
+    <form class="mk__form" id="form" novalidate autocomplete="off">
+      <div class="mk__intro">
+        <h1 data-zh="做一張可以嗶的成員卡">Make a card people can tap</h1>
+        <p data-zh="填好下面的資料，右邊會即時預覽。完成後把「成員資料」交給管理員發布，再用同一個連結寫入 NFC 徽章或印出 QR 碼。">Fill in the form and watch the preview. When it looks right, send the entry to an admin to publish, then write the same link to your NFC pin and print the QR code.</p>
+        <p class="mk__warn" data-zh="卡片上的所有內容都是公開的：任何嗶到或掃到卡的人都看得到。只放你願意公開的資訊。">Everything on a card is public: anyone who taps or scans it can see it. Only add what you are happy to share.</p>
+      </div>
+
+      <fieldset class="mk__set">
+        <legend><b>01</b> <span data-zh="卡片">Card</span></legend>
+        <label class="mk__f mk__f--wide"><span data-zh="編輯已發布的卡片（可選）">Edit a published card (optional)</span>
+          <select id="load"><option value="" data-zh="— 新卡片 —">— New card —</option></select>
+        </label>
+        <label class="mk__f"><span data-zh="連結名稱 *">Link name *</span>
+          <input name="id" maxlength="32" inputmode="url" spellcheck="false" placeholder="bolt" aria-describedby="id-hint">
+          <small id="id-hint" data-zh="小寫英文、數字和 -，2–32 字。會變成 m/?u=你的名稱">Lower-case letters, digits and -, 2–32 long. Your link: m/?u=name</small>
+        </label>
+        <label class="mk__f"><span data-zh="卡號（管理員填）">Card number (admin)</span>
+          <input name="no" type="number" min="1" max="99999" inputmode="numeric" placeholder="12">
+          <small data-zh="顯示為 M-012">Shown as M-012</small>
+        </label>
+      </fieldset>
+
+      <fieldset class="mk__set">
+        <legend><b>02</b> <span data-zh="你是誰">You</span></legend>
+        <label class="mk__f mk__f--wide"><span data-zh="暱稱 *">Nickname *</span><input name="nickname" maxlength="24" placeholder="Bolt"></label>
+        <label class="mk__f"><span data-zh="名字（英文）">Name (English)</span><input name="name.en" maxlength="48"></label>
+        <label class="mk__f"><span data-zh="名字（中文）">Name (Chinese)</span><input name="name.zh" maxlength="24"></label>
+        <label class="mk__f"><span data-zh="職位（英文）">Role (English)</span><input name="role.en" maxlength="48" placeholder="Mechanical · Driver"></label>
+        <label class="mk__f"><span data-zh="職位（中文）">Role (Chinese)</span><input name="role.zh" maxlength="24" placeholder="機構組 · 操作手"></label>
+        <label class="mk__f"><span data-zh="代名詞（可選）">Pronouns (optional)</span><input name="pronouns" maxlength="20" placeholder="she/her"></label>
+        <label class="mk__f"><span data-zh="加入年份">Joined in</span><select name="since" id="since"></select></label>
+        <label class="mk__f mk__f--wide"><span data-zh="自我介紹（英文）">About you (English)</span><textarea name="bio.en" rows="3" maxlength="220"></textarea></label>
+        <label class="mk__f mk__f--wide"><span data-zh="自我介紹（中文）">About you (Chinese)</span><textarea name="bio.zh" rows="3" maxlength="120"></textarea></label>
+      </fieldset>
+
+      <fieldset class="mk__set">
+        <legend><b>03</b> <span data-zh="外觀">Look</span></legend>
+        <div class="mk__f mk__f--wide" role="radiogroup" aria-labelledby="style-l">
+          <span id="style-l" data-zh="卡片風格">Card style</span>
+          <div class="mk__styles" id="styles"></div>
+        </div>
+        <div class="mk__f mk__f--wide" role="radiogroup" aria-labelledby="av-l">
+          <span id="av-l" data-zh="頭像">Picture</span>
+          <div class="mk__seg" id="avatars">
+            <label><input type="radio" name="avatar" value="monogram"><span data-zh="字母">Initial</span></label>
+            <label><input type="radio" name="avatar" value="hex"><span data-zh="Hex 像素">Hex pixel</span></label>
+            <label><input type="radio" name="avatar" value="crest"><span data-zh="隊徽">Crest</span></label>
+            <label><input type="radio" name="avatar" value="photo"><span data-zh="照片">Photo</span></label>
+          </div>
+        </div>
+        <label class="mk__f mk__f--wide" id="photo-f" hidden><span data-zh="照片檔名">Photo file name</span>
+          <input name="photo" maxlength="64" spellcheck="false" placeholder="bolt.webp">
+          <small data-zh="把方形照片（至少 400 × 400）交給管理員，放在 m/avatars/ 資料夾。">Send a square photo (at least 400 × 400) to an admin; it goes in the m/avatars/ folder.</small>
+        </label>
+      </fieldset>
+
+      <fieldset class="mk__set">
+        <legend><b>04</b> <span data-zh="聯絡方式">Links</span></legend>
+        <ul class="mk__rows" id="links"></ul>
+        <button class="mk__btn mk__btn--ghost mk__add" type="button" id="add-link" data-zh="＋ 新增連結">+ Add a link</button>
+        <p class="mk__help" data-zh="LINE：填 LINE ID 時，要在 LINE 的隱私設定打開「允許利用 ID 加入好友」；或貼上 LINE 的加好友連結。Discord：使用者名稱只能複製（Discord 沒有公開個人頁）。">LINE: with a LINE ID, turn on “Allow others to add me by ID” in LINE’s privacy settings, or paste your add-friend link. Discord: a username can only be copied (Discord has no public profile page).</p>
+      </fieldset>
+
+      <fieldset class="mk__set">
+        <legend><b>05</b> <span data-zh="更多（可選）">More (optional)</span></legend>
+        <ul class="mk__rows" id="more"></ul>
+        <button class="mk__btn mk__btn--ghost mk__add" type="button" id="add-more" data-zh="＋ 新增一行">+ Add a line</button>
+        <p class="mk__help" data-zh="例如：最喜歡的零件、可以問我、比賽時的位置。">For example: favourite part, ask me about, where to find me at events.</p>
+      </fieldset>
+
+      <p class="mk__reset"><button class="mk__btn mk__btn--text" type="button" id="reset" data-zh="清空表單">Clear the form</button></p>
+    </form>
+
+    <aside class="mk__side" aria-label="Preview and files">
+      <div class="mk__pvbar">
+        <p class="mk__label" data-zh="預覽">Preview</p>
+        <div class="mk__seg mk__seg--sm" id="pv-lang" role="radiogroup" aria-label="Preview language">
+          <label><input type="radio" name="pv-lang" value="en" checked><span>EN</span></label>
+          <label><input type="radio" name="pv-lang" value="zh"><span>中文</span></label>
+        </div>
+        <div class="mk__seg mk__seg--sm" id="pv-status" role="radiogroup" aria-label="Preview workshop status">
+          <label><input type="radio" name="pv-status" value="soon" checked><span data-zh="狀態：待接入">Status: soon</span></label>
+          <label><input type="radio" name="pv-status" value="in"><span data-zh="在">In</span></label>
+          <label><input type="radio" name="pv-status" value="out"><span data-zh="不在">Out</span></label>
+        </div>
+      </div>
+      <div class="mcp mcp--preview" id="preview" data-style="drawing"></div>
+
+      <section class="mk__out" aria-labelledby="out-h">
+        <h2 class="mk__oh" id="out-h"><b>06</b> <span data-zh="發布與製作">Publish and make</span></h2>
+        <ul class="mk__problems" id="problems" aria-live="polite"></ul>
+
+        <div class="mk__block">
+          <p class="mk__label" data-zh="你的卡片連結">Your card link</p>
+          <p class="mk__link"><code id="url">—</code></p>
+          <p class="mk__btns"><button class="mk__btn" type="button" data-need="id" id="copy-url" data-zh="複製連結">Copy link</button><a class="mk__btn mk__btn--ghost" id="open-url" target="_blank" rel="noopener" data-zh="開啟">Open</a></p>
+          <p class="mk__note" id="base-note" hidden></p>
+        </div>
+
+        <div class="mk__block">
+          <p class="mk__label" data-zh="1 · 成員資料（交給管理員）">1 · Entry for members.js (send to an admin)</p>
+          <pre class="mk__code" id="entry"></pre>
+          <p class="mk__btns"><button class="mk__btn" type="button" data-need="ok" id="copy-entry" data-zh="複製資料">Copy entry</button><button class="mk__btn mk__btn--ghost" type="button" data-need="ok" id="dl-entry" data-zh="下載">Download</button></p>
+        </div>
+
+        <div class="mk__block mk__block--qr">
+          <div class="mk__qr" id="qr"></div>
+          <div>
+            <p class="mk__label" data-zh="2 · QR 碼">2 · QR code</p>
+            <p class="mk__note" data-zh="印在卡片背面或徽章上，給沒有 NFC 的手機掃描。">For the back of the card or the badge, for phones without NFC.</p>
+            <p class="mk__btns"><button class="mk__btn mk__btn--ghost" type="button" data-need="id" id="dl-qr-svg">SVG</button><button class="mk__btn mk__btn--ghost" type="button" data-need="id" id="dl-qr-png">PNG</button></p>
+          </div>
+        </div>
+
+        <div class="mk__block">
+          <p class="mk__label" data-zh="3 · 寫入 NFC 徽章">3 · Write the NFC pin</p>
+          <p class="mk__btns" id="nfc-web" hidden><button class="mk__btn" type="button" data-need="id" id="nfc-write" data-zh="寫入 NFC 標籤">Write to an NFC tag</button></p>
+          <p class="mk__note" id="nfc-state" aria-live="polite"></p>
+          <ol class="mk__steps" id="nfc-steps">
+            <li data-zh="使用 NTAG213 或 NTAG215 標籤（25 mm 圓形貼紙最好藏在徽章背面）。">Use an NTAG213 or NTAG215 tag (a 25 mm round sticker hides behind a badge).</li>
+            <li data-zh="在 Android 的 Chrome 開這一頁，按「寫入 NFC 標籤」，把標籤靠近手機背面。">On Android, open this page in Chrome, press “Write to an NFC tag” and hold the tag to the back of the phone.</li>
+            <li data-zh="iPhone 或其他瀏覽器：用 NFC Tools App → 寫入 → 新增記錄 → 網址 → 貼上連結 → 寫入。">iPhone or other browsers: in the NFC Tools app, choose Write → Add a record → URL, paste the link, then Write.</li>
+            <li data-zh="先用另一支手機嗶一下確認。確定沒問題再考慮鎖定標籤（鎖定後無法再改）。">Tap it with another phone to check. Only lock the tag once it works (a locked tag can’t be changed).</li>
+          </ol>
+        </div>
+
+        <div class="mk__block">
+          <p class="mk__label" data-zh="4 · 製作檔案">4 · Print and cut files</p>
+          <ul class="mk__files">
+            <li><button class="mk__btn mk__btn--ghost" type="button" data-need="id" id="dl-card"><span data-zh="卡片正面 SVG">Card face SVG</span></button><small data-zh="CR80 85.6 × 54 mm，含 2 mm 出血，給卡片印表機或印刷廠">CR80 85.6 × 54 mm with 2 mm bleed, for a card printer or print shop</small></li>
+            <li><button class="mk__btn mk__btn--ghost" type="button" data-need="id" id="dl-pin"><span data-zh="徽章 SVG">Pin face SVG</span></button><small data-zh="58 mm 徽章機用，裁切圓 70 mm">For a 58 mm button maker, 70 mm cut circle</small></li>
+            <li><button class="mk__btn mk__btn--ghost" type="button" data-need="id" id="dl-dxf"><span data-zh="雷射 DXF">Laser DXF</span></button><small data-zh="雷射切割 / CNC：外框、鑰匙圈孔、雕刻 QR 與文字、NFC 凹槽">Laser cutter / CNC: outline, keyring hole, engraved QR and text, NFC pocket</small></li>
+          </ul>
+          <p class="mk__note" data-zh="SVG 可以用 Illustrator 開啟。送印前請先把文字轉外框。">The SVGs open in Illustrator. Convert the text to outlines before printing.</p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="mk__foot"><p data-zh="成員卡設計與製作：cat 與 Claude">Member cards by cat &amp; Claude</p></footer>
+  <div class="mcp__toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

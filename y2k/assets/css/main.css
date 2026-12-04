@@ -1382,7 +1382,7 @@ html[data-lang="zh-Hant"] .cta__title { font-size: clamp(32px, 4.8cqi, 64px); }
 .helper .win__ctl button:active { box-shadow: inset 1px 1px 0 #525a8c, inset -1px -1px 0 #ffffff; }
 .helper__body { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: end; padding: 12px; background: var(--bg); }
 .helper__hex { padding: 0; border: 0; background: none; cursor: pointer; }
-.helper__hex svg { display: block; width: 84px; height: auto; }
+.helper__hex :is(svg, img) { display: block; width: 84px; height: auto; }
 .helper__hex:focus-visible { outline: 1px dotted var(--text); outline-offset: 2px; }
 .helper__tip {
   position: relative; margin: 0; padding: 10px 12px;
@@ -1405,7 +1405,7 @@ html[data-lang="zh-Hant"] .helper__btns .btn { font: 700 13px/1 var(--f-body); l
   border: 0; cursor: pointer; background: var(--face);
   box-shadow: var(--bevel-out), 0 0 0 1px var(--ink), var(--drop);
 }
-.helper__tray svg { display: block; width: 100%; height: 100%; }
+.helper__tray :is(svg, img) { display: block; width: 100%; height: 100%; }
 .helper__tray:active { box-shadow: var(--bevel-in), 0 0 0 1px var(--ink); transform: translate(1px, 1px); }
 @media (max-width: 900px) { .helper, .helper__tray { bottom: calc(68px + env(safe-area-inset-bottom)); } }
 @media print { .helper, .helper__tray { display: none; } }

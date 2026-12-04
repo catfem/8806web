@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Member card · FRC 8806</title>
+  <!-- The page NFC pin cards and their QR codes open (m/?u=<id>). Not linked from the site, not indexed. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#121316">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/card.css">
+  <script>
+    (function () {
+      var d = document.documentElement, l;
+      var q = /[?&]lang=(zh|en)/i.exec(location.search);
+      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
+      if (l !== 'zh-Hant' && l !== 'en') l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      d.setAttribute('data-lang', l);
+      d.lang = l;
+    })();
+  </script>
+  <script type="module" src="js/page.js"></script>
+</head>
+<body>
+  <div class="mcp" id="page" data-style="drawing">
+    <nav class="mcp__top" aria-label="FRC 8806">
+      <a class="mcp__home" href="../"><img src="../assets/img/logo-160.webp" width="20" height="20" alt=""><span id="home-t">FRC 8806 · OLPDL</span></a>
+      <button class="mcp__lang" id="lang" type="button">中文</button>
+    </nav>
+    <p class="mcp__inapp" id="inapp" hidden></p>
+    <main class="mcp__main" id="card">
+      <noscript><p style="padding:20px;border:1px solid #2c2e33">This member card needs JavaScript. · 成員卡需要啟用 JavaScript。</p></noscript>
+    </main>
+    <footer class="mcp__foot"><p id="credit">Member cards by cat &amp; Claude</p></footer>
+  </div>
+  <dialog class="mcq" id="qr" aria-label="QR code"></dialog>
+  <div class="mcp__toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

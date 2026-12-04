@@ -65,7 +65,7 @@ function init() {
   const tray = document.createElement('button');
   tray.type = 'button';
   tray.className = 'helper__tray';
-  tray.innerHTML = hexSVG('idle').replace(/viewBox="[^"]*"/, 'viewBox="5 1 24 24"');
+  tray.innerHTML = hexSVG('idle').replace(/viewBox="[^"]*"/, 'viewBox="5 1 24 24"'); // the built-in sprite: just the face
   document.body.append(win, tray);
 
   const hex = animateHex($('.helper__hex', win));
