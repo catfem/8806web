@@ -1,0 +1,234 @@
+# Running the website: a guide for the marketing team
+
+This guide is for whoever keeps the website up to date. **You don't need to know how to code.** Almost
+everything you will change is text and numbers in one file, `assets/js/data.js`, and you can edit it in
+your web browser on GitHub.
+
+The site: **https://8806web.ctze.workers.dev/** (add `?lang=zh` for Chinese).
+
+Contents
+
+1. [How the site works, in one minute](#1-how-the-site-works-in-one-minute)
+2. [Make a change on GitHub](#2-make-a-change-on-github)
+3. [The rules of `data.js`](#3-the-rules-of-datajs)
+4. [Drafts: prepare now, publish later](#4-drafts-prepare-now-publish-later)
+5. [Facts to confirm before the site is official](#5-facts-to-confirm-before-the-site-is-official)
+6. [Every month](#6-every-month)
+7. [The sponsor sheet](#7-the-sponsor-sheet)
+8. [Getting found on Google](#8-getting-found-on-google)
+9. [Visitor numbers](#9-visitor-numbers)
+10. [Where things are](#10-where-things-are)
+11. [If something breaks](#11-if-something-breaks)
+
+---
+
+## 1. How the site works, in one minute
+
+* The website is a folder of files in this GitHub repository. There is no database and no admin page.
+* **Cloudflare** watches the `main` branch. About a minute after something changes on `main`, the live
+  site is updated by itself.
+* The facts (results, budget, sponsors, outreach events, news, contact details) live in
+  **`assets/js/data.js`**. The pages read that file, so one edit there updates the home page, the counts
+  in the headline, the sponsor sheet and the search-engine data together.
+* The page text (headlines, paragraphs) lives in `index.html`. Each piece of text has its English inside
+  the tag and its Chinese in a `data-zh="…"` attribute right next to it. Change both.
+
+## 2. Make a change on GitHub
+
+You need a GitHub account with access to this repository (ask the person who looks after it).
+
+1. Open the repository on github.com and click your way to the file, for example `assets` → `js` →
+   `data.js`.
+2. Click the **pencil** icon (*Edit this file*) at the top right of the file.
+3. Make your change. **Ctrl + F** (⌘ + F on a Mac) finds text in the file.
+4. Click **Commit changes…** (green button).
+5. Write a short message that says what you changed, e.g. *Add March outreach event*.
+6. Choose **Create a new branch for this commit and start a pull request**, then **Propose changes**, then
+   **Create pull request**.
+7. Ask a second person to look at the pull request (the *Files changed* tab shows exactly what changed in
+   red and green). When it looks right, they click **Merge pull request**.
+8. Wait a minute or two, then open the live site and check your change. Refresh with **Ctrl + Shift + R**
+   so the browser doesn't show an old copy.
+
+> **Why a pull request and not a direct edit?** A second pair of eyes catches typos, and if something
+> goes wrong the whole change can be undone with one button (see [If something breaks](#11-if-something-breaks)).
+
+## 3. The rules of `data.js`
+
+`data.js` is a JavaScript file, so it is a little strict. Copy an entry that already works and change the
+words inside it; don't type the structure from scratch.
+
+An outreach event looks like this:
+
+```js
+  { date: '2026-06-06', t: { en: 'Outreach booth in Kaohsiung', zh: '高雄擺攤推廣' } },
+```
+
+* **Text goes between straight quotes** `'…'`. Don't paste from Word or LINE without checking: they turn
+  quotes into curly ones (`‘ ’ “ ”`) that break the file.
+* If your English text needs an apostrophe, write it as `’` (a curly one, inside the straight quotes) or
+  as `\'`: `'We\'re ready'` or `'We’re ready'`.
+* **Every entry ends with a comma** `,` after its closing `}`.
+* Use the **English comma and colon** in the code (`,` `:`). Chinese full-width ones (`，` `：`) are fine
+  *inside* the quotes, never outside them.
+* **Dates** are `'YYYY-MM-DD'`, e.g. `'2026-03-21'`.
+* **Money and counts** are plain numbers without quotes and without commas: `150000` or `150_000` (the
+  underscore is allowed and easier to read). Never `150,000`.
+* **Every text has both languages**: `{ en: '…', zh: '…' }`.
+* Lines starting with `//` are notes for people; the site ignores them. Read them: they explain each part.
+
+If the page goes blank or a section disappears after your change, a comma or a quote is almost always
+the reason. Compare your line with the one above it, or undo the change (section 11).
+
+## 4. Drafts: prepare now, publish later
+
+Some parts of the site are **drafts**: they have `draft: true` and are **hidden on the live site**. To see
+them, add **`?draft`** to the address:
+
+* Home page with drafts: https://8806web.ctze.workers.dev/?draft
+* Sponsor sheet with drafts: https://8806web.ctze.workers.dev/sponsor/?draft
+* Both in Chinese: `…/?lang=zh&draft`
+
+Drafts are marked with a yellow **Draft · preview only** stamp so nobody mistakes them for the real thing.
+To publish a draft, delete the `draft: true,` line (or change it to `draft: false,`). Only publish when
+the team has agreed on the content.
+
+| Draft | What it shows | Before publishing |
+|---|---|---|
+| `LEVELS` | Sponsor levels (Supporter, Bronze, Silver, Gold, Title partner) under *What your brand gets*, the level a pledge reaches in the pledge builder, and the levels table on the sponsor sheet | **The amounts and benefits are only a suggestion from the website build.** Agree them with the team leaders and the teacher, then edit `from:` (the NT$ amount where each level starts), the names and the benefits. |
+| `FUNDRAISING` | A *raised so far* bar in the sponsor section and on the sponsor sheet | Fill in `raised` (NT$ received or promised so far, in-kind gifts at their value) and `updated` (today's date). `goal` is empty (`null`) to use the budget's build total (NT$3,650,000); put a number there to use another goal. |
+| A season in `SEASONS` | Results that aren't confirmed yet | Check them on [The Blue Alliance](https://www.thebluealliance.com/team/8806) or FRC Events first. |
+
+## 5. Facts to confirm before the site is official
+
+The site was built from the team's 2025 sponsorship proposal and public records. These are the things
+only the team can confirm. Tick them off, then switch off the concept notice (the last row).
+
+| ✓ | What | Where | What to do |
+|---|---|---|---|
+| ☐ | **Budget totals don't match the proposal.** The line items add up to NT$11,650,000 (NT$3,650,000 without travel), but the proposal says NT$11,570,000 / NT$3,570,000 | `BUDGET` in `data.js` | Find the line that is NT$80,000 off and fix it. The site adds up the lines itself. |
+| ☐ | **Team e-mail** | `SITE.email` | Add the team's address. It switches on the e-mail buttons. |
+| ☐ | **Facebook** is a search link, not the team's page | `SITE.facebook` | Paste the Facebook page's address. |
+| ☐ | **Sponsorship proposal PDF** | `SITE.proposalUrl` | Upload the PDF into `assets/` (on GitHub: *Add file → Upload files*), then set e.g. `'assets/proposal-2027.pdf'`. A download button appears. |
+| ☐ | **2026 sponsors** (the list is from 2025 materials) | `SPONSORS` | Replace with the current list. It appears on the home page, the sponsor sheet and in Google's data. |
+| ☐ | **2026 photo** for the results | `SEASONS`, the 2026 entry, `img: ''` | Upload a photo (about 1200 px wide, `.webp` or `.jpg`) into `assets/img/` and put its file name in `img`. |
+| ☐ | **2026 team exchanges** | `EXCHANGES` | Add them (copy an existing line). |
+| ☐ | **Number of students** (45) | `SITE.students` **and** the text in `index.html` (search it for `45`) | Change both. |
+| ☐ | **Sponsor levels** | `LEVELS` | See section 4. |
+| ☐ | **Fundraising progress** | `FUNDRAISING` | See section 4. |
+| ☐ | **Visitor numbers** | `SITE.analytics` | See section 9. |
+| ☐ | **Concept notice** in the footer ("Concept site … not an official team page") | `SITE.conceptNotice` | When everything above is done and the team adopts the site, set it to `false`. |
+
+## 6. Every month
+
+A site that hasn't changed in months looks like a team that has stopped. Fifteen minutes a month is
+enough:
+
+* **Add one news item** to `NEWS` in `data.js`: a result, a build milestone, a new sponsor, a visit. The
+  newest three show in the *Latest* row at the top of the home page. Outreach events and press coverage
+  appear there by themselves, so don't add those twice.
+
+  ```js
+  export const NEWS = [
+    { date: '2027-01-12', link: '#robot', t: { en: 'Our 2027 robot drives for the first time', zh: '2027 賽季機器人首次試車' } },
+    { date: '2026-10-26', link: 'shop/', t: { en: '8806 Supply, our team shop, is online', zh: '隊伍商店 8806 Supply 正式上線' } },
+  ];
+  ```
+
+  `link` is optional: a section of the home page (`'#results'`, `'#robot'`, `'#impact'`, `'#sponsor'`), a
+  page (`'shop/'`, `'sponsor/'`) or a full address (`'https://www.instagram.com/p/…'`).
+* **Add outreach events** to `OUTREACH` and **press** to `MEDIA` as they happen.
+* **Update the fundraising bar** (`raised` and `updated` in `FUNDRAISING`) when money comes in.
+* **Post the link.** Put the site in the Instagram bio, and link it when you post results. Use
+  `…/?lang=zh` for Chinese-speaking readers.
+
+## 7. The sponsor sheet
+
+**https://8806web.ctze.workers.dev/sponsor/** is the whole pitch on one A4 page: results, what sponsors
+get, levels (once published), where the money goes, contact details and a QR code to the site. It is
+built from `data.js`, so it is always as up to date as the website. The home page links to it from the
+contact block (*One-page sponsor sheet*).
+
+* **To make a PDF** for an e-mail: open the sheet, press **Print / Save as PDF**, choose **Save as PDF**,
+  paper **A4**, margins **None**. Do it in Chinese with the 中文 button first, or open `…/sponsor/?lang=zh`.
+* **To print** for a meeting or a booth: the same button, on a real printer.
+* Never send a sheet with the yellow **Draft** stamp on it: that version contains figures the team hasn't
+  agreed yet.
+
+## 8. Getting found on Google
+
+The site already does the technical part: each page tells search engines its address in English and
+Chinese, the team's name, school, awards and social links are written as structured data (what Google
+uses for its information panel), and there is a list of every page at
+[`/sitemap.xml`](https://8806web.ctze.workers.dev/sitemap.xml). What's left needs a person:
+
+1. **Tell Google the site exists.** Go to [Google Search Console](https://search.google.com/search-console),
+   *Add property* → **URL prefix** → `https://8806web.ctze.workers.dev/`. To verify, choose *HTML tag*,
+   copy the `<meta name="google-site-verification" …>` line and add it to the `<head>` of `index.html`
+   (anywhere **above** the `<!-- seo:start` line). Merge it, wait two minutes, click *Verify*.
+2. In Search Console, open **Sitemaps**, type `sitemap.xml` and click *Submit*.
+3. Do the same at [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import the Google
+   setup in one click). Bing also feeds other search engines.
+4. **Get linked.** Search engines trust a site that others link to. Ask for a link from the school's
+   website, sponsors' websites ("teams we support"), The Blue Alliance team page (the team's *website*
+   field) and FRC Events, and put it in every Instagram and Facebook bio.
+5. Give it time: a new site usually takes a few weeks to appear for "FRC 8806".
+
+**A real domain later.** `8806web.ctze.workers.dev` works, but a short domain of the team's own (for
+example `frc8806.org`) is easier to remember and better for search. When the team gets one:
+
+1. In Cloudflare, add the domain to the Worker *8806web* (**Workers & Pages → 8806web → Settings →
+   Domains & Routes → Add → Custom domain**).
+2. Change `url` in `SITE` (in `data.js`) to the new address, ending with `/`.
+3. Ask whoever maintains the code (or Claude Code) to run `node tools/seo/build.mjs` and merge the
+   result. It rewrites the sitemap and the search data in every page for the new address.
+4. Add the new address in Search Console and submit its sitemap again.
+
+The old address keeps working.
+
+**Link previews** (the picture and title you see when you paste the link in LINE, Instagram, Facebook or
+Discord) come from `assets/img/og-image.jpg` (1200 × 630). Replace that file to change the picture.
+
+## 9. Visitor numbers
+
+The site can count visitors with **Cloudflare Web Analytics**: no cookies, no personal data, so no cookie
+banner is needed. It is off until you add a token:
+
+1. Log in to the Cloudflare account that hosts the site. Open **Analytics & Logs → Web Analytics** and
+   click **Add a site**. Enter `8806web.ctze.workers.dev`.
+2. Cloudflare shows a short piece of code containing `"token": "…"`. Copy only the long value between
+   the quotes after `token`.
+3. Paste it into `SITE.analytics` in `data.js`: `analytics: 'a1b2c3…',` and merge.
+
+From then on the Web Analytics page shows visits, the pages people read, where they came from
+(Instagram, Google…) and which countries. It also lists addresses that ended on the *page not found*
+page, which is how you spot a broken link printed somewhere.
+
+## 10. Where things are
+
+| To change | Edit |
+|---|---|
+| Results, awards, seasons | `SEASONS` in `assets/js/data.js` |
+| Budget and the parts sponsors can fund | `BUDGET`, `PARTS` in `data.js` |
+| Sponsor levels, fundraising bar, news | `LEVELS`, `FUNDRAISING`, `NEWS` in `data.js` |
+| Outreach events, exchanges, press | `OUTREACH`, `EXCHANGES`, `MEDIA` in `data.js` |
+| Sponsors' names | `SPONSORS` in `data.js` |
+| Instagram, e-mail, Facebook, proposal PDF, site address | `SITE` in `data.js` |
+| Season calendar ("right now: …") | `CALENDAR` in `data.js` |
+| Headlines and paragraphs on the home page | `index.html` (English inside the tag, Chinese in `data-zh`) |
+| Shop products and prices | `assets/js/shop-data.js` |
+| The sponsor sheet's benefit texts | `sponsor/index.html` |
+| The *page not found* page (the black cat) | `404.html` |
+| Photos | `assets/img/` (upload; keep them under about 300 KB) |
+| Member cards | `m/members.js`, see `m/README.md` |
+
+## 11. If something breaks
+
+* **Undo a change:** open the merged pull request on GitHub and click **Revert**, then merge the pull
+  request it creates. The site goes back to how it was a minute later.
+* **A section is empty or the page is blank:** almost always a missing comma or quote in `data.js` (see
+  section 3). Reverting is the quickest fix; then try the change again more carefully.
+* **The change doesn't show:** wait two minutes and refresh with Ctrl + Shift + R. Check that the pull
+  request was merged into `main`, not just opened.
+* **Still stuck:** ask the person who looks after the code, or open Claude Code on this repository and
+  describe what you wanted to change.

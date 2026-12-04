@@ -1,0 +1,7 @@
+# Written by tools/seo/build.mjs. Do not edit by hand.
+User-agent: *
+Disallow: /tools/
+Disallow: /merch/
+Disallow: /docs/
+
+Sitemap: https://8806web.ctze.workers.dev/sitemap.xml

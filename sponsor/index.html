@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sponsor sheet · FRC Team 8806</title>
+  <meta name="description" content="FRC Team 8806 on one page: results, what sponsors get, where the money goes and how to reach us. Print it or save it as a PDF.">
+  <meta name="theme-color" content="#121316">
+  <!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->
+  <meta property="og:url" content="https://8806web.ctze.workers.dev/sponsor/">
+  <meta property="og:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FRC Team 8806 members with their robot and the OLPDL banner">
+  <meta property="og:site_name" content="FRC Team 8806">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta name="twitter:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
+  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/sponsor/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/sponsor/?lang=zh">
+  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/sponsor/">
+  <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href="https://8806web.ctze.workers.dev/sponsor/"+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>
+  <!-- seo:end -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon-64.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="sheet.css">
+
+  <script>
+    // Language before the first paint, as on the home page: ?lang=zh|en, then the saved choice, then the browser.
+    (function () {
+      var d = document.documentElement, l;
+      var q = /[?&]lang=(zh|en)/i.exec(location.search);
+      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
+      if (!l) l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      d.setAttribute('data-lang', l);
+      window.loadCJKFont = function () {
+        if (document.getElementById('font-tc')) return;
+        var f = document.createElement('link');
+        f.id = 'font-tc'; f.rel = 'stylesheet';
+        f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&display=swap';
+        document.head.appendChild(f);
+      };
+      if (l === 'zh-Hant') window.loadCJKFont();
+    })();
+  </script>
+  <script type="module" src="sheet.js"></script>
+</head>
+<body>
+  <!-- The bar above the paper: never printed -->
+  <div class="bar" role="toolbar" aria-label="Sheet tools" data-zh-aria="簡介工具">
+    <a class="bar__back" href="../#sponsor"><span aria-hidden="true">←</span> <span data-zh="回到網站">Back to the website</span></a>
+    <button class="bar__btn" id="lang-toggle" type="button">中文</button>
+    <button class="bar__btn bar__btn--main" id="print" type="button" data-zh="列印 / 存成 PDF">Print / Save as PDF</button>
+  </div>
+  <p class="bar__tip" data-zh="存成 PDF：按「列印」，目的地選「另存為 PDF」，紙張 A4，邊界「無」。">To save a PDF: press Print, choose <b>Save as PDF</b>, paper A4, margins <b>None</b>.</p>
+
+  <main class="sheet" id="sheet">
+    <p class="stamp" id="draft-stamp" hidden data-zh="草稿 · 含未確認內容，請勿寄出">Draft · contains unconfirmed figures, do not send</p>
+
+    <!-- Header -->
+    <header class="head">
+      <div class="head__brand">
+        <span class="head__crest"><img src="../assets/img/mark-white.webp" width="512" height="512" alt="The OLPDL scorpion crest" data-zh-alt="OLPDL 蠍子隊徽"></span>
+        <div>
+          <p class="head__team"><b>FRC 8806</b> OLP<em>DL</em></p>
+          <p class="head__school" data-zh="天主教崇光高級中學 · 台灣新北市 · 2022 新秀">Our Lady of Providence High School · New Taipei City, Taiwan · Rookie 2022</p>
+        </div>
+      </div>
+      <p class="head__doc"><span data-zh="贊助簡介">Sponsor sheet</span><b id="sheet-season"></b></p>
+    </header>
+
+    <!-- Headline and stats -->
+    <section class="intro">
+      <h1 class="intro__title" id="title"></h1>
+      <p class="intro__lead" data-zh="我們是新北市天主教崇光高中的機器人隊。每個賽季，學生親手設計、加工、配線、寫程式，打造一台競賽機器人，帶著它參加世界各地的 FIRST 機器人大賽（FRC）區域賽。你的支持會直接變成機器人、比賽與學生的成長。">We're the robotics team of Our Lady of Providence High School in New Taipei City. Every season our students design, machine, wire and code a competition robot, and take it to <i>FIRST</i> Robotics Competition (FRC) regionals around the world. Your support goes straight into the robot, the trip and the students.</p>
+      <ul class="stats" id="stats"></ul>
+    </section>
+
+    <!-- Results, benefits, budget and levels. Without published levels: results | benefits, then the
+         budget. With levels (LEVELS in data.js, or ?draft): results | budget, then the levels table, which
+         lists every benefit, so the benefit block is left out to keep the sheet on one page. -->
+    <div class="body">
+      <section class="block b-results">
+        <h2 class="block__h"><span>01</span> <b data-zh="戰績">Results</b></h2>
+        <ol class="results" id="results"></ol>
+      </section>
+
+      <section class="block b-gets">
+        <h2 class="block__h"><span>02</span> <b data-zh="贊助夥伴的回饋">What your brand gets</b></h2>
+        <ul class="gets">
+          <li><span>B.01</span><div><b data-zh="機器人曝光">On the robot</b><p data-zh="你的標誌印在機器人上，跟著我們出征每一場區域賽。">Your logo on the robot at every regional we compete in.</p></div></li>
+          <li><span>B.02</span><div><b data-zh="隊服曝光">On team uniforms</b><p data-zh="你的標誌印在隊服上，伴隨隊員出席每一場活動。">Your logo on the uniforms our members wear at every event.</p></div></li>
+          <li><span>B.03</span><div><b data-zh="賽事紀錄影片">Competition recap videos</b><p data-zh="在賽事紀錄影片中特別感謝。">A thank-you in our season recap videos.</p></div></li>
+          <li><span>B.04</span><div><b data-zh="社群感謝文">Social media thank-yous</b><p data-zh="在 Instagram 與 Facebook 發表感謝文。">Thank-you posts on Instagram and Facebook.</p></div></li>
+          <li><span>B.05</span><div><b data-zh="進度回報">Progress reports</b><p data-zh="定期回報進度，並在感謝會上報告整季成果。">Regular updates, and a thank-you ceremony where we report the season.</p></div></li>
+          <li><span>B.06</span><div><b data-zh="共同舉辦教育推廣">Co-branded STEAM outreach</b><p data-zh="與我們共同舉辦 STEAM 教育推廣活動。">Partner with us on STEAM education events in the community.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="block b-money">
+        <h2 class="block__h"><span id="budget-n">03</span> <b data-zh="經費用途">Where the money goes</b> <small id="budget-total"></small></h2>
+        <div class="money">
+          <ol class="bars" id="bars"></ol>
+          <div class="raise" id="raise" hidden></div>
+        </div>
+      </section>
+
+      <section class="block b-levels" id="levels-block" hidden>
+        <h2 class="block__h"><span>03</span> <b data-zh="贊助級距">Sponsor levels</b> <small data-zh="零件認養與器材捐贈都以價值計入">Parts and in-kind gifts count at their value</small></h2>
+        <div class="levels-wrap"><table class="levels" id="levels"></table></div>
+      </section>
+    </div>
+
+    <!-- Contact -->
+    <section class="block contact">
+      <div class="contact__body">
+        <h2 class="block__h"><span>04</span> <b data-zh="聯絡我們">Let's talk</b></h2>
+        <p class="contact__ask" data-zh="選一個級距、認養一個零件，或直接告訴我們你想怎麼合作。">Pick a level, sponsor a part, or tell us what you have in mind.</p>
+        <ul class="contact__list" id="contact"></ul>
+        <p class="contact__thanks" id="thanks"></p>
+      </div>
+      <figure class="contact__qr">
+        <div id="qr"></div>
+        <figcaption data-zh="掃描開啟網站">Scan for the website</figcaption>
+      </figure>
+    </section>
+
+    <!-- Title block, as on a drawing -->
+    <footer class="tb">
+      <span><b data-zh="隊伍">Team</b> FRC 8806 · OLPDL</span>
+      <span><b data-zh="圖面">Sheet</b> <i data-zh="贊助簡介 · 1/1">Sponsor · 1/1</i></span>
+      <span><b data-zh="版次">Rev</b> <i id="rev"></i></span>
+      <span><b data-zh="日期">Date</b> <i id="date"></i></span>
+    </footer>
+  </main>
+</body>
+</html>

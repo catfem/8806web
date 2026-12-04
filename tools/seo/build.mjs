@@ -1,0 +1,168 @@
+#!/usr/bin/env node
+// Search-engine and link-preview files, built from assets/js/data.js and assets/js/shop-data.js.
+//
+//   node tools/seo/build.mjs
+//
+// Run it after changing SITE.url (the site's address), and now and then after big content changes. It
+//   * writes sitemap.xml and robots.txt at the root of the site, and
+//   * rewrites the block between <!-- seo:start --> and <!-- seo:end --> in the head of each page below:
+//     the address search engines should list (canonical), the Chinese version (hreflang), the share
+//     preview (og:url, og:image with the full address) and, on the home page, the team's structured
+//     data (what Google shows in its knowledge panel: name, school, awards, social links).
+// Edit text in data.js or the pages, not inside the seo block: the next run overwrites the block.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { SITE, SPONSORS } from '../../assets/js/data.js';
+import { SEASONS, awardsOf, COUNTS } from '../../assets/js/derived.js';
+import { PRODUCTS } from '../../assets/js/shop-data.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const BASE = SITE.url.endsWith('/') ? SITE.url : SITE.url + '/';
+if (!/^https:\/\/[^/]+\//.test(BASE)) throw new Error(`SITE.url in data.js must be a full https:// address, not "${SITE.url}"`);
+const abs = (path) => BASE + path;
+const zhUrl = (url) => url + (url.includes('?') ? '&' : '?') + 'lang=zh';
+const x = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const today = new Date().toISOString().slice(0, 10);
+// The date a file last changed in git (falls back to today outside a git checkout).
+const changed = (...files) => {
+  try {
+    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], { cwd: ROOT, encoding: 'utf8' }).trim();
+    return d || today;
+  } catch { return today; }
+};
+
+// ------------------------------------------------------------------ pages
+// path: the page's address below SITE.url. image: its share picture (1200 × 630 is best).
+const PAGES = [
+  { file: 'index.html', path: '', image: 'assets/img/og-image.jpg', w: 1200, h: 630, home: true,
+    alt: 'FRC Team 8806 members with their robot and the OLPDL banner', data: ['assets/js/data.js'] },
+  { file: 'shop/index.html', path: 'shop/', image: 'assets/img/shop/collection-1000.webp',
+    alt: 'The 8806 Supply collection', data: ['assets/js/shop-data.js'] },
+  { file: 'sponsor/index.html', path: 'sponsor/', image: 'assets/img/og-image.jpg', w: 1200, h: 630,
+    alt: 'FRC Team 8806 members with their robot and the OLPDL banner', data: ['assets/js/data.js', 'sponsor/sheet.js'] },
+  // One page for every product (?item=…): shop.js sets its own address and product data.
+  { file: 'shop/product.html', dynamic: true, image: 'assets/img/shop/collection-1000.webp' },
+  // The bag holds nothing for a search engine to show.
+  { file: 'shop/bag.html', noindex: true, image: 'assets/img/shop/collection-1000.webp' },
+];
+
+// ------------------------------------------------------------------ structured data (home page)
+const team = {
+  '@type': 'SportsTeam',
+  '@id': abs('#team'),
+  name: 'FRC Team 8806',
+  alternateName: ['FRC 8806', 'Team 8806', 'OLPDL', 'Our Lady of Providence Dream League', 'FRC 8806 崇光高中機器人隊'],
+  url: BASE,
+  logo: abs('assets/img/logo-640.webp'),
+  image: abs('assets/img/og-image.jpg'),
+  sport: 'FIRST Robotics Competition',
+  foundingDate: '2021',
+  description: `High-school robotics team from Our Lady of Providence High School, New Taipei City, Taiwan: ${COUNTS.awards} FRC awards in ${COUNTS.seasons} seasons, ${COUNTS.regionals} regionals.`,
+  location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'New Taipei City', addressCountry: 'TW' } },
+  parentOrganization: {
+    '@type': 'HighSchool',
+    name: 'Our Lady of Providence High School',
+    alternateName: '天主教崇光高級中學',
+    address: { '@type': 'PostalAddress', addressLocality: 'New Taipei City', addressCountry: 'TW' },
+  },
+  award: [...SEASONS].sort((a, b) => b.year - a.year)
+    .flatMap((s) => awardsOf(s).map((a) => `${s.year} ${a.en}${a.at ? `, ${a.at.en}` : ''}`)),
+  sponsor: SPONSORS.filter((s) => s.en !== 'Our Lady of Providence High School').map((s) => ({ '@type': 'Organization', name: s.en })),
+  sameAs: [
+    `https://www.instagram.com/${SITE.instagram}/`,
+    SITE.tba, SITE.frcEvents, SITE.github,
+    /facebook\.com\/search/.test(SITE.facebook || '') ? '' : SITE.facebook, // a search link is not the team's page
+  ].filter(Boolean),
+};
+const website = {
+  '@type': 'WebSite',
+  '@id': abs('#website'),
+  name: 'FRC Team 8806',
+  alternateName: ['FRC 8806', 'OLPDL'],
+  url: BASE,
+  inLanguage: ['en', 'zh-Hant'],
+  publisher: { '@id': abs('#team') },
+};
+const jsonLd = (obj) => JSON.stringify({ '@context': 'https://schema.org', '@graph': obj }, null, 2)
+  .replace(/</g, '\\u003c').split('\n').map((l) => '  ' + l).join('\n');
+
+// ------------------------------------------------------------------ head blocks
+// The canonical address follows ?lang=zh, so the Chinese version is listed as its own page. It is set
+// by a line of script because the same HTML file serves both languages.
+const canonicalScript = (url) =>
+  `  <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href=${JSON.stringify(url)}+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>`;
+
+function block(page) {
+  const L = [];
+  if (page.noindex) {
+    L.push('  <meta name="robots" content="noindex, follow">', `  <meta property="og:image" content="${x(abs(page.image))}">`);
+  } else if (page.dynamic) {
+    L.push(`  <meta property="og:image" content="${x(abs(page.image))}">`, '  <meta property="og:site_name" content="FRC Team 8806">');
+    L.push('  <meta property="og:locale" content="en_US">', '  <meta property="og:locale:alternate" content="zh_TW">');
+    L.push('  <!-- the canonical address and Product data are set per item by assets/js/shop.js -->');
+  } else {
+    const url = abs(page.path);
+    L.push(
+      `  <meta property="og:url" content="${x(url)}">`,
+      `  <meta property="og:image" content="${x(abs(page.image))}">`,
+      ...(page.w ? [`  <meta property="og:image:width" content="${page.w}">`, `  <meta property="og:image:height" content="${page.h}">`] : []),
+      `  <meta property="og:image:alt" content="${x(page.alt)}">`,
+      '  <meta property="og:site_name" content="FRC Team 8806">',
+      '  <meta property="og:locale" content="en_US">',
+      '  <meta property="og:locale:alternate" content="zh_TW">',
+      `  <meta name="twitter:image" content="${x(abs(page.image))}">`,
+      `  <link rel="alternate" hreflang="en" href="${x(url)}">`,
+      `  <link rel="alternate" hreflang="zh-Hant" href="${x(zhUrl(url))}">`,
+      `  <link rel="alternate" hreflang="x-default" href="${x(url)}">`,
+      canonicalScript(url),
+    );
+    if (page.home) L.push('  <script type="application/ld+json">', jsonLd([team, website]), '  </script>');
+  }
+  return L.join('\n');
+}
+
+const START = '<!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->';
+for (const page of PAGES) {
+  const file = join(ROOT, page.file);
+  const html = readFileSync(file, 'utf8');
+  const re = /<!-- seo:start[^>]*-->[\s\S]*?<!-- seo:end -->/;
+  if (!re.test(html)) throw new Error(`${page.file} has no <!-- seo:start --> … <!-- seo:end --> block in its head`);
+  const out = html.replace(re, `${START}\n${block(page)}\n  <!-- seo:end -->`);
+  if (out !== html) writeFileSync(file, out);
+  console.log(`${out === html ? 'unchanged' : 'updated  '}  ${page.file}`);
+}
+
+// ------------------------------------------------------------------ sitemap.xml
+const entries = [
+  ...PAGES.filter((p) => !p.dynamic && !p.noindex).map((p) => ({ url: abs(p.path), lastmod: changed(p.file, ...p.data), pri: p.home ? '1.0' : '0.8' })),
+  ...PRODUCTS.map((p) => ({ url: abs(`shop/product?item=${encodeURIComponent(p.id)}`), lastmod: changed('shop/product.html', 'assets/js/shop-data.js'), pri: '0.5' })),
+];
+const urlEntry = (loc, e) => `  <url>
+    <loc>${x(loc)}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+    <priority>${e.pri}</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="${x(e.url)}"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="${x(zhUrl(e.url))}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${x(e.url)}"/>
+  </url>`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Written by tools/seo/build.mjs. Do not edit by hand. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.flatMap((e) => [urlEntry(e.url, e), urlEntry(zhUrl(e.url), e)]).join('\n')}
+</urlset>
+`;
+writeFileSync(join(ROOT, 'sitemap.xml'), sitemap);
+console.log(`wrote      sitemap.xml (${entries.length * 2} addresses)`);
+
+// ------------------------------------------------------------------ robots.txt
+writeFileSync(join(ROOT, 'robots.txt'), `# Written by tools/seo/build.mjs. Do not edit by hand.
+User-agent: *
+Disallow: /tools/
+Disallow: /merch/
+Disallow: /docs/
+
+Sitemap: ${abs('sitemap.xml')}
+`);
+console.log('wrote      robots.txt');

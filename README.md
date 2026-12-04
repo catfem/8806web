@@ -2,7 +2,9 @@
 
 example for dropshipping to FRC 8806 marketing deparatment. ( yes is mocking but for educational purpose)
 
-A concept fundraising website for **FRC Team 8806 — Our Lady of Providence Dream League (OLPDL)**, built from the team's 2025 sponsorship proposal. It's a static site with no build step: open it, edit it, and host it anywhere (GitHub Pages works out of the box).
+A concept fundraising website for **FRC Team 8806 — Our Lady of Providence Dream League (OLPDL)**, built from the team's 2025 sponsorship proposal. It's a static site with no build step: open it, edit it, and host it anywhere. It runs on Cloudflare Workers at **https://8806web.ctze.workers.dev/**.
+
+**Keeping it up to date?** Start with [`docs/MARKETING.md`](docs/MARKETING.md), the guide for the marketing team: editing on GitHub without code, drafts, the facts still to confirm, the monthly routine, the sponsor sheet, getting found on Google and visitor numbers.
 
 ## What's on the page
 
@@ -10,14 +12,14 @@ The page is ordered by the questions a sponsor asks: *are they good → what do 
 
 | # | Section | What it does |
 |---|---|---|
-| 1 | **Hero** (`#top`) | Proof and the ask in five seconds, centred like a product launch page: the crest as *Detail A* of the drawing (a navy disc in a dash-dot ring with centre-line stubs, on a centre line across the column, with a leader to a "Detail A · Crest" callout), the `8806` badge with the OLPDL wordmark, the headline "11 awards. 5 seasons. Built by 45 students." (counts computed from `data.js`), three square buttons (Sponsor 8806 → pledge, What sponsors get, Instagram), a mono caption, the current supporters as a cell row, the press line, and a full-width four-number scoreboard (awards · regionals and where · the newest season · outreach events). No photo and no 3D here, so the hero loads nothing heavy. |
+| 1 | **Hero** (`#top`) | Proof and the ask in five seconds, centred like a product launch page: the crest as *Detail A* of the drawing (a navy disc in a dash-dot ring with centre-line stubs, on a centre line across the column, with a leader to a "Detail A · Crest" callout), the `8806` badge with the OLPDL wordmark, the headline "11 awards. 5 seasons. Built by 45 students." (counts computed from `data.js`), three square buttons (Sponsor 8806 → pledge, What sponsors get, Instagram), a mono caption, the current supporters as a cell row, the press line, a full-width four-number scoreboard (awards · regionals and where · the newest season · outreach events) and a *Latest* row with the three newest items from `NEWS`, `OUTREACH` and `MEDIA`, so the team always looks active. No photo and no 3D here, so the hero loads nothing heavy. |
 | 2 | **Results** (`#results`) | The 2025 Imagery Award photo beside the intro, then the newest season (2026) as a wide row — a stat panel with a big blue award count until a 2026 photo is added — and one bordered cell per earlier season, newest first, with the awards as the headline (blue square = the big results; the regional each was won at), off-season results, the team's goals ("next, we're going for"), the "once in the world's top 100" line, and links to verify on The Blue Alliance and FRC Events. |
 | 3 | **Photo strip** | A 200 px marquee of season photos with a Pause / Play button (remembered); it also rests while hovered and while off screen. Under reduced motion it is a still row you can scroll sideways. |
-| 4 | **Why partner** (`#partner`) | Four reasons (Proven · Seen · Purposeful · Accountable) as bordered cells, six sponsor benefits with photos (robot, uniforms, recap videos, social posts, progress reports, co-branded outreach) and the 2024 off-season event the team hosted. |
+| 4 | **Why partner** (`#partner`) | Four reasons (Proven · Seen · Purposeful · Accountable) as bordered cells, six sponsor benefits with photos (robot, uniforms, recap videos, social posts, progress reports, co-branded outreach), the sponsor levels (`LEVELS`: what each level from Supporter to Title partner adds; a draft for now, see below) and the 2024 off-season event the team hosted. |
 | 5 | **Impact** (`#impact`) | Outreach and exchange numbers, the outreach log, press coverage (PTS, National Education Radio), the women-in-engineering goal, a dotted world map of every exchange (blue flight arcs), and the full exchange log. The off-season event the team hosted is told once, in the #partner callout. |
 | 6 | **Team** (`#team`) | The team photo with the motto, the crest, and the three subteams. Marketing is flagged as the sponsor's point of contact. |
 | 7 | **Robot** (`#robot`) | The only 3D on the page: a click-driven viewer with three tabs. *Built by students* (x-ray drivetrain, steering swerve modules, elevator cycling), *Every part has a price* (exploded view with price tags that add the part to the pledge) and *Your logo here* (the camera frames the framed sponsor panel; type a company name to preview it above the six current supporters). Drag sideways to rotate. The view reads as a CAD viewport: the top-right corner names the drawing view of the tab (View A · Assembly, View B · Exploded, View C · Detail) over an "illustrative model · not to scale" note; the bottom-left corner shows "Regenerating · 3/7 · Electronics" while the model really builds, then the camera's live azimuth and elevation (phones: the note). The robot stands on a turntable datum ring and assembles once on its first frame. Each price tag carries the part's bill-of-materials balloon (③ X60, ④ X44, ⑥ materials) or a "07.2" box for the budget sheet, on a leader from the part. |
-| 8 | **The ask** (`#sponsor`) | The season clock ("right now: October — R&D & parts check" over a row of month cells, the current month in blue), then three numbered sub-blocks: **07.1 Sponsor a part** (the robot's bill of materials: most valuable item first, each with an item balloon 1–6 that the cart lines and the 3D price tags repeat, under an Item · Part · Unit cost header with column rules; "Send" copies the pledge and opens an Instagram DM), **07.2 Budget** (the full-season split bar as a dimensioned part: the season total is its overall dimension and a chain dimension under it measures build vs travel, with a legend instead on phones; then line items with % of total, scope toggle, tooltip, table) and **07.3 Contact**. |
+| 8 | **The ask** (`#sponsor`) | The season clock ("right now: October — R&D & parts check" over a row of month cells, the current month in blue), then three numbered sub-blocks: a *raised so far* bar (`FUNDRAISING`, a draft for now), **07.1 Sponsor a part** (the robot's bill of materials: most valuable item first, each with an item balloon 1–6 that the cart lines and the 3D price tags repeat, under an Item · Part · Unit cost header with column rules; the cart says which sponsor level the pledge reaches and how far the next one is; "Send" copies the pledge and opens an Instagram DM), **07.2 Budget** (the full-season split bar as a dimensioned part: the season total is its overall dimension and a chain dimension under it measures build vs travel, with a legend instead on phones; then line items with % of total, scope toggle, tooltip, table) and **07.3 Contact** (Instagram, Facebook, e-mail and proposal when set, and the one-page sponsor sheet). |
 | — | **Mobile dock** | On phones and small tablets (≤900 px) a square bar along the bottom links to the pledge builder, or shows the pledge total with a Send button once something is in it. It hides on the hero, next to the inline cart and contact block, and whenever the parts list is under it. |
 | — | **Right rail** | On wide screens (≥1440 px) the gutter right of the content column holds the page's **drawing list** — the seven sheets plus the sponsor block's sub-sheets 07.1 Sponsor a part, 07.2 Budget and 07.3 Contact (click to jump; the sheet being read is lit with a blue bar, its parent stays bright) — and a **title block** (project, drawn by, units, revision, current sheet, and an "Approved by: your brand?" link to the sponsor section), beside a ruler with one numbered tick per section and a blue marker for the scroll position. Below 1440 px the same title block sits in the footer, and below 1180 px the nav links fold into a **Menu** button that opens the list of sections. |
 
@@ -43,11 +45,41 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## Deploy on GitHub Pages
+## Deploy
 
-1. Merge this branch into `main`.
-2. In the repo, go to **Settings → Pages**, then set **Source: Deploy from a branch**, **Branch: `main` / `(root)`**.
-3. The site will be at `https://<user>.github.io/8806web/`.
+The site is a Cloudflare Worker with static assets, named `8806web`. Cloudflare builds it from `main`:
+merging into `main` publishes it about a minute later. [`wrangler.jsonc`](wrangler.jsonc) holds the
+settings: the whole repository is the site (`assets.directory: "."`), any address that doesn't exist gets
+[`404.html`](404.html) (`not_found_handling: "404-page"`, the black cat, with a real 404 status), and
+`.assetsignore` keeps the config files off the site. Cloudflare also drops `.html` from addresses
+(`/shop/product.html` redirects to `/shop/product`).
+
+To try it exactly as Cloudflare serves it (the 404 page included): `npx wrangler dev`, then open
+http://localhost:8787. `npx wrangler deploy --dry-run` checks the config without publishing.
+
+The site also works on any static host (GitHub Pages: **Settings → Pages**, branch `main`, folder `/`),
+but without the 404 handling above.
+
+## Search engines and link previews
+
+`SITE.url` in `data.js` is the live address. [`tools/seo/build.mjs`](tools/seo/build.mjs) builds
+`sitemap.xml` (every page in English and Chinese, every shop product) and `robots.txt` from `data.js` and
+`shop-data.js`, and rewrites the `<!-- seo:start -->` … `<!-- seo:end -->` block in the head of the home
+page, the shop, the bag and the sponsor sheet: share previews with full addresses (`og:url`, `og:image`),
+`hreflang` links to the `?lang=zh` version, a canonical address that follows `?lang=zh`, and on the home
+page the team's structured data (schema.org `SportsTeam` with the school, awards, sponsors and social
+links, plus `WebSite`). Run it after changing `SITE.url`:
+
+```bash
+node tools/seo/build.mjs
+```
+
+Each product page sets its own canonical address and `Product` data (price, pictures, made to order)
+from `assets/js/shop.js`. The bag, the Y2K edition, the member cards and the 404 page are `noindex`. The
+hero headline starts with the team's name for search engines and screen readers (visually hidden).
+
+**Visitor numbers:** Cloudflare Web Analytics (no cookies) switches on when `SITE.analytics` holds the
+site's token; `assets/js/analytics.js` loads it on every main page, never on `localhost`.
 
 ## Editing content
 
@@ -61,6 +93,11 @@ python3 -m http.server 8000
   - `proposalUrl`: link to the sponsorship proposal PDF (for example `assets/proposal-2025.pdf`). When it's set, the contact block shows a "Download our sponsorship proposal (PDF)" button; empty hides it.
   - `facebook`: currently a Facebook *search* link. Replace it with the page URL.
   - `conceptNotice`: shows "Concept site … not an official team page" in the footer. Set it to `false` once the team adopts the site.
+  - `students`: the member count on the sponsor sheet (the home page text says it too).
+  - `url`, `analytics`: see *Search engines and link previews*.
+- **Drafts:** `LEVELS` (sponsor levels), `FUNDRAISING` (the *raised so far* bar) and any season can carry `draft: true`: hidden on the live site, shown with a yellow *Draft* stamp when the address has `?draft` (`PREVIEW` and `shows()` in `assets/js/derived.js`). The level amounts are a suggestion from the website build, not the team's.
+- **News:** `NEWS` feeds the *Latest* row with outreach and press; add one item a month.
+- **Shared numbers:** `assets/js/derived.js` works out what more than one page needs (the counts, sponsor levels, fundraising progress, the latest items) from `data.js`, with no DOM, so the home page, the sponsor sheet and `tools/seo/build.mjs` all agree.
 
 ## Using the team's real CAD model
 
@@ -108,17 +145,25 @@ On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `mo
 
 ## Things to confirm before publishing
 
+The checklist for the team, with how to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confirm-before-the-site-is-official). The background:
+
 - **Budget totals:** the proposal's line items add up to NT$11,650,000 (NT$3,650,000 without team travel), but the proposal states NT$11,570,000 / NT$3,570,000. The site shows the sums of the line items. Fix the line item that's off in `data.js`.
 - **Ranking line:** the Results section says the team's overall ability was "at our peak" among the world's top 100 (the team's own statement). The old "No.1 in Taiwan" claim was removed: Statbotics' 2026 EPA ranking places 8806 around 706th of 3,724, with several Taiwan teams ahead.
 - **2026 results** (Shanghai: Regional Finalist + Industrial Design; Haliç, Istanbul: Excellence in Engineering; Marmara, Istanbul: Industrial Design) were verified in October 2026 against copies of FRC Events / The Blue Alliance data. The 2026 card shows a stat panel because there is no 2026 photo yet — set `img` on the 2026 entry once you have one. The 2026 雙北盃 off-season Industrial Design Award was only partly verified and is not shown.
 - **Sponsors:** public FRC records list only the school, so `SPONSORS` holds the partners shown in the team's own 2025 materials (AMD removed — it sponsored events, not the team). The hero says "Our partners include …"; replace the list with the team's full 2026 sponsor list.
 - **2026 team exchanges** are not in `EXCHANGES` yet.
+- **Sponsor levels and fundraising** (`LEVELS`, `FUNDRAISING`) are drafts: the amounts are a suggestion and `raised` is 0 until the team fills it in.
+- **E-mail, Facebook page and proposal PDF** (`SITE.email`, `SITE.facebook`, `SITE.proposalUrl`) are still empty or a placeholder.
 - Photos and sponsor names are taken from the team's own proposal.
 
 ## Also in this repository
 
 | Path | What it is |
 |---|---|
+| `sponsor/` | **The one-page sponsor sheet**: results, benefits, levels, budget, contact and a QR code on one A4 page, built from `data.js`, bilingual, with a *Print / Save as PDF* button. Linked from the contact block. |
+| `404.html` | **Page not found**, with the black cat waving, for any broken link (served by Cloudflare, see *Deploy*). |
+| `docs/MARKETING.md` | **The marketing team's guide** to running the site without code. |
+| `tools/seo/` | The sitemap, `robots.txt` and head-tag generator (see *Search engines and link previews*). |
 | `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |
 | `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home and shop) as a pastel desktop of windows, with a black cat as its pixel helper (`assets/js/cat.js`). It is the site's style easter egg, see below. |
 | `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (later) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker. Unlisted: nothing on the site links there. See [`m/README.md`](m/README.md). |
