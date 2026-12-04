@@ -27,5 +27,6 @@ It needs [Playwright](https://playwright.dev) with Chromium (`npm i -D playwrigh
 To add a product view, add its drawing to `render()` in `items.js`, a line to `JOBS` in `render.cjs` (the
 output name is the image `src` used in `assets/js/shop-data.js`), and the image to the product in `shop-data.js`.
 
-These are mockups for the shop, not print files: for production, export the print artwork (the parts of
-`items.js` wrapped in `ink(…)` / `embroider(…)`) at the printer's size and colour spec.
+These are mockups for the shop, not print files. The **production files** (vinyl cutter, heat-transfer
+sheets, laser and CNC, at real size with outlined type) are in [`merch/`](../../merch/README.md), made by
+[`production/make.py`](production/make.py) from the same designs.
