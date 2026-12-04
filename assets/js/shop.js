@@ -8,6 +8,7 @@ import { SHOP, CATEGORIES, SIZE_GUIDE, PRODUCTS } from './shop-data.js';
 import { zh, t, UI, onLang, esc, money, initLang, applyLang, copyText } from './i18n.js';
 import { initMenu, initProgress } from './nav.js';
 import { initMotion, initSmoothScroll, REDUCED, EASE_CSS } from './motion.js';
+import { initAnalytics } from './analytics.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -131,6 +132,35 @@ function initShop() {
 
 // ============================================================ product page
 
+// For search engines: the product's own address (in the language the address asks for) and its
+// details as structured data, so a search can show the name, picture and price.
+function productSEO(p) {
+  const zhURL = /[?&]lang=zh/i.test(location.search);
+  const url = `${SITE.url}shop/product?item=${encodeURIComponent(p.id)}${zhURL ? '&lang=zh' : ''}`;
+  let link = document.querySelector('link[rel="canonical"]');
+  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.append(link); }
+  link.href = url;
+  const pick = (o) => (zhURL ? o.zh : o.en);
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: pick(p.name),
+    description: pick(p.tagline),
+    sku: p.id,
+    image: p.colors.flatMap((c) => c.images.slice(0, 1)).map((im) => `${SITE.url}assets/img/shop/${im.src}-1200.webp`),
+    brand: { '@type': 'Brand', name: '8806 Supply' },
+    offers: {
+      '@type': 'Offer', url, price: p.price, priceCurrency: 'TWD',
+      availability: 'https://schema.org/MadeToOrder',
+      seller: { '@type': 'SportsTeam', name: 'FRC Team 8806' },
+    },
+  };
+  const s = document.createElement('script');
+  s.type = 'application/ld+json';
+  s.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+  document.head.append(s);
+}
+
 function initProduct() {
   const params = new URLSearchParams(location.search);
   const p = byId.get(params.get('item'));
@@ -152,6 +182,7 @@ function initProduct() {
     en: { title: `${p.name.en} · 8806 Supply`, desc: `${p.tagline.en} ${money(p.price)}, made to order for FRC Team 8806.` },
     'zh-Hant': { title: `${p.name.zh} · 8806 Supply`, desc: `${p.tagline.zh} ${money(p.price)}，FRC 8806 接單後製作。` },
   }));
+  productSEO(p);
 
   const img = $('#pdp-img'), thumbs = $('#pdp-thumbs');
   const views = () => colorOf(p, state.color).images;
@@ -368,3 +399,4 @@ initMenu();
 initProgress();
 initMotion();
 initSmoothScroll();
+initAnalytics();

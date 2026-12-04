@@ -1,0 +1,7 @@
+# Files in the repository that are not part of the website (Cloudflare does not upload them).
+wrangler.jsonc
+.assetsignore
+.git
+.github
+.wrangler
+node_modules

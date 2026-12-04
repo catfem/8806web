@@ -1,7 +1,6 @@
-import { SITE, BUDGET, PARTS, SEASONS as ALL_SEASONS, GOALS, CALENDAR, PLACES, EXCHANGES, OUTREACH, MEDIA, SPONSORS } from './data.js';
-
-// Seasons marked `draft` (results not yet confirmed) stay off the page and out of every count.
-const SEASONS = ALL_SEASONS.filter((s) => !s.draft);
+import { SITE, BUDGET, PARTS, SEASONS as ALL_SEASONS, GOALS, CALENDAR, PLACES, EXCHANGES, OUTREACH, MEDIA, SPONSORS, LEVELS, FUNDRAISING } from './data.js';
+import { PREVIEW, shows, levelFor, levelCards, raiseInfo, latest, SEASONS, awardsOf, COUNTS as N } from './derived.js';
+import { initAnalytics } from './analytics.js';
 import { WORLD } from './worldmap-data.js';
 import { initZones, balloon, sheetRef } from './cad.js';
 import { initMotion, initSmoothScroll, goTo, getLenis, REDUCED } from './motion.js';
@@ -32,17 +31,13 @@ const monthName = (m, long) => (zh() ? `${m} 月` : new Date(2000, m - 1, 1).toL
 const listeners = [];
 const onLang = (fn) => { listeners.push(fn); fn(); };
 
+// Drafts (data.js) show only with ?draft in the address, under a yellow stamp.
+const DRAFT_STAMP = () => `<span class="draft-stamp">${UI('Draft · preview only', '草稿 · 僅供預覽')}</span>`;
+const SHOW_LEVELS = shows(LEVELS) && LEVELS.tiers?.length > 0;
+
 // ============================================================ counts from data.js
 
-// Season results: entries flagged `result` (e.g. "Top 8 alliance") are not awards.
-const awardsOf = (season) => season.awards.filter((a) => !a.result);
-const N = {
-  awards: SEASONS.reduce((n, s) => n + awardsOf(s).length, 0),
-  seasons: SEASONS.length,
-  regionals: ALL_SEASONS.reduce((n, s) => n + (s.regionals || 1), 0),
-  outreach: OUTREACH.length,
-  exchanges: EXCHANGES.length,
-};
+// Counts (awards, seasons, regionals, outreach, exchanges) are N, from derived.js.
 
 // Where we've competed, in season order: "New Taipei City, Hawaii, Istanbul, Arizona and Shanghai".
 // Attendance is a confirmed fact even for a draft season, so places and the regional count read every
@@ -531,6 +526,7 @@ function renderCart() {
   $('#cart-total').textContent = money(total);
   $('#cart-lines').innerHTML = lines.map((l) => `<li><span class="cart__item">${balloon(ITEM[l.p.id], true)}<span>${esc(l.text)}</span></span><b>${money(l.amount)}</b></li>`).join('');
   $('#cart-empty').hidden = lines.length > 0;
+  renderCartLevel(total);
   $('#cart-send').disabled = !lines.length;
   $('#cart-clear').hidden = !lines.length;
   const mail = $('#cart-mail');
@@ -763,6 +759,7 @@ function renderContact() {
     `<a class="btn btn--ghost" href="${SITE.facebook}" target="_blank" rel="noopener">${ICONS.ext}<span>Facebook</span></a>`,
     SITE.email ? `<a class="btn btn--ghost" href="mailto:${SITE.email}">${ICONS.mail}<span>${UI('E-mail the team', '寄信給我們')}</span></a>` : '',
     SITE.proposalUrl ? `<a class="btn btn--ghost" href="${esc(SITE.proposalUrl)}" target="_blank" rel="noopener" download>${ICONS.file}<span>${UI('Download our sponsorship proposal (PDF)', '下載贊助企劃書（PDF）')}</span></a>` : '',
+    `<a class="btn btn--ghost" href="sponsor/${zh() ? '?lang=zh' : ''}${PREVIEW ? (zh() ? '&' : '?') + 'draft' : ''}">${ICONS.file}<span>${UI('One-page sponsor sheet', '一頁式贊助簡介')}</span></a>`,
   ];
   $('#contact-buttons').innerHTML = btns.join('');
   const names = SPONSORS.map((s) => t(s));
@@ -780,6 +777,60 @@ function renderContact() {
     [SITE.github, 'GitHub'],
   ].map(([h, l]) => `<li><a href="${h}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('');
   $('#concept-notice').hidden = !SITE.conceptNotice;
+}
+
+// ============================================================ sponsor levels, progress, latest
+
+function renderLevels() {
+  const box = $('#levels');
+  box.hidden = !SHOW_LEVELS;
+  if (!SHOW_LEVELS) return;
+  $('#levels-grid').innerHTML = levelCards(zh(), esc);
+  const head = $('#levels .subhead');
+  head.querySelector('.draft-stamp')?.remove();
+  if (LEVELS.draft) head.insertAdjacentHTML('afterbegin', DRAFT_STAMP());
+}
+
+// Under the pledge total: the level it reaches, and how far the next one is.
+function renderCartLevel(total) {
+  const el = $('#cart-level');
+  if (!SHOW_LEVELS || !total) { el.hidden = true; return; }
+  const { cur, next } = levelFor(total);
+  const name = (x) => `<b>${esc(t(x.name))}</b>`;
+  const parts = [];
+  if (cur) parts.push(UI(`This pledge reaches the ${name(cur)} level.`, `這份認養已達到${name(cur)}。`));
+  if (next) parts.push(UI(`${money(next.from - total)} more for ${name(next)}.`, `再 ${money(next.from - total)} 即可成為${name(next)}。`));
+  el.innerHTML = parts.join(zh() ? '' : ' ');
+  el.hidden = false;
+}
+
+function renderRaise() {
+  const box = $('#raise');
+  box.hidden = !shows(FUNDRAISING);
+  if (box.hidden) return;
+  const r = raiseInfo();
+  const pct = r.pct < 10 && r.pct > 0 ? r.pct.toFixed(1) : Math.round(r.pct);
+  box.innerHTML = `
+    ${FUNDRAISING.draft ? DRAFT_STAMP() : ''}
+    <p class="raise__label">${UI(`${r.season} season · raised so far`, `${r.season} 賽季 · 目前募得`)}</p>
+    <p class="raise__nums"><b>${money(r.raised)}</b> <span>${UI(`of ${money(r.goal)}`, `／目標 ${money(r.goal)}`)}</span> <i>${pct}%</i></p>
+    <div class="raise__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.pct)}"
+      aria-label="${esc(UI(`Raised ${money(r.raised)} of ${money(r.goal)}`, `已募得 ${money(r.raised)}，目標 ${money(r.goal)}`))}">
+      <span class="raise__fill" style="width:${r.pct.toFixed(2)}%"></span>
+      ${[25, 50, 75].map((q) => `<i class="raise__tick" style="left:${q}%"></i>`).join('')}
+    </div>
+    <p class="raise__note">${r.updated ? UI(`Updated ${fmtDate(r.updated)}.`, `更新於 ${fmtDate(r.updated)}。`) : ''}
+      <a href="#pledge">${UI('Help close the gap', '一起補上缺口')}</a></p>`;
+}
+
+function renderLatest() {
+  const items = latest(3);
+  $('#latest').hidden = !items.length;
+  $('#latest-list').innerHTML = items.map((x) => {
+    const ext = /^https?:/.test(x.link);
+    const body = `<time datetime="${esc(x.date)}">${esc(fmtDate(x.date))}</time><span>${esc(t(x.t))}${x.draft ? ` ${DRAFT_STAMP()}` : ''}</span>`;
+    return `<li>${x.link ? `<a href="${esc(x.link)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${body}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>` : `<div>${body}</div>`}</li>`;
+  }).join('');
 }
 
 // ============================================================ robot showcase
@@ -995,7 +1046,11 @@ onLang(renderSeasonNow);
 initPledge();
 initBudget();
 onLang(renderContact);
+onLang(renderLevels);
+onLang(renderRaise);
+onLang(renderLatest);
 applyLang();
+initAnalytics();
 initZones();
 initMenu();
 initRail();

@@ -1,0 +1,16 @@
+// Cloudflare Workers settings for the live site (https://8806web.ctze.workers.dev/). Cloudflare builds and
+// deploys the site from this repository; this file tells it how. The whole repository is the website:
+// there is no build step.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "8806web",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".",
+    // Any address that doesn't exist gets 404.html (the black cat) instead of an empty page.
+    "not_found_handling": "404-page"
+  }
+}

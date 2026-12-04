@@ -4,6 +4,9 @@
 
 export const SITE = {
   team: 8806,
+  // Members this season. The sponsor sheet reads it; the home page text says it too (search index.html
+  // for "45" and change those as well).
+  students: 45,
   // Contact channels. Leave `email` empty to hide the e-mail button.
   instagram: 'frc_team_8806',
   facebook: 'https://www.facebook.com/search/top?q=FRC%20TEAM%208806',
@@ -17,7 +20,64 @@ export const SITE = {
   robotModelUrl: '',
   // Link to the sponsorship proposal PDF; empty hides the button.
   proposalUrl: '',
+  // The site's live address, ending in "/". Search engines and link previews need it. After changing it,
+  // run `node tools/seo/build.mjs` (see docs/MARKETING.md) to update the sitemap and the page headers.
+  url: 'https://8806web.ctze.workers.dev/',
+  // Cloudflare Web Analytics token (Cloudflare dashboard → Analytics & Logs → Web Analytics). Empty = off.
+  analytics: '',
 };
+
+// ---------------------------------------------------------------------------
+// DRAFTS. Anything below marked `draft: true` is hidden on the live site. To see it before publishing,
+// add ?draft to the address (for example …/?draft or …/sponsor/?draft). Delete `draft: true` to publish.
+
+// Sponsor levels, shown under "What your brand gets back" and on the sponsor sheet. The pledge builder
+// tells a sponsor which level their pledge reaches. These amounts are a starting suggestion from the
+// website build, NOT decided by the team: confirm them before removing `draft`.
+export const LEVELS = {
+  draft: true,
+  tiers: [
+    { id: 'supporter', from: 3_000, name: { en: 'Supporter', zh: '支持夥伴' } },
+    { id: 'bronze', from: 20_000, name: { en: 'Bronze', zh: '銅級夥伴' } },
+    { id: 'silver', from: 60_000, name: { en: 'Silver', zh: '銀級夥伴' } },
+    { id: 'gold', from: 150_000, name: { en: 'Gold', zh: '金級夥伴' } },
+    { id: 'title', from: 400_000, name: { en: 'Title partner', zh: '冠名夥伴' } },
+  ],
+  // What each level gets. `from` is the first level that gets it; every level above it gets it too.
+  // `ref` points to the benefit tiles (B.01–B.06). `size` (optional) says how much, per level.
+  benefits: [
+    { ref: 'B.04', from: 'supporter', t: { en: 'Thank-you post on Instagram and Facebook', zh: 'Instagram 與 Facebook 感謝文' } },
+    { ref: 'B.05', from: 'supporter', t: { en: 'Progress reports and the season report', zh: '進度回報與整季成果報告' } },
+    { ref: '', from: 'bronze', t: { en: 'Your name on this website', zh: '名稱登上本網站' },
+      size: { bronze: { en: 'Name', zh: '名稱' }, silver: { en: 'Logo', zh: '標誌' }, gold: { en: 'Logo', zh: '標誌' }, title: { en: 'Logo, first', zh: '標誌・置頂' } } },
+    { ref: 'B.03', from: 'bronze', t: { en: 'Thank-you in our recap videos', zh: '賽事紀錄影片特別感謝' } },
+    { ref: 'B.02', from: 'silver', t: { en: 'Logo on team uniforms', zh: '隊服標誌' },
+      size: { silver: { en: 'Sleeve', zh: '袖子' }, gold: { en: 'Back', zh: '背面' }, title: { en: 'Front', zh: '正面' } } },
+    { ref: 'B.01', from: 'gold', t: { en: 'Logo on the robot', zh: '機器人標誌' },
+      size: { gold: { en: 'Side', zh: '側面' }, title: { en: 'Largest', zh: '最大' } } },
+    { ref: 'B.06', from: 'title', t: { en: 'A co-branded STEAM outreach event', zh: '共同舉辦 STEAM 推廣活動' } },
+  ],
+};
+
+// Fundraising progress for the coming season, shown as a bar in the Sponsor section and on the sponsor
+// sheet. Update `raised` and `updated` whenever money comes in (in-kind gifts count at their value).
+export const FUNDRAISING = {
+  draft: true,
+  season: 2027,
+  raised: 0,            // NT$ received or promised so far
+  goal: null,           // NT$; null = the "build & compete" budget below (without student travel)
+  updated: '2026-12-04', // when `raised` was last checked (YYYY-MM-DD)
+};
+
+// News for the "Latest" row on the home page, newest first. Outreach events and press (further down)
+// are added to it automatically, so only put other things here: results, build milestones, a new
+// sponsor, a visit. `link` is optional (a section like '#robot', a page, or a full https:// address).
+// Add something at least once a month: a site that hasn't changed in months looks like a team that
+// stopped. Use `draft: true` on an entry to preview it first.
+export const NEWS = [
+  { date: '2026-10-26', link: 'shop/',
+    t: { en: '8806 Supply, our team shop, is online', zh: '隊伍商店 8806 Supply 正式上線' } },
+];
 
 // ---------------------------------------------------------------------------
 // Budget (NT$). Totals are computed from these line items.

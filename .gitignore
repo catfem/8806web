@@ -1,0 +1,3 @@
+# Local Cloudflare (wrangler) files
+.wrangler/
+node_modules/
