@@ -1,0 +1,273 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+The official website of FRC Team 8806, OLPDL (Our Lady of Providence High School, New Taipei City):
+- **Repo:** `catfem/8806web`.
+- **Live:** https://8806web.ctze.workers.dev/, a Cloudflare Worker named `8806web`. It became the team's
+  official site in December 2026.
+- **Stack:** static and bilingual (English / Traditional Chinese). There is **no build step, no
+  package.json, no server and no test suite**: plain HTML, CSS and browser ES modules, with vendored
+  three.js r169, Lenis 1.3.26 and qrcode-generator.
+- **Docs:** `README.md` describes every feature's behaviour in detail. `docs/MARKETING.md` is the guide
+  for the non-coding marketing team. `docs/ROADMAP.md` covers what waits for a future back system.
+- **Credit:** every footer credits the site to *cat & Claude*.
+
+## Commands
+
+```bash
+python3 -m http.server 8000          # serve the repo root; ES modules don't work from file://
+npx wrangler dev                     # serve as Cloudflare does (404.html handling, .html-less URLs), :8787
+npx wrangler deploy --dry-run        # check wrangler.jsonc without publishing
+node tools/seo/build.mjs             # rewrite sitemap.xml, robots.txt and the generated <head> blocks
+node tools/merch/render.cjs          # re-render shop product images (needs the server on :8806 + Playwright)
+python3 tools/merch/production/make.py && node tools/merch/production/export.cjs   # merch/ machine files
+```
+
+There is no linter or test runner; checking is done in a real browser (see *Verifying changes*).
+
+**Deploy:**
+- Cloudflare Workers Builds publishes `main` about a minute after a merge.
+- `wrangler.jsonc`: the whole repo is the asset directory, and `not_found_handling: "404-page"` serves
+  `404.html`.
+- `.assetsignore` keeps config files off the site.
+- Cloudflare drops `.html` from addresses.
+- Builds of other branches always fail. That is known and needs no fix.
+
+## Architecture
+
+**Pages and their entry modules.** Each page is a hand-written HTML file with its own inline head
+script and one entry module:
+
+| Page | Entry |
+|---|---|
+| `index.html` | `assets/js/main.js` (+ `egg.js`, the Y2K easter egg) |
+| `shop/index.html`, `product.html`, `bag.html` | `assets/js/shop.js` (+ `egg.js`) |
+| `sponsor/index.html` (printable A4 sheet) | `sponsor/sheet.js`, `sheet.css` |
+| `privacy/index.html`, `404.html` | inline `<script type="module">` |
+| `m/` (member cards, unlisted, no analytics) | `m/js/page.js`, `m/js/make.js` (see `m/README.md`) |
+| `y2k/` (alternate edition) | `y2k/assets/js/*` |
+
+**Content → derived → pages.**
+- `assets/js/data.js` holds all team content: `SITE`, `SEASONS`, `BUDGET`, `PARTS`, `LEVELS`,
+  `FUNDRAISING`, `NEWS`, `GOALS`, `CALENDAR`, `PLACES`, `EXCHANGES`, `OUTREACH`, `MEDIA` and `SPONSORS`.
+  Text fields are `{ en, zh }`.
+- `assets/js/derived.js` computes what several consumers share: award and season counts, sponsor
+  levels, fundraising progress, the latest items, and draft filtering (`PREVIEW` and `shows()` via
+  `?draft`). It must stay DOM-free, because `tools/seo/build.mjs` imports it in Node.
+- `shop-data.js` is the shop's catalog. Its images are drawn by `tools/merch/`.
+- Counts in the copy are computed from these files. The static `<title>` and meta description in
+  `index.html` are the exception: edit them by hand.
+
+**Generated blocks: don't hand-edit.** `tools/seo/build.mjs` overwrites:
+- the `<!-- seo:start -->`…`<!-- seo:end -->` block in page heads;
+- the `<!-- tag:start -->`…`<!-- tag:end -->` block (Google tag + Tag Manager), on the pages listed in
+  `TAG_PAGES`;
+- the Tag Manager `<noscript>` right after `<body>`;
+- `sitemap.xml` and `robots.txt`.
+
+Change `SITE.url`, `SITE.ga` or `SITE.gtm`, then re-run it. The tags must stay in the static HTML,
+because Search Console verification reads the HTML. The tag block's first line honours the privacy
+page's opt-out (`localStorage` `analytics` = `off` sets `ga-disable-G-…`).
+
+**The head boot script** is inlined in each page (`index.html` around line 160). Before first paint it:
+- redirects to `y2k/` if `localStorage` `style-8806` is `y2k`, unless the URL has `?style=main`;
+- swaps `no-js` for `js`, and adds `mo` unless reduced motion is on;
+- adds `rail-auto` if `localStorage` `rail` is `auto`;
+- adds `is-boot` on a fresh desktop load;
+- sets `data-lang` (`?lang=` first, then `localStorage` `lang`, then the browser);
+- defines `loadCJKFont()`.
+
+Every hidden starting state in `motion.css` hangs off `html.mo`. A 3 s backstop removes `mo` unless
+`motion.js` sets `window.__motionReady`.
+
+**i18n (`assets/js/i18n.js`).**
+- **Static markup:** English goes inline, Chinese in `data-zh` (also `data-zh-aria`, `data-zh-alt`,
+  `data-zh-placeholder`).
+- **JS-rendered text:** use `t({ en, zh })` or `UI(en, zh)`, and render it inside `onLang(fn)`. The
+  callback runs immediately and again on every language switch.
+- `initLang()` wires the nav toggle.
+- **Every visible string needs both languages.** Chinese uses Noto Sans TC, loaded only when needed.
+
+**Motion (`assets/js/motion.js`).**
+- `REDUCED` is a live `MediaQueryList`. Animated code must respect it and react when it changes while
+  the page is open.
+- `EASE` / `EASE_CSS` are the shared curves.
+- In-page links go through `goTo()`: an eased glide that updates the hash and moves focus.
+- Lenis smooth scrolling is loaded only on desktops with a fine pointer and no reduced motion.
+- `three` and `lenis` resolve through the import map in `index.html`.
+
+**Home page subsystems.**
+- `main.js` renders the data-driven sections, the pledge builder and cart, the budget chart, and the
+  right rail (`initRail`).
+- `cad.js` draws the engineering-drawing layer: `initZones()`, `balloon()` and `sheetRef()`.
+- `gears.js` has `initHeroGears()` (the hero gearbox) and `initTapGears()` (click gears, also used by
+  the shop).
+- `scene.js` and `robot-model.js` are the 3D robot viewer. It is lazy-loaded when `#robot` nears the
+  viewport, and the robot is generated in code. `sponsor-panel.js` draws the sponsor panel.
+- `egg.js` is the Y2K easter egg: click the hero crest or enter the Konami code.
+- `cat.js` is the pixel black-cat mascot (swappable, see `assets/img/mascot/README.md`).
+- `nav.js` is the menu and progress bar.
+- CSS is split into `main.css` (page), `cad.css` (drawing layer and rail), `motion.css` and
+  `shop.css`, each with its tokens on `:root`.
+
+**`y2k/` is a fork, not a theme.** It has its own HTML, CSS and JS, including its own older `data.js`
+(no `ga`, `gtm` or `url`; it has `checked`). It imports only a few shared modules from `assets/js`
+(`shop-data`, `cat`, `robot-model`, `worldmap-data`). Changes to the main site do not reach it unless
+they are ported.
+
+### `gears.js` internals (hero gearbox, *Detail B*)
+
+- **Look:** grey linework only. `LINE` is `rgb(168,170,177)`, `PITCH` `rgb(110,113,121)`, `MARK`
+  `rgb(134,137,145)` and `FILL` `rgb(18,19,22)`. The reveal circle has no colour and no glow.
+- **Gears:**
+  - `TEETH` = [20, 24, 30, 36, 44, 52] and `PINIONS` = [12, 14, 16]. The driver at the crest has 44
+    teeth.
+  - `layoutTrain()` places 8–15 shafts, as `clamp(round(W*H/65000))`.
+  - Compound pinions: at most 3, only on gears with 30 or more teeth, and only in planes below 2.
+  - The layout is seeded, so it is stable.
+- **Meshing:**
+  - Pitch radius is z·m/2, and the centre distance is (zA+zB)·m/2.
+  - Child angle = k·φ + c, with k_c = −(z_p/z_c)·k_p.
+  - c_c = −q·c_p + θ(1+q) + π + π/z_c, where q = z_p/z_c.
+  - A compound pinion shares its gear's shaft and k, one plane in front. Gears are drawn back to front.
+- **Performance:**
+  - Each gear size is pre-rendered once into a sprite. A frame only rotates and stamps the sprites
+    (`setTransform` + `drawImage`).
+  - The canvas is only as big as the circle and moves by a CSS transform, snapped to device pixels.
+  - The radial fade is a `destination-in` gradient.
+  - dpr is capped at 1.5 on touch (`(hover: none)`) and 2 otherwise.
+  - The rAF loop runs only while something shows or moves, so an idle page draws 0 frames.
+- **Input:**
+  - Mouse: the circle follows the pointer. Moving sideways drives the gears, a click pulses them,
+    scrolling turns them.
+  - Touch: scrolling the hero uncovers the gears under the finger while the page moves (strength `sA`
+    eases toward 1 within 240 ms of the last scroll). A tap uncovers them for a moment.
+- **Label:** the "Detail B · Gearbox" callout label is a DOM span, `.hero__gears-tag`. It goes in a
+  corner that avoids the hero's text boxes, and is dropped if no corner is clear.
+- **Reduced motion:** the gears stand still and the loop stops once the circle settles.
+- **Debugging:** `?gears=all` draws the whole gearbox.
+
+### Right rail (≥1440 px)
+
+- **Calm:** `is-calm` is set by an IntersectionObserver on `#hero-title`, and dims the rail to 0.32
+  while the hero headline shows.
+- **Auto-hide:** `html.rail-auto` hides the list until the column is hovered.
+- **Keyboard:** hover and keyboard focus reveal it. Use `:has(:focus-visible)`, not `:focus-within`,
+  so a mouse click doesn't keep it open.
+- **Specificity:** the calm rule is scoped to `.js:not(.rail-auto)` so it can't override auto-hide.
+
+## Rules this project follows
+
+- **Facts:** don't invent or "fix" team facts: results, budget, sponsors, contacts or levels.
+  - The marketing team fills them in. Open items are in `docs/MARKETING.md` §5 and in README *Things
+    still to confirm*.
+  - Unconfirmed content uses `draft: true`. It is hidden on the live site and shown with `?draft`.
+- **Privacy:** update `privacy/index.html` (both languages) before the site collects or stores anything
+  new.
+  - A new `localStorage` key goes in its *Kept in your browser only* list.
+  - The page promises no Google advertising features and at most 14 months of data retention.
+- **Static only:** no login, accounts or backend. Shop orders and pledges are sent by copying text into
+  an Instagram chat. `docs/ROADMAP.md` records the planned shared back system with the team's other
+  app (a separate repo).
+- **Member cards (`m/`):** nothing on the site links to them; no nav item or button. They carry no
+  analytics.
+- **No merch drops** for now.
+- **Accessibility and motion:**
+  - Text contrast is ≥ 4.5:1 on every surface, and no text is under 11 px.
+  - Nothing moves for more than 5 s without a way to stop it.
+  - The drawing layer is decorative: `aria-hidden`, no pointer events, never focusable.
+  - Money is never animated. The hero headline, sub-copy and buttons are never animated either.
+- **Look:**
+  - One cobalt accent (`--accent #2a6df4`, `--accent-text #6aa5ff`) on charcoal (`--bg #121316`).
+  - Greys for geometry. No glows, no shadows, no blur, no rounded corners (the crest disc is the
+    exception).
+  - The user has asked for robust and professional, "not the modern AI web-template look".
+- **Copy:** plain and natural, not AI-sounding, in both languages.
+- **Docs:** when a feature changes, update its description in `README.md`, and update
+  `docs/MARKETING.md` if the marketing team's steps change.
+- **Debug URLs:**
+  - `?lang=zh|en`
+  - `?draft`
+  - `?gears=all`
+  - `?style=main` (skip the Y2K redirect once)
+
+## Workflow with this user
+
+- **Language:** the user writes in English or Chinese, often voice-typed. Read requests for intent, not
+  literally.
+- **Branches and PRs:**
+  - Work on the session's assigned `claude/…` branch. It has been `claude/happy-faraday-5p33jz`.
+  - Open a PR only when asked.
+  - The user lets Claude merge its own PRs, and merging deploys. Still ask "open the PR and merge it?"
+    before each one, in its own paragraph.
+  - After a merge, check the live site.
+  - If the branch's PR has merged, restart the branch from `main` (fast-forward).
+  - Never force-push or rewrite shared history.
+- **GitHub:** use `gh api` REST; GraphQL (`gh pr …`) is refused in these sessions. Create PRs with
+  `gh api repos/catfem/8806web/pulls -f …`.
+- **Commit and PR footers:** end commits and PR bodies with the attribution lines the session's system
+  reminder gives. No model identifiers in commits or PRs.
+- **PR bodies:** a *What this changes* section, then *Checks* (short nested bullets).
+- **Final reports:** say what was verified and how, and what couldn't be checked.
+
+## Verifying changes
+
+- **Playwright:**
+  - Chromium is preinstalled in cloud sessions. Use
+    `require(process.env.PW_PATH || 'playwright')` with `PW_PATH=$(npm root -g)/playwright`, and don't
+    install another copy.
+  - Serve with `python3 -m http.server 8806 --bind 127.0.0.1`.
+- **Sweep:** every public page at 390 and 1440 px (320 and 360 px for narrow-phone bugs), both
+  languages. Check for console errors, failed requests and horizontal overflow.
+- **Software GL:**
+  - The 3D scene stalls for 1–2.5 s, so run one browser at a time.
+  - Full-page screenshots can repeat content; take per-section shots.
+- **Touch scrolling:**
+  - Simulate it with CDP `Input.dispatchTouchEvent` drags; `synthesizeScrollGesture` doesn't scroll.
+  - For performance, combine CDP `Emulation.setCPUThrottlingRate` (4×) with per-rAF frame timing on an
+    emulated Pixel 7.
+- **Analytics tests:** intercept `/g/collect` and answer locally with 204, so tests don't pollute the
+  team's numbers.
+- **Session quirks:**
+  - The safety check blocks inline Python heredocs, and `eval` of downloaded code. Write scripts as
+    files in the scratchpad.
+  - The scratchpad is wiped when a session restarts.
+
+## History and current state (December 2026)
+
+- **Style history:**
+  1. A dark "blueprint" style.
+  2. The CAD drawing set with plotter motion. The baseline is commit `c72ce28` (PR #6).
+  3. Experiments: a "Studio" product page, a tech-studio restyle and a pastel / dark Y2K desktop.
+  4. The user had the main site restored to the drawing set and moved Y2K to `y2k/` as an easter egg.
+     The Y2K helper was first a pixel character, Hex; the user replaced it with an original black cat.
+     The egg says "You found the easter egg!".
+- **Recent PRs** (all merged and live):
+  - #16 Google tag + Tag Manager
+  - #17 privacy page, footer cookie line and Analytics switch
+  - #18 official site (concept notice dropped; `SITE.shopPreview` line kept)
+  - #19 hero gearbox, click gears and quieter rail
+  - #20 phone performance, and scroll uncovers the gears on touch
+- **Analytics:**
+  - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
+    `GTM-NDW5M25J`. The container holds only the GA tag.
+  - Verified live on 2026-12-05:
+    - Each public page sends exactly one `page_view`, and Google answers 204.
+    - Scrolling sends `scroll`.
+    - The opt-out sends nothing and sets no cookies.
+    - `m/` sends nothing.
+  - GA's consent signals show as inactive. That's expected: the site has no consent banner, because
+    Taiwan's PDPA Art. 8 requires notice, not a banner.
+- **Open: Google signals is ENABLED** in the GA property.
+  - Every page view also hits `stats.g.doubleclick.net`, which contradicts the privacy page's "no
+    advertising features".
+  - Setting `allow_google_signals: false` in the page code did not stop it.
+  - The fix is in GA: Admin → Data collection → Google signals off. That's the user's action. Recheck
+    after they do it.
+  - The alternative is to disclose it on the privacy page.
+- **Other open items:**
+  - Search Console: the sitemap is waiting for Google's check.
+  - The facts list in `docs/MARKETING.md` §5.
+  - The 2026 New Taipei Rookie Cup (新生盃, 31 Oct–1 Nov 2026) result the user once mentioned is not
+    in the current `data.js`. Confirm the facts with the user before adding it.
