@@ -116,7 +116,8 @@ only the team can confirm. Tick them off, then switch off the concept notice (th
 | ☐ | **Number of students** (45) | `SITE.students` **and** the text in `index.html` (search it for `45`) | Change both. |
 | ☐ | **Sponsor levels** | `LEVELS` | See section 4. |
 | ☐ | **Fundraising progress** | `FUNDRAISING` | See section 4. |
-| ☐ | **Visitor numbers** | `SITE.analytics` | See section 9. |
+| ✓ | **Visitor numbers** | `SITE.gtm` | Done: Google Tag Manager `GTM-WQPPKD6N` sends visits to Google Analytics (section 9). |
+| ☐ | **Google Search Console** | — | Verify the site and submit the sitemap (section 8). |
 | ☐ | **Concept notice** in the footer ("Concept site … not an official team page") | `SITE.conceptNotice` | When everything above is done and the team adopts the site, set it to `false`. |
 
 ## 6. Every month
@@ -139,6 +140,8 @@ enough:
   page (`'shop/'`, `'sponsor/'`) or a full address (`'https://www.instagram.com/p/…'`).
 * **Add outreach events** to `OUTREACH` and **press** to `MEDIA` as they happen.
 * **Update the fundraising bar** (`raised` and `updated` in `FUNDRAISING`) when money comes in.
+* **Look at the numbers** in Google Analytics (section 9): which pages people read, and where they came
+  from. If a post brought many visits, do more like it.
 * **Post the link.** Put the site in the Instagram bio, and link it when you post results. Use
   `…/?lang=zh` for Chinese-speaking readers.
 
@@ -162,17 +165,23 @@ Chinese, the team's name, school, awards and social links are written as structu
 uses for its information panel), and there is a list of every page at
 [`/sitemap.xml`](https://8806web.ctze.workers.dev/sitemap.xml). What's left needs a person:
 
-1. **Tell Google the site exists.** Go to [Google Search Console](https://search.google.com/search-console),
-   *Add property* → **URL prefix** → `https://8806web.ctze.workers.dev/`. To verify, choose *HTML tag*,
-   copy the `<meta name="google-site-verification" …>` line and add it to the `<head>` of `index.html`
-   (anywhere **above** the `<!-- seo:start` line). Merge it, wait two minutes, click *Verify*.
-2. In Search Console, open **Sitemaps**, type `sitemap.xml` and click *Submit*.
-3. Do the same at [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import the Google
+1. **Tell Google the site exists.** Sign in with the Google account that owns the team's Tag Manager
+   container (`GTM-WQPPKD6N`). Go to [Google Search Console](https://search.google.com/search-console),
+   *Add property* → **URL prefix** → `https://8806web.ctze.workers.dev/` → *Continue*.
+2. **Verify** with **Google Tag Manager** (under *Other verification methods*) → *Verify*. Every page
+   already carries the team's Tag Manager code, so nothing has to be added to the site. This only works
+   for an account that can *Publish* in that container (Tag Manager → *Admin* → *User Management*).
+   If it fails, choose *Google Analytics* instead (same idea, for an account that can edit the Analytics
+   property), or *HTML tag*: copy the `<meta name="google-site-verification" …>` line and add it to the
+   `<head>` of `index.html` (anywhere above the `<!-- seo:start` line), merge, wait two minutes, *Verify*.
+3. In Search Console, open **Sitemaps**, type `sitemap.xml` and click *Submit*.
+4. Do the same at [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import the Google
    setup in one click). Bing also feeds other search engines.
-4. **Get linked.** Search engines trust a site that others link to. Ask for a link from the school's
+5. **Get linked.** Search engines trust a site that others link to. Ask for a link from the school's
    website, sponsors' websites ("teams we support"), The Blue Alliance team page (the team's *website*
    field) and FRC Events, and put it in every Instagram and Facebook bio.
-5. Give it time: a new site usually takes a few weeks to appear for "FRC 8806".
+6. Give it time: a new site usually takes a few weeks to appear for "FRC 8806". Search Console's
+   *Performance* page then shows what people searched for to find the site.
 
 **A real domain later.** `8806web.ctze.workers.dev` works, but a short domain of the team's own (for
 example `frc8806.org`) is easier to remember and better for search. When the team gets one:
@@ -191,18 +200,25 @@ Discord) come from `assets/img/og-image.jpg` (1200 × 630). Replace that file to
 
 ## 9. Visitor numbers
 
-The site can count visitors with **Cloudflare Web Analytics**: no cookies, no personal data, so no cookie
-banner is needed. It is off until you add a token:
+Visits are counted by **Google Analytics**, through the team's **Google Tag Manager** container
+`GTM-WQPPKD6N` (`SITE.gtm` in `data.js`). Its code is in every public page: the home page, the shop, the
+sponsor sheet, the *page not found* page and the Y2K edition. The member cards are left out on purpose:
+they are the students' own pages.
 
-1. Log in to the Cloudflare account that hosts the site. Open **Analytics & Logs → Web Analytics** and
-   click **Add a site**. Enter `8806web.ctze.workers.dev`.
-2. Cloudflare shows a short piece of code containing `"token": "…"`. Copy only the long value between
-   the quotes after `token`.
-3. Paste it into `SITE.analytics` in `data.js`: `analytics: 'a1b2c3…',` and merge.
-
-From then on the Web Analytics page shows visits, the pages people read, where they came from
-(Instagram, Google…) and which countries. It also lists addresses that ended on the *page not found*
-page, which is how you spot a broken link printed somewhere.
+* **See the numbers** at [analytics.google.com](https://analytics.google.com), in the property whose
+  measurement ID is `G-W8XPVTTJ2S`. *Reports → Realtime* shows people on the site right now: open the
+  site on your phone and you should appear within a minute.
+* **What it tells you:** visits, the pages people read, where they came from (Instagram, Google, a QR
+  code…), which countries, and phone versus computer. Visits to the *page not found* page (its title
+  is *Page not found*) show which broken links people are following.
+* **Adding tags** (a Meta pixel, an event when someone presses *Send via Instagram*…) happens in
+  [Tag Manager](https://tagmanager.google.com), not in the site's code. Remember to press *Submit* →
+  *Publish* there.
+* **Cookies:** Google Analytics stores a cookie in the visitor's browser. If the team wants, add a line
+  about it to the site (for example in the footer); ask whoever maintains the code.
+* **Changing the container:** put the new `GTM-…` ID in `SITE.gtm` (or `''` to switch it off), then ask
+  whoever maintains the code (or Claude Code) to run `node tools/seo/build.mjs` and merge the result. The
+  script writes the Tag Manager code into every page.
 
 ## 10. Where things are
 

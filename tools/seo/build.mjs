@@ -8,7 +8,9 @@
 //   * rewrites the block between <!-- seo:start --> and <!-- seo:end --> in the head of each page below:
 //     the address search engines should list (canonical), the Chinese version (hreflang), the share
 //     preview (og:url, og:image with the full address) and, on the home page, the team's structured
-//     data (what Google shows in its knowledge panel: name, school, awards, social links).
+//     data (what Google shows in its knowledge panel: name, school, awards, social links), and
+//   * writes the Google Tag Manager code (SITE.gtm) between <!-- tag:start --> and <!-- tag:end --> in
+//     the head, and its <noscript> part after <body>, in every public page (TAG_PAGES below).
 // Edit text in data.js or the pages, not inside the seo block: the next run overwrites the block.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -123,15 +125,40 @@ function block(page) {
   return L.join('\n');
 }
 
-const START = '<!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->';
-for (const page of PAGES) {
-  const file = join(ROOT, page.file);
+// ------------------------------------------------------------------ Google Tag Manager
+// In the HTML itself, not added by a script: Search Console's "Google Tag Manager" verification reads
+// the page's HTML. The member cards (m/) are left out on purpose: they are the students' own pages.
+const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
+  'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
+const GTM = (SITE.gtm || '').trim();
+if (GTM && !/^GTM-[A-Z0-9]+$/.test(GTM)) throw new Error(`SITE.gtm in data.js must look like "GTM-ABC1234", not "${GTM}"`);
+const tagHead = GTM ? `  <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>` : '  <!-- SITE.gtm is empty: no Google Tag Manager -->';
+const tagBody = GTM
+  ? `  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`
+  : '';
+
+// ------------------------------------------------------------------ write the blocks
+const fill = (html, name, content, file) => {
+  const re = new RegExp(`<!-- ${name}:start[^>]*-->[\\s\\S]*?<!-- ${name}:end -->`);
+  if (!re.test(html)) throw new Error(`${file} has no <!-- ${name}:start --> … <!-- ${name}:end --> block`);
+  const note = name === 'seo' ? ' (written by tools/seo/build.mjs: edit data.js, then run it)' : ' (tools/seo/build.mjs, from SITE.gtm)';
+  return html.replace(re, `<!-- ${name}:start${note} -->\n${content ? content + '\n' : ''}  <!-- ${name}:end -->`);
+};
+const files = [...new Set([...PAGES.map((p) => p.file), ...TAG_PAGES])];
+for (const f of files) {
+  const file = join(ROOT, f);
   const html = readFileSync(file, 'utf8');
-  const re = /<!-- seo:start[^>]*-->[\s\S]*?<!-- seo:end -->/;
-  if (!re.test(html)) throw new Error(`${page.file} has no <!-- seo:start --> … <!-- seo:end --> block in its head`);
-  const out = html.replace(re, `${START}\n${block(page)}\n  <!-- seo:end -->`);
+  let out = html;
+  const page = PAGES.find((p) => p.file === f);
+  if (page) out = fill(out, 'seo', block(page), f);
+  if (TAG_PAGES.includes(f)) out = fill(fill(out, 'tag', tagHead, f), 'tag-body', tagBody, f);
   if (out !== html) writeFileSync(file, out);
-  console.log(`${out === html ? 'unchanged' : 'updated  '}  ${page.file}`);
+  console.log(`${out === html ? 'unchanged' : 'updated  '}  ${f}`);
 }
 
 // ------------------------------------------------------------------ sitemap.xml

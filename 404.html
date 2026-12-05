@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- tag:start (tools/seo/build.mjs, from SITE.gtm) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WQPPKD6N"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <!-- tag:end -->
   <title>Page not found · FRC Team 8806</title>
   <meta name="description" content="This page isn't here. Find FRC Team 8806's results, sponsorship and shop from the home page.">
   <meta name="robots" content="noindex">
@@ -66,6 +74,9 @@
   </style>
 </head>
 <body>
+  <!-- tag-body:start (tools/seo/build.mjs, from SITE.gtm) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQPPKD6N" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- tag-body:end -->
   <main class="nf">
     <div class="nf__frame">
       <div class="nf__strip">
@@ -96,7 +107,6 @@
   <script type="module">
     import { initLang, applyLang, onLang, zh } from '/assets/js/i18n.js';
     import { animateCat } from '/assets/js/cat.js';
-    import { initAnalytics } from '/assets/js/analytics.js';
 
     initLang({
       en: { title: 'Page not found · FRC Team 8806', desc: "This page isn't here. Find FRC Team 8806's results, sponsorship and shop from the home page." },
@@ -117,7 +127,6 @@
     const cat = animateCat(document.getElementById('cat-art'));
     setTimeout(() => cat.wave(), 500);
     document.getElementById('cat').addEventListener('click', () => cat.wave());
-    initAnalytics();
   </script>
 </body>
 </html>

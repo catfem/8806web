@@ -78,8 +78,12 @@ Each product page sets its own canonical address and `Product` data (price, pict
 from `assets/js/shop.js`. The bag, the Y2K edition, the member cards and the 404 page are `noindex`. The
 hero headline starts with the team's name for search engines and screen readers (visually hidden).
 
-**Visitor numbers:** Cloudflare Web Analytics (no cookies) switches on when `SITE.analytics` holds the
-site's token; `assets/js/analytics.js` loads it on every main page, never on `localhost`.
+**Visitor numbers and Search Console:** Google Tag Manager (`SITE.gtm`, container `GTM-WQPPKD6N`, which
+runs Google Analytics 4) is written into the HTML of every public page by the same script, between
+`<!-- tag:start -->` / `<!-- tag:end -->` high in the head and its `<noscript>` part after `<body>`: in
+the HTML itself, not added by JavaScript, because Search Console's *Google Tag Manager* verification reads
+the page's HTML. The member cards (`m/`) don't carry it. Change the ID (or set `''` to switch it off), then
+run the script.
 
 ## Editing content
 
@@ -94,7 +98,7 @@ site's token; `assets/js/analytics.js` loads it on every main page, never on `lo
   - `facebook`: currently a Facebook *search* link. Replace it with the page URL.
   - `conceptNotice`: shows "Concept site … not an official team page" in the footer. Set it to `false` once the team adopts the site.
   - `students`: the member count on the sponsor sheet (the home page text says it too).
-  - `url`, `analytics`: see *Search engines and link previews*.
+  - `url`, `gtm`: see *Search engines and link previews*.
 - **Drafts:** `LEVELS` (sponsor levels), `FUNDRAISING` (the *raised so far* bar) and any season can carry `draft: true`: hidden on the live site, shown with a yellow *Draft* stamp when the address has `?draft` (`PREVIEW` and `shows()` in `assets/js/derived.js`). The level amounts are a suggestion from the website build, not the team's.
 - **News:** `NEWS` feeds the *Latest* row with outreach and press; add one item a month.
 - **Shared numbers:** `assets/js/derived.js` works out what more than one page needs (the counts, sponsor levels, fundraising progress, the latest items) from `data.js`, with no DOM, so the home page, the sponsor sheet and `tools/seo/build.mjs` all agree.
