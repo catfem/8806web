@@ -350,7 +350,7 @@ function renderFooter() {
     [SITE.frcEvents, 'FRC Events'],
     [SITE.github, 'GitHub'],
   ].map(([h, l]) => `<li><a href="${h}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('');
-  $('#concept-notice').hidden = !SITE.conceptNotice;
+  $('#shop-preview').hidden = !SITE.shopPreview;
 }
 
 if (PAGE === 'shop') {

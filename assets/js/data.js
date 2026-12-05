@@ -14,8 +14,9 @@ export const SITE = {
   tba: 'https://www.thebluealliance.com/team/8806',
   frcEvents: 'https://frc-events.firstinspires.org/2026/team/8806',
   github: 'https://github.com/FRC8806',
-  // Shows a one-line notice in the footer while this is a concept build.
-  conceptNotice: true,
+  // The shop is still a preview: its footer says "Products, prices and materials are proposals until the
+  // team confirms them." Set it to false when the team opens the shop with real products and prices.
+  shopPreview: true,
   // Drop an optimized GLB here (see README) to replace the procedural robot.
   robotModelUrl: '',
   // Link to the sponsorship proposal PDF; empty hides the button.
