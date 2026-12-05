@@ -23,10 +23,14 @@ export const SITE = {
   // The site's live address, ending in "/". Search engines and link previews need it. After changing it,
   // run `node tools/seo/build.mjs` (see docs/MARKETING.md) to update the sitemap and the page headers.
   url: 'https://8806web.ctze.workers.dev/',
-  // Google Tag Manager container ID ("GTM-…"): Google Analytics visitor numbers, and how Google Search
-  // Console verifies the site. Empty = off. After changing it, run `node tools/seo/build.mjs` (it writes the
-  // Tag Manager code into every page; see docs/MARKETING.md, section 9).
+  // Google Tag Manager container ID ("GTM-…"): any extra tags the team adds in Tag Manager, and one way
+  // Google Search Console verifies the site. Empty = off.
   gtm: 'GTM-WQPPKD6N',
+  // Google Analytics measurement ID ("G-…"): visitor numbers, through the Google tag (gtag.js) in every
+  // page. Empty = off. The Tag Manager container also knows this ID; Google's tag sees that and sends each
+  // page view once. After changing either ID, run `node tools/seo/build.mjs` (it writes the code into
+  // every page; see docs/MARKETING.md, section 9).
+  ga: 'G-W8XPVTTJ2S',
 };
 
 // ---------------------------------------------------------------------------
