@@ -139,7 +139,12 @@ export function initHeroGears(body) {
   const tag = document.createElement('span');
   tag.className = 'hero__gears-tag';
   tag.setAttribute('aria-hidden', 'true');
-  body.prepend(canvas, tag);
+  // Two arrowheads pointing the way to the crest (see hint() below).
+  const arrows = document.createElement('span');
+  arrows.className = 'hero__gears-hint';
+  arrows.setAttribute('aria-hidden', 'true');
+  arrows.innerHTML = '<svg viewBox="0 0 28 10"><path d="M12 5 1 1v8z" fill-opacity=".55"/><path d="M27 5 16 1v8z"/></svg>';
+  body.prepend(canvas, tag, arrows);
   const ctx = canvas.getContext('2d');
   const crest = body.querySelector('.hero__icon');
   const blockers = [...body.querySelectorAll('.hero__mark, .hero__brand, .hero__title, .hero__sub, .hero__actions, .hero__press, .hero__body > .more, .hero__partners')];
@@ -153,6 +158,7 @@ export function initHeroGears(body) {
   // and stamps those into a canvas just big enough for the circle, which moves with it (a transform).
   let W = 0, H = 0, dpr = 1, S = 0, R0 = 0, RT = 0, gears = [], shapes = new Map(), sprites = new Map();
   let boxes = [], corner = null, tw = 0, shown = false, ox = 0, oy = 0;
+  let kx = 0, ky = 0, hintAt = 0; // the crest's centre (hero px), and when the circle last appeared
   const sprite = (z) => {
     let s = sprites.get(z);
     if (s) return s;
@@ -195,7 +201,9 @@ export function initHeroGears(body) {
     show(false);
     const m = clamp(W / 105, 5, 10.5);
     const c = crest?.getBoundingClientRect();
-    gears = layoutTrain(W, H, m, c ? c.left + c.width / 2 - r.left : W / 2, c ? c.top + c.height / 2 - r.top : H * 0.15);
+    kx = c ? c.left + c.width / 2 - r.left : W / 2;
+    ky = c ? c.top + c.height / 2 - r.top : H * 0.15;
+    gears = layoutTrain(W, H, m, kx, ky);
     shapes = new Map([...TEETH, ...PINIONS].map((z) => [z, gearShape(z, m)]));
     sprites = new Map();
     gears.forEach((g) => Object.assign(g, shapes.get(g.z)));
@@ -336,8 +344,9 @@ export function initHeroGears(body) {
   function show(on) {
     if (on === shown) return;
     shown = on;
+    if (on) hintAt = performance.now();
     canvas.style.visibility = on ? 'visible' : 'hidden';
-    if (!on) tag.style.opacity = '0';
+    if (!on) tag.style.opacity = arrows.style.opacity = '0';
   }
 
   // Hero px to canvas px: the canvas's corner sits at (ox, oy), on a whole device pixel.
@@ -399,6 +408,7 @@ export function initHeroGears(body) {
     ctx.setLineDash([6, 5]);
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
     ctx.setLineDash([]);
+    hint(cx, cy, R, A);
     // The label goes to a corner of the circle where it is inside the hero and clear of the crest, the
     // headline, the copy, the buttons and the partners; it keeps its corner while that stays clear, and
     // is left out when no corner is.
@@ -418,6 +428,23 @@ export function initHeroGears(body) {
       tag.style.transform = `translate(${(x2 + sx * 6).toFixed(1)}px, ${y1.toFixed(1)}px) translate(${sx > 0 ? 0 : -100}%, -50%)`;
       tag.style.opacity = A.toFixed(3);
     } else tag.style.opacity = '0';
+  }
+
+  // Two small arrowheads just inside the ring, on the side that faces the crest, point the way to it:
+  // the crest (Detail A) opens the site's easter egg (egg.js). Drafting arrowheads in the circle's grey,
+  // the front one stronger, as an element above the hero's text (that side of the circle is usually
+  // over the headline). Each time the circle appears they nudge towards the crest a few times, then
+  // rest; they fade out as the circle reaches the crest, and stay out of sight outside the hero.
+  function hint(cx, cy, R, A) {
+    const dx = kx - cx, dy = ky - cy, d = Math.hypot(dx, dy);
+    let h = A * clamp((d - R) / 48, 0, 1);
+    const e = (performance.now() - hintAt) / 1000;
+    const nudge = still() || e > 4.8 ? 0 : 4 * Math.sin(Math.PI * ((e % 1.2) / 1.2)) ** 2;
+    const at = R - 4 + nudge, tx = cx + (dx / d) * at, ty = cy + (dy / d) * at;
+    if (tx < 12 || ty < 12 || tx > W - 12 || ty > H - 12) h = 0;
+    if (h < 0.01) { arrows.style.opacity = '0'; return; }
+    arrows.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${Math.atan2(dy, dx).toFixed(4)}rad) translate(-27px, -5px)`;
+    arrows.style.opacity = h.toFixed(3);
   }
 
   let pending = 0;
