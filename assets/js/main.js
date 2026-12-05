@@ -1,6 +1,5 @@
 import { SITE, BUDGET, PARTS, SEASONS as ALL_SEASONS, GOALS, CALENDAR, PLACES, EXCHANGES, OUTREACH, MEDIA, SPONSORS, LEVELS, FUNDRAISING } from './data.js';
 import { PREVIEW, shows, levelFor, levelCards, raiseInfo, latest, SEASONS, awardsOf, COUNTS as N } from './derived.js';
-import { initAnalytics } from './analytics.js';
 import { WORLD } from './worldmap-data.js';
 import { initZones, balloon, sheetRef } from './cad.js';
 import { initMotion, initSmoothScroll, goTo, getLenis, REDUCED } from './motion.js';
@@ -1050,7 +1049,6 @@ onLang(renderLevels);
 onLang(renderRaise);
 onLang(renderLatest);
 applyLang();
-initAnalytics();
 initZones();
 initMenu();
 initRail();

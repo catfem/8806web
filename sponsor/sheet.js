@@ -3,7 +3,6 @@
 import { SITE, SPONSORS, BUDGET, LEVELS, FUNDRAISING, SEASONS as ALL_SEASONS } from '../assets/js/data.js';
 import { shows, SEASONS, awardsOf, COUNTS, TIERS, raiseInfo, BUILD_TOTAL, money } from '../assets/js/derived.js';
 import { zh, t, UI, esc, onLang, initLang, applyLang } from '../assets/js/i18n.js';
-import { initAnalytics } from '../assets/js/analytics.js';
 import { qrSVG } from '../m/js/qr.js';
 
 const $ = (s) => document.querySelector(s);
@@ -110,7 +109,6 @@ initLang({
 onLang(render);
 applyLang();
 $('#print').addEventListener('click', () => window.print());
-initAnalytics();
 // A PDF saved from the browser is named after the page title.
 let pageTitle = '';
 addEventListener('beforeprint', () => { pageTitle = document.title; document.title = `FRC 8806 ${UI('Sponsor sheet', '贊助簡介')} ${season}`; });

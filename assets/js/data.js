@@ -23,8 +23,10 @@ export const SITE = {
   // The site's live address, ending in "/". Search engines and link previews need it. After changing it,
   // run `node tools/seo/build.mjs` (see docs/MARKETING.md) to update the sitemap and the page headers.
   url: 'https://8806web.ctze.workers.dev/',
-  // Cloudflare Web Analytics token (Cloudflare dashboard → Analytics & Logs → Web Analytics). Empty = off.
-  analytics: '',
+  // Google Tag Manager container ID ("GTM-…"): Google Analytics visitor numbers, and how Google Search
+  // Console verifies the site. Empty = off. After changing it, run `node tools/seo/build.mjs` (it writes the
+  // Tag Manager code into every page; see docs/MARKETING.md, section 9).
+  gtm: 'GTM-WQPPKD6N',
 };
 
 // ---------------------------------------------------------------------------

@@ -8,7 +8,6 @@ import { SHOP, CATEGORIES, SIZE_GUIDE, PRODUCTS } from './shop-data.js';
 import { zh, t, UI, onLang, esc, money, initLang, applyLang, copyText } from './i18n.js';
 import { initMenu, initProgress } from './nav.js';
 import { initMotion, initSmoothScroll, REDUCED, EASE_CSS } from './motion.js';
-import { initAnalytics } from './analytics.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -399,4 +398,3 @@ initMenu();
 initProgress();
 initMotion();
 initSmoothScroll();
-initAnalytics();

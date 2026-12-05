@@ -3,7 +3,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://8806web.ctze.workers.dev/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/?lang=zh"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/?lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/?lang=zh"/>
@@ -19,7 +19,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/?lang=zh"/>
@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/?lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/?lang=zh"/>
@@ -35,7 +35,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/sponsor/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/sponsor/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/sponsor/?lang=zh"/>
@@ -43,7 +43,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/sponsor/?lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/sponsor/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/sponsor/?lang=zh"/>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee&amp;lang=zh"/>
@@ -59,7 +59,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee&amp;lang=zh"/>
@@ -67,7 +67,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=blueprint-tee</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=blueprint-tee"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=blueprint-tee&amp;lang=zh"/>
@@ -75,7 +75,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=blueprint-tee&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=blueprint-tee"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=blueprint-tee&amp;lang=zh"/>
@@ -83,7 +83,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=pit-crew-hoodie</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=pit-crew-hoodie"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=pit-crew-hoodie&amp;lang=zh"/>
@@ -91,7 +91,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=pit-crew-hoodie&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=pit-crew-hoodie"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=pit-crew-hoodie&amp;lang=zh"/>
@@ -99,7 +99,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=alliance-cap</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=alliance-cap"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=alliance-cap&amp;lang=zh"/>
@@ -107,7 +107,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=alliance-cap&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=alliance-cap"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=alliance-cap&amp;lang=zh"/>
@@ -115,7 +115,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=trading-pin</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=trading-pin"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=trading-pin&amp;lang=zh"/>
@@ -123,7 +123,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=trading-pin&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=trading-pin"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=trading-pin&amp;lang=zh"/>
@@ -131,7 +131,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=sticker-pack</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=sticker-pack"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=sticker-pack&amp;lang=zh"/>
@@ -139,7 +139,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=sticker-pack&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=sticker-pack"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=sticker-pack&amp;lang=zh"/>
@@ -147,7 +147,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=workshop-tote</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=workshop-tote"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=workshop-tote&amp;lang=zh"/>
@@ -155,7 +155,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=workshop-tote&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=workshop-tote"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=workshop-tote&amp;lang=zh"/>
@@ -163,7 +163,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=team-bottle</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=team-bottle"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=team-bottle&amp;lang=zh"/>
@@ -171,7 +171,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=team-bottle&amp;lang=zh</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/product?item=team-bottle"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/product?item=team-bottle&amp;lang=zh"/>
