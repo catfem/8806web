@@ -378,8 +378,8 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 900; letter-spacing: 0.08em; }
   padding: clamp(24px, 8.5vh - 26px, 60px) var(--pad) clamp(40px, 6vh, 64px);
   position: relative; isolation: isolate;
 }
-/* "Detail B · Gearbox": a gear train behind the hero, drawn only inside the circle around the mouse, a
-   tap or a scroll (gears.js). The canvas is just the circle's size and moves with it (gears.js sets its
+/* "Detail B · Gearbox": a gear train behind the hero, drawn only inside the circle around the mouse or a
+   tap (gears.js; desktop only, phones and tablets don't get it). The canvas is just the circle's size and moves with it (gears.js sets its
    size and transform); the callout's label is text beside it. Under the hero's own content, never in its way. */
 .hero__gears, .hero__gears-tag {
   position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; visibility: hidden; will-change: transform;

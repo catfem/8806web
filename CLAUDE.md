@@ -136,13 +136,18 @@ they are ported.
     (`setTransform` + `drawImage`).
   - The canvas is only as big as the circle and moves by a CSS transform, snapped to device pixels.
   - The radial fade is a `destination-in` gradient.
-  - dpr is capped at 1.5 on touch (`(hover: none)`) and 2 otherwise.
+  - dpr is capped at 2.
   - The rAF loop runs only while something shows or moves, so an idle page draws 0 frames.
+- **Desktop only:** `initHeroGears()` returns at once on `(hover: none)`, so phones and tablets get no
+  canvas and no listeners.
+  - The user asked for this (December 2026): on real phones the earlier touch scroll reveal still
+    lagged, even after the sprite and 1.5× dpr work in PR #20.
+  - Don't bring gears back to phones.
+  - The small tap gears (`initTapGears`) still run on phones.
 - **Input:**
   - Mouse: the circle follows the pointer. Moving sideways drives the gears, a click pulses them,
     scrolling turns them.
-  - Touch: scrolling the hero uncovers the gears under the finger while the page moves (strength `sA`
-    eases toward 1 within 240 ms of the last scroll). A tap uncovers them for a moment.
+  - A tap on a hover-capable touch screen (a touch laptop) uncovers them for a moment.
 - **Label:** the "Detail B · Gearbox" callout label is a DOM span, `.hero__gears-tag`. It goes in a
   corner that avoids the hero's text boxes, and is dropped if no corner is clear.
 - **Easter-egg hint:** `hint()` places two arrowheads (`.hero__gears-hint`) just inside the ring on the
@@ -256,6 +261,8 @@ they are ported.
   - #18 official site (concept notice dropped; `SITE.shopPreview` line kept)
   - #19 hero gearbox, click gears and quieter rail
   - #20 phone performance, and scroll uncovers the gears on touch
+  - #21 hint arrows pointing to the crest, and this file
+  - Next: the hero gearbox removed from phones and tablets
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.
