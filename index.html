@@ -174,6 +174,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       // main.js), .mo goes and everything shows. The frame draws itself on a fresh desktop load (is-boot).
       var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       d.className = d.className.replace('no-js', 'js') + (rm ? '' : ' mo');
+      // The drawing list's Auto-hide option (initRail in main.js), before first paint so it never flashes.
+      try { if (localStorage.getItem('rail') === 'auto') d.classList.add('rail-auto'); } catch (e) {}
       if (!rm) {
         setTimeout(function () { if (!window.__motionReady) d.classList.remove('mo'); }, 3000);
         if (!location.hash && matchMedia('(min-width: 761px)').matches) {
@@ -845,8 +847,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <!-- ============================== RIGHT RAIL (wide screens) ============================== -->
-  <!-- The drawing list (sheets and sub-sheets) and the title block, beside the scroll ruler -->
-  <div class="rail" id="rail">
+  <!-- The drawing list (sheets and sub-sheets) and the title block, beside the scroll ruler. Quiet while
+       the hero headline is on screen (is-calm), so the eye lands on the hero first; Auto-hide tucks them
+       away until the pointer comes to this column or a link in it takes focus. -->
+  <div class="rail is-calm" id="rail">
     <nav class="rail__toc dlist" aria-label="On this page" data-zh-aria="本頁導覽">
       <p class="dlist__head" aria-hidden="true"><span data-zh="圖紙目錄">Drawing list</span></p>
       <ol>
@@ -863,6 +867,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li class="dlist__sub"><a href="#contact" data-sec="contact"><span class="dlist__n">07.3</span><span data-zh="聯絡我們">Contact</span></a></li>
       </ol>
       <i class="dlist__bar" aria-hidden="true"></i>
+      <button class="dlist__auto" id="rail-auto" type="button" aria-pressed="false" hidden><i aria-hidden="true"></i><span data-zh="自動隱藏">Auto-hide</span></button>
     </nav>
     <div class="tblock tblock--rail">
       <dl class="tblock__cells" aria-hidden="true">

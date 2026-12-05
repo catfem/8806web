@@ -262,3 +262,12 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
 @media (max-width: 760px) { .gallery__toggle { bottom: 18px; } }
 @media (prefers-reduced-motion: reduce) { .gallery__toggle { display: none; } }
 .marquee.is-paused .marquee__track, .gallery.is-off .marquee__track { animation-play-state: paused; }
+
+/* Click and tap feedback (initTapGears in gears.js): a small gear turns and fades where you pressed.
+   Never with reduced motion (the script adds nothing then). */
+.tapgear {
+  position: fixed; z-index: 200; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  pointer-events: none; color: var(--muted);
+}
+.tapgear svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tapgear path, .tapgear circle { fill: none; stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
