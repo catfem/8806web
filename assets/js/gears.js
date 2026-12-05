@@ -3,11 +3,12 @@
 //   riding in front of some of them on the same shaft, like a real reduction train. It is only drawn,
 //   in greys, inside the circle around the mouse ("Detail B · Gearbox", the crest is Detail A). The
 //   circle follows the pointer with a little lag; moving the mouse drives the train (moving left
-//   reverses it) and a click pulses the circle and kicks the gears. On touch screens a tap uncovers the
-//   gears around it for a moment.
+//   reverses it), scrolling turns it, and a click pulses the circle and kicks the gears. A tap on a
+//   touch screen that also has a mouse or trackpad uncovers the gears around it for a moment.
+// - Desktop only: phones and tablets (no hover) don't get the gearbox at all, so the hero costs their GPU
+//   nothing while it scrolls.
 // - Every click or tap leaves a small gear that turns and fades where it landed (home and shop).
 // - Reduced motion: the gears stand still and nothing pulses or spins; the aura still follows the pointer.
-// - Scrolling turns the gears; on touch screens it also uncovers them, under the finger, while the page moves.
 // - Each gear size is drawn once into a sprite; a frame only turns and stamps them, and only while a circle
 //   shows, so an idle page costs nothing. ?gears=all shows the whole train.
 // Decorative only: aria-hidden, no pointer events, nothing to read.
@@ -131,7 +132,8 @@ function layoutTrain(W, H, m, x, y) {
 }
 
 export function initHeroGears(body) {
-  if (!body || !window.Path2D) return;
+  // Desktop only. Phones and tablets (no hover) get no gearbox: no canvas, no listeners, nothing drawn.
+  if (!body || !window.Path2D || matchMedia('(hover: none)').matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'hero__gears';
   canvas.setAttribute('aria-hidden', 'true');
@@ -149,13 +151,12 @@ export function initHeroGears(body) {
   const crest = body.querySelector('.hero__icon');
   const blockers = [...body.querySelectorAll('.hero__mark, .hero__brand, .hero__title, .hero__sub, .hero__actions, .hero__press, .hero__body > .more, .hero__partners')];
   const CORNERS = [[1, -1], [-1, -1], [1, 1], [-1, 1]];
-  const touch = matchMedia('(hover: none)');
   const still = () => REDUCED.matches;
 
   // ---------------------------------------------------------------- layout and sprites
-  // Phones keep up because a frame touches few pixels: each gear size is drawn once, at screen
-  // resolution, into its own small canvas (its metal, outline and pitch circle), and a frame only turns
-  // and stamps those into a canvas just big enough for the circle, which moves with it (a transform).
+  // A frame touches few pixels: each gear size is drawn once, at screen resolution, into its own small
+  // canvas (its metal, outline and pitch circle), and a frame only turns and stamps those into a canvas
+  // just big enough for the circle, which moves with it (a transform).
   let W = 0, H = 0, dpr = 1, S = 0, R0 = 0, RT = 0, gears = [], shapes = new Map(), sprites = new Map();
   let boxes = [], corner = null, tw = 0, shown = false, ox = 0, oy = 0;
   let kx = 0, ky = 0, hintAt = 0; // the crest's centre (hero px), and when the circle last appeared
@@ -189,11 +190,10 @@ export function initHeroGears(body) {
   const build = () => {
     const r = body.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    // 1.5 x is plenty for faint grey lines on a phone, and a phone has the fewest pixels to spare
-    W = r.width; H = r.height; dpr = Math.min(touch.matches ? 1.5 : 2, devicePixelRatio || 1);
+    W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
     R0 = Math.min(300, Math.max(150, W * 0.27)); // the mouse's circle (a click pulses it up to 1.28 x)
-    RT = Math.min(180, W * 0.44);                  // a tap's or a scroll's
-    S = ALL ? 0 : Math.ceil((touch.matches ? RT : Math.max(R0 * 1.28, RT)) + 2) * 2;
+    RT = Math.min(180, W * 0.44);                  // a tap's
+    S = ALL ? 0 : Math.ceil(Math.max(R0 * 1.28, RT) + 2) * 2;
     canvas.style.width = `${ALL ? W : S}px`;
     canvas.style.height = `${ALL ? H : S}px`;
     canvas.width = Math.round((ALL ? W : S) * dpr);
@@ -217,8 +217,6 @@ export function initHeroGears(body) {
   let phi = 0, spin = 0, push = 0;                   // driver angle, extra speed, speed asked for
   let pulse = 1;                                     // click pulse, 0..1 (1: none)
   let tapAt = -1, tapX = 0, tapY = 0;                // touch: a tap's circle, start time and centre (hero px)
-  let fx = -1, fy = -1;                              // touch: the last finger, viewport px
-  let sA = 0, sx = 0, sy = 0, scrollAt = -1e9;       // touch: the scroll's circle, strength, centre, last scroll
   let lastY = scrollY, lastST = 0, visible = true;
   let raf = 0, last = 0;
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
@@ -238,17 +236,12 @@ export function initHeroGears(body) {
   addEventListener('mouseout', (e) => { if (!e.relatedTarget) { hover = false; kick(); } });
   addEventListener('blur', () => { hover = false; kick(); });
 
-  // Scrolling turns the gears (down: forward). On touch screens, where most people scroll past without
-  // tapping, it also uncovers them: a circle under the finger while the page moves, fading once it rests.
-  const finger = (e) => { const t = e.touches[0]; if (t) { fx = t.clientX; fy = t.clientY; } };
-  addEventListener('touchstart', finger, { passive: true });
-  addEventListener('touchmove', finger, { passive: true });
+  // Scrolling turns the gears (down: forward).
   addEventListener('scroll', () => {
     const now = performance.now(), y = scrollY, dy = y - lastY, dt = Math.max(8, now - lastST);
     lastY = y; lastST = now;
     if (!visible || !dy) return;
     if (!still()) push = clamp((dy / dt) * 1.2, -4, 4);
-    if (touch.matches && !hover) scrollAt = now;
     kick();
   }, { passive: true });
 
@@ -300,22 +293,6 @@ export function initHeroGears(body) {
     if (alpha > 0.997 && inside) alpha = 1;
     cx = ax; cy = ay; A = alpha;
 
-    // Touch: the scroll's circle sits under the finger (or mid-screen) while the page moves; a scroll
-    // takes over from a tap's circle where it is.
-    const scrolling = now - scrollAt < 240 && visible;
-    if (scrolling && tapAt >= 0) {
-      const e = (now - tapAt) / 1000;
-      sA = Math.max(sA, e < 0.22 ? e / 0.22 : e < 0.95 ? 1 : Math.max(0, 1 - (e - 0.95) / 0.85));
-      sx = tapX; sy = tapY; tapAt = -1;
-    }
-    if (scrolling || sA > 0) {
-      const tx = (fx >= 0 ? fx : innerWidth / 2) - r.left, ty = (fy >= 0 ? fy : innerHeight * 0.5) - r.top;
-      if (sA < 0.02) { sx = tx; sy = ty; }
-      const k = still() ? 1 : 1 - Math.exp(-dt * 10);
-      sx += (tx - sx) * k; sy += (ty - sy) * k;
-      sA += ((scrolling ? 1 : 0) - sA) * (1 - Math.exp(-dt * (scrolling ? 8 : 5)));
-      if (sA < 0.003 && !scrolling) sA = 0;
-    }
     let tapping = false;
     if (!inside && tapAt >= 0) {
       const e = (now - tapAt) / 1000;
@@ -326,8 +303,6 @@ export function initHeroGears(body) {
         A = e < 0.22 ? e / 0.22 : e < 0.95 ? 1 : Math.max(0, 1 - (e - 0.95) / 0.85);
         R = RT * (still() ? 1 : 0.55 + 0.45 * (1 - (1 - Math.min(1, e / 0.35)) ** 3));
       }
-    } else if (!inside && sA > 0) {
-      cx = sx; cy = sy; A = sA; R = RT;
     }
 
     if (ALL) draw(W / 2, H / 2, Math.hypot(W, H), 1);
@@ -337,8 +312,8 @@ export function initHeroGears(body) {
     const moving = !still() && (Math.abs(spin) > 0.01 || Math.abs(push) > 0.01);
     // Gears that turn need every frame; still ones (reduced motion) only until the circle settles, and
     // the next pointer move or scroll wakes them.
-    const settled = still() && !tapping && !scrolling && sA === 0 && alpha === (inside ? 1 : 0);
-    if (!settled && (ALL || inside || A > 0 || tapping || scrolling || sA > 0 || pulse < 1 || (moving && alpha > 0))) kick();
+    const settled = still() && !tapping && alpha === (inside ? 1 : 0);
+    if (!settled && (ALL || inside || A > 0 || tapping || pulse < 1 || (moving && alpha > 0))) kick();
   }
 
   function show(on) {
