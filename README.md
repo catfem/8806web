@@ -87,6 +87,12 @@ verifications read the page's HTML. The container also knows `G-W8XPVTTJ2S`; Goo
 sends each page view once. The member cards (`m/`) carry neither. Change an ID (or set `''` to switch it
 off), then run the script.
 
+**Privacy:** every footer says the site counts visits with Google Analytics cookies and links to
+[`privacy/`](privacy/index.html), the visitor notice (Taiwan Personal Data Protection Act, Article 8;
+Google Analytics terms). Its switch saves `analytics` = `off` in local storage; the first line of the tag
+block checks it and sets Google's `ga-disable-<ID>` flag, which also stops the copy Tag Manager loads.
+Update the page before the site collects anything new.
+
 ## Editing content
 
 - **Numbers, budget, sponsor items, seasons, calendar, exchanges, outreach, media, sponsors, contacts:** `assets/js/data.js`. The budget totals and the chart are computed from the line items there.
@@ -168,6 +174,7 @@ The checklist for the team, with how to fix each one, is in [`docs/MARKETING.md`
 |---|---|
 | `sponsor/` | **The one-page sponsor sheet**: results, benefits, levels, budget, contact and a QR code on one A4 page, built from `data.js`, bilingual, with a *Print / Save as PDF* button. Linked from the contact block. |
 | `404.html` | **Page not found**, with the black cat waving, for any broken link (served by Cloudflare, see *Deploy*). |
+| `privacy/` | **Privacy & cookies**: what the site collects, why, for how long, the visitor's rights, and a switch that turns Google Analytics off in their browser. Linked from every footer. |
 | `docs/MARKETING.md` | **The marketing team's guide** to running the site without code. |
 | `tools/seo/` | The sitemap, `robots.txt` and head-tag generator (see *Search engines and link previews*). |
 | `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |

@@ -50,6 +50,22 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/sponsor/"/>
   </url>
   <url>
+    <loc>https://8806web.ctze.workers.dev/privacy/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/privacy/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/privacy/"/>
+  </url>
+  <url>
+    <loc>https://8806web.ctze.workers.dev/privacy/?lang=zh</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/privacy/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/privacy/"/>
+  </url>
+  <url>
     <loc>https://8806web.ctze.workers.dev/shop/product?item=scorpion-tee</loc>
     <lastmod>2026-12-05</lastmod>
     <priority>0.5</priority>

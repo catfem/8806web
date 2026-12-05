@@ -45,6 +45,7 @@ img, svg { display: block; }
 .bar :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar__tip { max-width: 210mm; margin: 0 auto 14px; font-size: 13px; color: #868991; }
 .bar__tip b { color: #d6d7da; font-weight: 600; }
+.bar__tip a { color: #d6d7da; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------------------------------------------------------------- the paper */
 .sheet {
