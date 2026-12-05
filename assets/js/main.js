@@ -1,4 +1,4 @@
-import { SITE, BUDGET, PARTS, SEASONS as ALL_SEASONS, GOALS, CALENDAR, PLACES, EXCHANGES, OUTREACH, MEDIA, SPONSORS, LEVELS, FUNDRAISING } from './data.js';
+import { SITE, BUDGET, PARTS, SEASONS as ALL_SEASONS, GOALS, CALENDAR, PLACES, EXCHANGES, OUTREACH, MEDIA, SPONSORS, LEVELS, FUNDRAISING, PAYMENT } from './data.js';
 import { PREVIEW, shows, levelFor, levelCards, raiseInfo, latest, SEASONS, awardsOf, COUNTS as N } from './derived.js';
 import { WORLD } from './worldmap-data.js';
 import { initZones, balloon, sheetRef } from './cad.js';
@@ -838,6 +838,79 @@ function renderRaise() {
       <a href="#pledge">${UI('Help close the gap', '一起補上缺口')}</a></p>`;
 }
 
+// ============================================================ paying directly
+
+// PAYMENT (data.js): a payment link and bank details under the pledge builder. While it is a draft, the
+// ?draft preview marks every empty field "To confirm"; once published, an empty field hides its part.
+const SHOW_PAY = shows(PAYMENT);
+
+function renderPay() {
+  const box = $('#pay');
+  box.hidden = $('#cart-pay').hidden = !SHOW_PAY;
+  if (!SHOW_PAY) return;
+  const draft = !!PAYMENT.draft;
+  const online = PAYMENT.online || {};
+  const bank = PAYMENT.bank || {};
+  const tbc = `<span class="pay__tbc">${UI('To confirm', '待確認')}</span>`;
+  const label = (n, text) => `<p class="pay__label"><span class="pay__n">${n}</span>${text}</p>`;
+  const cells = [];
+
+  if (online.url || draft) {
+    const by = online.by ? esc(online.by) : '';
+    cells.push(`
+      ${label('A', UI('Pay online', '線上付款'))}
+      <p class="pay__text">${by
+        ? UI(`By card and other methods, on ${by}'s secure payment page. Your card details never reach this site.`, `在 ${by} 的安全付款頁面，用信用卡或其他方式付款。卡號不會經過本站。`)
+        : UI('By card and other methods, on the payment service\'s secure page. Your card details never reach this site.', '在金流服務的安全付款頁面，用信用卡或其他方式付款。卡號不會經過本站。')}</p>
+      ${online.url
+        ? `<a class="btn btn--primary" href="${esc(online.url)}" target="_blank" rel="noopener">${ICONS.ext}<span>${UI('Pay online', '前往付款')}</span></a>`
+        : `<p class="pay__text">${UI('Payment link', '付款連結')} ${tbc}</p>`}`);
+  }
+
+  if (bank.account || draft) {
+    const rows = [
+      [UI('Bank', '銀行'), t(bank.name)],
+      [UI('Bank code', '銀行代碼'), bank.code, true],
+      [UI('Branch', '分行'), t(bank.branch)],
+      [UI('Account name', '戶名'), t(bank.holder)],
+      [UI('Account no.', '帳號'), bank.account, true, true],
+    ].filter(([, v]) => v || draft);
+    cells.push(`
+      ${label('B', UI('Bank transfer', '銀行轉帳'))}
+      <dl class="pay__bank">${rows.map(([k, v, mono, copy]) => `
+        <div><dt>${k}</dt><dd>${!v ? tbc : mono ? `<code>${esc(v)}</code>` : esc(v)}${v && copy
+          ? `<button class="pay__copy" type="button" data-copy="${esc(v)}">${UI('Copy', '複製')}</button>` : ''}</dd></div>`).join('')}
+      </dl>`);
+  }
+
+  const receipt = t(PAYMENT.receipt);
+  cells.push(`
+    ${label(String.fromCharCode(65 + cells.length), UI('After you pay', '付款之後'))}
+    <p class="pay__text">${UI('Send us your pledge, or just your name, on Instagram, so we know the payment is yours and can thank you.', '請在 Instagram 傳給我們你的認養清單，或只留下名字，讓我們知道是誰付的款，好向你道謝。')}</p>
+    ${receipt ? `<p class="pay__text">${esc(receipt)}</p>` : draft ? `<p class="pay__text">${UI('Receipts and tax deduction', '收據與抵稅')} ${tbc}</p>` : ''}
+    <a class="btn btn--ghost" href="https://ig.me/m/${SITE.instagram}" target="_blank" rel="noopener">${ICONS.chat}<span>${UI('Message us on Instagram', '在 Instagram 私訊我們')}</span></a>`);
+
+  box.innerHTML = `
+    <div class="pay__head">
+      ${draft ? DRAFT_STAMP() : ''}
+      <h4 class="pay__title">${UI('Pay directly', '直接付款')}</h4>
+      <p>${UI('Know what you\'d like to give? Pay online or by bank transfer.', '已經決定要支持多少？可以線上付款或銀行轉帳。')}</p>
+    </div>
+    <div class="pay__grid" style="--n:${cells.length}">${cells.map((c) => `<div class="pay__cell">${c}</div>`).join('')}</div>`;
+}
+
+function initPay() {
+  if (!SHOW_PAY) return;
+  $('#pay').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const ok = await copyText(b.dataset.copy);
+    b.textContent = ok ? UI('Copied', '已複製') : UI('Select it to copy', '請手動選取複製');
+    setTimeout(() => { if (b.isConnected) b.textContent = UI('Copy', '複製'); }, 2000);
+  });
+  onLang(renderPay);
+}
+
 function renderLatest() {
   const items = latest(3);
   $('#latest').hidden = !items.length;
@@ -1063,6 +1136,7 @@ initBudget();
 onLang(renderContact);
 onLang(renderLevels);
 onLang(renderRaise);
+initPay();
 onLang(renderLatest);
 applyLang();
 initZones();

@@ -50,7 +50,7 @@ script and one entry module:
 
 **Content → derived → pages.**
 - `assets/js/data.js` holds all team content: `SITE`, `SEASONS`, `BUDGET`, `PARTS`, `LEVELS`,
-  `FUNDRAISING`, `NEWS`, `GOALS`, `CALENDAR`, `PLACES`, `EXCHANGES`, `OUTREACH`, `MEDIA` and `SPONSORS`.
+  `FUNDRAISING`, `PAYMENT`, `NEWS`, `GOALS`, `CALENDAR`, `PLACES`, `EXCHANGES`, `OUTREACH`, `MEDIA` and `SPONSORS`.
   Text fields are `{ en, zh }`.
 - `assets/js/derived.js` computes what several consumers share: award and season counts, sponsor
   levels, fundraising progress, the latest items, and draft filtering (`PREVIEW` and `shows()` via
@@ -178,9 +178,11 @@ they are ported.
 - **Privacy:** update `privacy/index.html` (both languages) before the site collects or stores anything
   new.
   - A new `localStorage` key goes in its *Kept in your browser only* list.
-  - The page promises no Google advertising features and at most 14 months of data retention.
+  - The page promises at most 14 months of data retention. Its *Google signals* row says signals is on;
+    remove the row if signals is turned off.
 - **Static only:** no login, accounts or backend. Shop orders and pledges are sent by copying text into
-  an Instagram chat. `docs/ROADMAP.md` records the planned shared back system with the team's other
+  an Instagram chat. Payments can only be a link to a payment service's own page or bank details
+  (`PAYMENT`, a draft placeholder); Stripe doesn't open accounts in Taiwan. `docs/ROADMAP.md` records the planned shared back system with the team's other
   app (a separate repo).
 - **Member cards (`m/`):** nothing on the site links to them; no nav item or button. They carry no
   analytics.
@@ -262,7 +264,8 @@ they are ported.
   - #19 hero gearbox, click gears and quieter rail
   - #20 phone performance, and scroll uncovers the gears on touch
   - #21 hint arrows pointing to the crest, and this file
-  - Next: the hero gearbox removed from phones and tablets
+  - #22 the hero gearbox removed from phones and tablets
+  - Next: privacy page discloses Google signals; `PAYMENT` placeholder (draft)
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.
@@ -273,13 +276,12 @@ they are ported.
     - `m/` sends nothing.
   - GA's consent signals show as inactive. That's expected: the site has no consent banner, because
     Taiwan's PDPA Art. 8 requires notice, not a banner.
-- **Open: Google signals is ENABLED** in the GA property.
-  - Every page view also hits `stats.g.doubleclick.net`, which contradicts the privacy page's "no
-    advertising features".
-  - Setting `allow_google_signals: false` in the page code did not stop it.
-  - The fix is in GA: Admin → Data collection → Google signals off. That's the user's action. Recheck
-    after they do it.
-  - The alternative is to disclose it on the privacy page.
+- **Google signals is on** in the GA property, and the user chose to keep it (2026-12-05).
+  - Every page view also hits `stats.g.doubleclick.net`.
+  - The privacy page's "no Google advertising features" promise was removed, and its *Google signals*
+    row now discloses it, with the My Ad Center opt-out.
+  - Setting `allow_google_signals: false` in the page code did not stop the hit. The switch is in GA:
+    Admin → Data collection.
 - **Other open items:**
   - Search Console: the sitemap is waiting for Google's check.
   - The facts list in `docs/MARKETING.md` §5.

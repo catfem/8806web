@@ -76,6 +76,28 @@ export const FUNDRAISING = {
   updated: '2026-12-04', // when `raised` was last checked (YYYY-MM-DD)
 };
 
+// Paying directly: a "Pay directly" box under the pledge builder, with a link to an online payment page
+// and the details for a bank transfer. A PLACEHOLDER until the team and its teacher decide whose account
+// the money goes to and who issues the receipt. Stripe can't be used (it doesn't open accounts in
+// Taiwan); Taiwanese payment services such as ECPay (綠界) or NewebPay (藍新) give you a payment link
+// (a web address) without any code. Once published, an empty field hides its part of the box.
+export const PAYMENT = {
+  draft: true,
+  online: {
+    url: '', // the payment page's address, from the payment service
+    by: '',  // the service's name, shown next to the button, e.g. 'ECPay'
+  },
+  bank: {
+    name: { en: '', zh: '' },   // e.g. { en: 'Bank of Taiwan', zh: '臺灣銀行' }
+    code: '',                   // the 3-digit bank code people type into a transfer, e.g. '004'
+    branch: { en: '', zh: '' },
+    holder: { en: '', zh: '' }, // the account name, exactly as the bank has it
+    account: '',                // the account number
+  },
+  // Who issues the receipt and whether the gift can be deducted from tax (ask the school's office).
+  receipt: { en: '', zh: '' },
+};
+
 // News for the "Latest" row on the home page, newest first. Outreach events and press (further down)
 // are added to it automatically, so only put other things here: results, build milestones, a new
 // sponsor, a visit. `link` is optional (a section like '#robot', a page, or a full https:// address).

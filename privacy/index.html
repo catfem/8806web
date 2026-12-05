@@ -45,7 +45,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href="https://8806web.ctze.workers.dev/privacy/"+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>
   <!-- seo:end -->
   <!-- The privacy notice (Taiwan Personal Data Protection Act, Article 8; Google Analytics terms). If the site
-       starts collecting something new (a tag added in Tag Manager, Google signals…), update this page first. -->
+       starts collecting something new (a tag added in Tag Manager, a link to Google Ads…), update this page first.
+       Google signals is on and has its own row below; if it is turned off in Analytics, remove that row. -->
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,7 +143,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <dt data-zh="Cookie">Cookies</dt>
         <dd data-zh="Google Analytics 會在兩個 Cookie（<code>_ga</code> 與 <code class='js-gac'>_ga_W8XPVTTJ2S</code>）存放一組隨機 ID，讓再次造訪的人只算一次。Cookie 在你最後一次造訪的兩年後失效。代碼管理工具本身不設 Cookie。">Google Analytics keeps a random ID in two cookies, <code>_ga</code> and <code class="js-gac">_ga_W8XPVTTJ2S</code>, so a returning visitor is counted once. They expire two years after your last visit. Tag Manager sets no cookies of its own.</dd>
         <dt data-zh="誰看得到">Who sees it</dt>
-        <dd data-zh="管理網站的隊員，看到的是總數與報表。這組 ID 不含你的姓名，我們也不會把它和任何能認出你的資料連結。我們不使用 Google 的廣告功能，也不販售或分享這些資料。">The team members who manage the site, as totals and reports. The ID doesn't contain your name, and we don't connect it with anything that identifies you. We don't use Google's advertising features, and we don't sell or share the data.</dd>
+        <dd data-zh="管理網站的隊員，看到的是總數與報表。這組 ID 不含你的姓名，我們也不會把它和任何能認出你的資料連結。我們不販售這些資料，除了 Google 以外也不分享給任何人。">The team members who manage the site, as totals and reports. The ID doesn't contain your name, and we don't connect it with anything that identifies you. We don't sell the data, and we don't share it with anyone besides Google.</dd>
+        <dt data-zh="Google 信號">Google signals</dt>
+        <dd data-zh="本站開啟了 Google 信號。如果你登入了 Google 帳戶，並允許 Google 為你提供個人化廣告，Google 會把你在不同裝置上的造訪連在一起，並從你的帳戶加上推估的年齡層、性別與興趣。我們在報表中只看得到總數，看不到個人。為此，每個頁面也會連到 Google 的廣告伺服器（<code>stats.g.doubleclick.net</code>），它可以讀取 Google 自己的 Cookie。若要停止，請在 Google 的<a href='https://myadcenter.google.com/?hl=zh-TW' target='_blank' rel='noopener'>我的廣告中心</a>關閉個人化廣告，或使用本頁上方的開關。">Google signals is turned on. If you're signed in to a Google account and have allowed Google to personalise your ads, Google links your visits across your devices and adds an estimate of your age range, gender and interests from your account. We see this only as totals in reports, never per person. For this, each page also contacts Google's advertising server (<code>stats.g.doubleclick.net</code>), which can read Google's own cookies. To stop it, turn off personalised ads in Google's <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">My Ad Center</a>, or use the switch at the top of this page.</dd>
         <dt data-zh="地點與期間">Where, how long</dt>
         <dd data-zh="資料由 Google 在其伺服器處理，伺服器可能位於臺灣以外。Google Analytics 最多保留 14 個月的逐次造訪資料，之後只留下總數。">Google processes the data on its servers, which may be outside Taiwan. Google Analytics keeps visit-level data for at most 14 months; after that only totals remain.</dd>
       </dl>
@@ -151,6 +154,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <section class="pv__sec">
       <h2 data-zh="你主動傳給我們的資料">What you send us yourself</h2>
       <p data-zh="贊助認養表與購物袋不會自行傳送任何資料：本站沒有伺服器，也沒有資料庫。當你按下「透過 Instagram 傳送」或「用 E-mail 傳送」，訊息（你的姓名或公司、聯絡方式、金額或品項）是從你自己的 Instagram 或 e-mail 帳號送出，並適用該服務的隱私權政策。我們只用它來回覆你、安排贊助或訂單，並只保留到處理完成為止。若不留下聯絡方式，我們就無法回覆你。">The sponsor pledge and the shop bag don't send anything on their own: this site has no server or database. When you press <i>Send via Instagram</i> or <i>Send by e-mail</i>, you send the message (your name or company, how to reach you, the amount or the items) from your own Instagram or e-mail account, under that service's privacy policy. We use it only to reply to you and to arrange the sponsorship or the order, and keep it only as long as that takes. If you leave out your contact details, we can't reply.</p>
+    </section>
+
+    <!-- Shown only while the home page shows its "Pay directly" box (PAYMENT in data.js; ?draft previews it).
+         Check this text with the team before PAYMENT is published. -->
+    <section class="pv__sec" id="pay-sec" hidden>
+      <h2 data-zh="直接付款">Paying us directly</h2>
+      <p data-zh="線上付款時，你是在金流服務自己的頁面輸入卡號或付款資料，不是在本站，並適用該服務的隱私權政策。金流服務會告訴我們付款人、金額，以及你留給它的聯絡方式，讓我們核對款項、向你道謝並開立收據。銀行轉帳則會讓我們看到匯款人的姓名與帳號。這些資料只用於上述目的與隊伍帳務，並依會計規定保存。">When you pay online, you enter your card or payment details on the payment service's own page, not on this site, under that service's privacy policy. The service tells us who paid, how much, and any contact details you gave it, so we can match the payment, thank you and issue a receipt. A bank transfer shows us the sender's name and account. We use these details only for that and for the team's accounts, and keep them as long as accounting rules require.</p>
     </section>
 
     <section class="pv__sec">
@@ -174,7 +184,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <script type="module">
     import { initLang, applyLang, onLang, zh, UI, esc } from '../assets/js/i18n.js';
-    import { SITE } from '../assets/js/data.js';
+    import { SITE, PAYMENT } from '../assets/js/data.js';
+    import { shows } from '../assets/js/derived.js';
 
     initLang({
       en: { title: 'Privacy & cookies · FRC Team 8806', desc: "What the FRC Team 8806 website collects (Google Analytics visit statistics), why, how long it's kept, and how to switch it off." },
@@ -226,6 +237,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (SITE.email) links.push(`<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`);
       document.getElementById('contact').innerHTML = links.join(UI(' or ', ' 或 ')) + UI('.', '。');
       document.getElementById('home').href = '../' + (zh() ? '?lang=zh' : '');
+      const pay = document.getElementById('pay-sec');
+      pay.hidden = !shows(PAYMENT);
+      pay.querySelector('.draft-stamp')?.remove();
+      if (!pay.hidden && PAYMENT.draft) pay.insertAdjacentHTML('afterbegin', `<span class="draft-stamp">${UI('Draft · preview only', '草稿 · 僅供預覽')}</span>`);
       render();
     });
     applyLang();

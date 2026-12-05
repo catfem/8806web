@@ -97,6 +97,7 @@ the team has agreed on the content.
 |---|---|---|
 | `LEVELS` | Sponsor levels (Supporter, Bronze, Silver, Gold, Title partner) under *What your brand gets*, the level a pledge reaches in the pledge builder, and the levels table on the sponsor sheet | **The amounts and benefits are only a suggestion from the website build.** Agree them with the team leaders and the teacher, then edit `from:` (the NT$ amount where each level starts), the names and the benefits. |
 | `FUNDRAISING` | A *raised so far* bar in the sponsor section and on the sponsor sheet | Fill in `raised` (NT$ received or promised so far, in-kind gifts at their value) and `updated` (today's date). `goal` is empty (`null`) to use the budget's build total (NT$3,650,000); put a number there to use another goal. |
+| `PAYMENT` | A *Pay directly* box under the pledge builder: a button to an online payment page, the bank details for a transfer (with a copy button) and what to do after paying. The privacy page shows a matching *Paying us directly* section at the same time | **Ask the teacher first:** whose account receives the money (the school's, or another), who issues the receipt, and whether the gift can be deducted from tax. Then fill in what's confirmed: `online.url` and `online.by` (Stripe doesn't work in Taiwan; ECPay or NewebPay make a payment link without any code), the `bank` fields and `receipt`. Anything left empty is hidden once published. Read the privacy page's *Paying us directly* section and check it's true. |
 | A season in `SEASONS` | Results that aren't confirmed yet | Check them on [The Blue Alliance](https://www.thebluealliance.com/team/8806) or FRC Events first. |
 
 ## 5. Facts to confirm
@@ -117,6 +118,7 @@ through them: until they're fixed, the official site shows the old or missing in
 | ☐ | **Number of students** (45) | `SITE.students` **and** the text in `index.html` (search it for `45`) | Change both. |
 | ☐ | **Sponsor levels** | `LEVELS` | See section 4. |
 | ☐ | **Fundraising progress** | `FUNDRAISING` | See section 4. |
+| ☐ | **Paying directly** (online payment and bank transfer) | `PAYMENT` | See section 4. |
 | ✓ | **Visitor numbers** | `SITE.ga`, `SITE.gtm` | Done: Google Analytics `G-W8XPVTTJ2S`, with Google Tag Manager `GTM-WQPPKD6N` for other tags (section 9). |
 | ☐ | **Google Search Console** | — | Verify the site and submit the sitemap (section 8). |
 | ☐ | **Privacy page** | `privacy/index.html` | Read it and check it describes what the team really does, above all what happens to the pledge and order messages people send (section 9). |
@@ -224,8 +226,9 @@ students' own pages.
   how to switch it off (a switch on that page stops Analytics in their browser). Taiwan's Personal Data
   Protection Act (Article 8) and Google Analytics' terms both require this notice, and Analytics asked
   you to confirm it exists. Keep it true:
-  * **Before** adding a tag in Tag Manager (a Meta pixel…), turning on *Google signals* or linking Google
-    Ads, update the privacy page: it says the site uses no advertising features.
+  * **Before** adding a tag in Tag Manager (a Meta pixel…) or linking Google Ads, update the privacy page.
+  * *Google signals* is on (Admin → Data collection), and the privacy page says so in its *Google
+    signals* row. If you turn it off, ask for that row to be removed.
   * Keep Analytics' *data retention* at 14 months or less: the page promises at most 14 months.
   * Analytics' *consent settings* page shows the consent signals as inactive. That is expected: the
     site has no consent banner (Taiwanese law asks for notice, not a banner) and uses no Google Ads.

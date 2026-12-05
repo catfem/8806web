@@ -763,9 +763,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <button class="btn btn--text btn--block" id="cart-clear" type="button" hidden data-zh="清除">Clear</button>
             </div>
             <p class="cart__note" id="cart-note" data-zh="我們會複製你的認養清單，並開啟與 @frc_team_8806 的對話。">We'll copy your pledge and open a chat with @frc_team_8806.</p>
+            <p class="cart__pay" id="cart-pay" hidden><a href="#pay" data-zh="準備好了？線上付款或銀行轉帳">Ready? Pay online or by bank transfer</a></p>
           </aside>
           </div>
         </div>
+        <!-- Paying directly (PAYMENT in data.js): hidden while marked draft, unless ?draft -->
+        <div class="pay" id="pay" hidden></div>
       </div>
 
       <!-- Budget -->
