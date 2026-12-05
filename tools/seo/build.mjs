@@ -9,8 +9,9 @@
 //     the address search engines should list (canonical), the Chinese version (hreflang), the share
 //     preview (og:url, og:image with the full address) and, on the home page, the team's structured
 //     data (what Google shows in its knowledge panel: name, school, awards, social links), and
-//   * writes the Google Tag Manager code (SITE.gtm) between <!-- tag:start --> and <!-- tag:end --> in
-//     the head, and its <noscript> part immediately after <body>, in every public page (TAG_PAGES below).
+//   * writes the Google tag for Google Analytics (SITE.ga) and the Google Tag Manager code (SITE.gtm)
+//     between <!-- tag:start --> and <!-- tag:end --> in the head, and Tag Manager's <noscript> part
+//     immediately after <body>, in every public page (TAG_PAGES below).
 // Edit text in data.js or the pages, not inside the seo block: the next run overwrites the block.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -125,22 +126,35 @@ function block(page) {
   return L.join('\n');
 }
 
-// ------------------------------------------------------------------ Google Tag Manager
-// Google's standard container snippet, unchanged, in the HTML itself (not added by a script): Search
-// Console's "Google Tag Manager" verification reads the page's HTML, and wants the <noscript> part
-// immediately after <body>, with nothing in between. The member cards (m/) are left out on purpose:
-// they are the students' own pages.
+// ------------------------------------------------------------------ Google Analytics and Tag Manager
+// Google's standard snippets, unchanged, in the HTML itself (not added by a script), because Search
+// Console reads the page's HTML: its "Google Analytics" verification looks for the Google tag in the
+// head, and its "Google Tag Manager" verification wants Tag Manager's <noscript> part immediately after
+// <body>, with nothing in between. The member cards (m/) are left out on purpose: they are the
+// students' own pages.
 const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
   'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
 const GTM = (SITE.gtm || '').trim();
 if (GTM && !/^GTM-[A-Z0-9]+$/.test(GTM)) throw new Error(`SITE.gtm in data.js must look like "GTM-ABC1234", not "${GTM}"`);
-const tagHead = GTM ? `  <!-- Google Tag Manager -->
+const GA = (SITE.ga || '').trim();
+if (GA && !/^G-[A-Z0-9]+$/.test(GA)) throw new Error(`SITE.ga in data.js must look like "G-ABC1234", not "${GA}"`);
+const gaHead = GA ? `  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', '${GA}');
+  </script>` : '';
+const gtmHead = GTM ? `  <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','${GTM}');</script>
-  <!-- End Google Tag Manager -->` : '  <!-- SITE.gtm is empty: no Google Tag Manager -->';
+  <!-- End Google Tag Manager -->` : '';
+const tagHead = [gaHead, gtmHead].filter(Boolean).join('\n') || '  <!-- SITE.ga and SITE.gtm are empty: no Google tags -->';
 const tagBody = GTM
   ? `<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM}"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->`
@@ -153,7 +167,7 @@ const BODY = /(<body[^>]*>)(?:\n?[ \t]*<!-- tag-body:start[^>]*-->[\s\S]*?<!-- t
 const fill = (html, name, content, file) => {
   const re = new RegExp(`<!-- ${name}:start[^>]*-->[\\s\\S]*?<!-- ${name}:end -->`);
   if (!re.test(html)) throw new Error(`${file} has no <!-- ${name}:start --> … <!-- ${name}:end --> block`);
-  const note = name === 'seo' ? ' (written by tools/seo/build.mjs: edit data.js, then run it)' : ' (tools/seo/build.mjs, from SITE.gtm)';
+  const note = name === 'seo' ? ' (written by tools/seo/build.mjs: edit data.js, then run it)' : ' (tools/seo/build.mjs, from SITE.ga and SITE.gtm)';
   return html.replace(re, `<!-- ${name}:start${note} -->\n${content ? content + '\n' : ''}  <!-- ${name}:end -->`);
 };
 const files = [...new Set([...PAGES.map((p) => p.file), ...TAG_PAGES])];

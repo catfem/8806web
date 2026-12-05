@@ -116,7 +116,7 @@ only the team can confirm. Tick them off, then switch off the concept notice (th
 | ☐ | **Number of students** (45) | `SITE.students` **and** the text in `index.html` (search it for `45`) | Change both. |
 | ☐ | **Sponsor levels** | `LEVELS` | See section 4. |
 | ☐ | **Fundraising progress** | `FUNDRAISING` | See section 4. |
-| ✓ | **Visitor numbers** | `SITE.gtm` | Done: Google Tag Manager `GTM-WQPPKD6N` sends visits to Google Analytics (section 9). |
+| ✓ | **Visitor numbers** | `SITE.ga`, `SITE.gtm` | Done: Google Analytics `G-W8XPVTTJ2S`, with Google Tag Manager `GTM-WQPPKD6N` for other tags (section 9). |
 | ☐ | **Google Search Console** | — | Verify the site and submit the sitemap (section 8). |
 | ☐ | **Concept notice** in the footer ("Concept site … not an official team page") | `SITE.conceptNotice` | When everything above is done and the team adopts the site, set it to `false`. |
 
@@ -165,17 +165,14 @@ Chinese, the team's name, school, awards and social links are written as structu
 uses for its information panel), and there is a list of every page at
 [`/sitemap.xml`](https://8806web.ctze.workers.dev/sitemap.xml). What's left needs a person:
 
-1. **Tell Google the site exists.** Sign in with the Google account that owns the team's Tag Manager
-   container (`GTM-WQPPKD6N`). Go to [Google Search Console](https://search.google.com/search-console),
+1. **Tell Google the site exists.** Go to [Google Search Console](https://search.google.com/search-console),
    *Add property* → **URL prefix** → `https://8806web.ctze.workers.dev/` → *Continue*.
-2. **Verify** with **Google Tag Manager** (under *Other verification methods*) → *Verify*. Every page
-   already carries the team's Tag Manager code, so nothing has to be added to the site. This only works
-   for an account that can *Publish* in that container (Tag Manager → *Admin* → *User Management*).
-   Don't use the *Google Analytics* method: it fails on this site by design, because Analytics runs
-   inside Tag Manager and that method only accepts a stand-alone Analytics snippet. If the Tag Manager
-   method fails, use *HTML tag*: copy the `<meta name="google-site-verification" …>` line and add it to
-   the `<head>` of `index.html` (anywhere above the `<!-- seo:start` line), merge, wait two minutes,
-   *Verify*.
+2. **Verify.** Every page already carries the team's Google Analytics and Tag Manager code, so nothing
+   has to be added to the site. Under *Other verification methods*, choose **Google Analytics** → *Verify*
+   (for a Google account that can *edit* the Analytics property `G-W8XPVTTJ2S`), or **Google Tag
+   Manager** → *Verify* (for an account that can *Publish* in container `GTM-WQPPKD6N`). If both fail,
+   use *HTML tag*: copy the `<meta name="google-site-verification" …>` line and add it to the `<head>`
+   of `index.html` (anywhere above the `<!-- seo:start` line), merge, wait two minutes, *Verify*.
 3. In Search Console, open **Sitemaps**, type `sitemap.xml` and click *Submit*.
 4. Do the same at [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import the Google
    setup in one click). Bing also feeds other search engines.
@@ -202,10 +199,11 @@ Discord) come from `assets/img/og-image.jpg` (1200 × 630). Replace that file to
 
 ## 9. Visitor numbers
 
-Visits are counted by **Google Analytics**, through the team's **Google Tag Manager** container
-`GTM-WQPPKD6N` (`SITE.gtm` in `data.js`). Its code is in every public page: the home page, the shop, the
-sponsor sheet, the *page not found* page and the Y2K edition. The member cards are left out on purpose:
-they are the students' own pages.
+Visits are counted by **Google Analytics** (measurement ID `G-W8XPVTTJ2S`, `SITE.ga` in `data.js`),
+through the Google tag. The team's **Google Tag Manager** container `GTM-WQPPKD6N` (`SITE.gtm`) is there
+too, for any other tags. Both are in every public page: the home page, the shop, the sponsor sheet, the
+*page not found* page and the Y2K edition. The member cards are left out on purpose: they are the
+students' own pages.
 
 * **See the numbers** at [analytics.google.com](https://analytics.google.com), in the property whose
   measurement ID is `G-W8XPVTTJ2S`. *Reports → Realtime* shows people on the site right now: open the
@@ -215,12 +213,12 @@ they are the students' own pages.
   is *Page not found*) show which broken links people are following.
 * **Adding tags** (a Meta pixel, an event when someone presses *Send via Instagram*…) happens in
   [Tag Manager](https://tagmanager.google.com), not in the site's code. Remember to press *Submit* →
-  *Publish* there.
+  *Publish* there. The container also knows `G-W8XPVTTJ2S`; that's fine, Google sends each visit once.
 * **Cookies:** Google Analytics stores a cookie in the visitor's browser. If the team wants, add a line
   about it to the site (for example in the footer); ask whoever maintains the code.
-* **Changing the container:** put the new `GTM-…` ID in `SITE.gtm` (or `''` to switch it off), then ask
-  whoever maintains the code (or Claude Code) to run `node tools/seo/build.mjs` and merge the result. The
-  script writes the Tag Manager code into every page.
+* **Changing an ID:** put the new `G-…` ID in `SITE.ga` or the new `GTM-…` ID in `SITE.gtm` (or `''` to
+  switch it off), then ask whoever maintains the code (or Claude Code) to run `node tools/seo/build.mjs`
+  and merge the result. The script writes the code into every page.
 
 ## 10. Where things are
 
