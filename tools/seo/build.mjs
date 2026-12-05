@@ -49,6 +49,8 @@ const PAGES = [
   { file: 'shop/product.html', dynamic: true, image: 'assets/img/shop/collection-1000.webp' },
   // The bag holds nothing for a search engine to show.
   { file: 'shop/bag.html', noindex: true, image: 'assets/img/shop/collection-1000.webp' },
+  { file: 'privacy/index.html', path: 'privacy/', image: 'assets/img/og-image.jpg', w: 1200, h: 630, pri: '0.3',
+    alt: 'FRC Team 8806 members with their robot and the OLPDL banner', data: [] },
 ];
 
 // ------------------------------------------------------------------ structured data (home page)
@@ -133,12 +135,16 @@ function block(page) {
 // <body>, with nothing in between. The member cards (m/) are left out on purpose: they are the
 // students' own pages.
 const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
-  'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
+  'privacy/index.html', 'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
 const GTM = (SITE.gtm || '').trim();
 if (GTM && !/^GTM-[A-Z0-9]+$/.test(GTM)) throw new Error(`SITE.gtm in data.js must look like "GTM-ABC1234", not "${GTM}"`);
 const GA = (SITE.ga || '').trim();
 if (GA && !/^G-[A-Z0-9]+$/.test(GA)) throw new Error(`SITE.ga in data.js must look like "G-ABC1234", not "${GA}"`);
-const gaHead = GA ? `  <!-- Google tag (gtag.js) -->
+// The first line honours the switch on the privacy page (privacy/index.html): a visitor who turned
+// Analytics off has 'analytics' = 'off' in local storage, and Google's own flag then stops the tag (also
+// when Tag Manager loads it).
+const gaHead = GA ? `  <script>try{if(localStorage.getItem('analytics')==='off')window['ga-disable-${GA}']=true}catch(e){}</script>
+  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -188,7 +194,7 @@ for (const f of files) {
 
 // ------------------------------------------------------------------ sitemap.xml
 const entries = [
-  ...PAGES.filter((p) => !p.dynamic && !p.noindex).map((p) => ({ url: abs(p.path), lastmod: changed(p.file, ...p.data), pri: p.home ? '1.0' : '0.8' })),
+  ...PAGES.filter((p) => !p.dynamic && !p.noindex).map((p) => ({ url: abs(p.path), lastmod: changed(p.file, ...p.data), pri: p.pri || (p.home ? '1.0' : '0.8') })),
   ...PRODUCTS.map((p) => ({ url: abs(`shop/product?item=${encodeURIComponent(p.id)}`), lastmod: changed('shop/product.html', 'assets/js/shop-data.js'), pri: '0.5' })),
 ];
 const urlEntry = (loc, e) => `  <url>

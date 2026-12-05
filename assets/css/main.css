@@ -1152,6 +1152,8 @@ html[data-lang="zh-Hant"] .cta__title { font-size: clamp(32px, 5.8cqi, 76px); }
 }
 
 .footer__credit { margin-top: 6px; color: var(--muted); }
+.footer__privacy { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.footer__privacy:hover { color: var(--text); }
 
 /* ------------------------------------------------------------------ right rail (wide screens) */
 

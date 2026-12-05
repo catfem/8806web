@@ -118,6 +118,8 @@ only the team can confirm. Tick them off, then switch off the concept notice (th
 | ☐ | **Fundraising progress** | `FUNDRAISING` | See section 4. |
 | ✓ | **Visitor numbers** | `SITE.ga`, `SITE.gtm` | Done: Google Analytics `G-W8XPVTTJ2S`, with Google Tag Manager `GTM-WQPPKD6N` for other tags (section 9). |
 | ☐ | **Google Search Console** | — | Verify the site and submit the sitemap (section 8). |
+| ☐ | **Privacy page** | `privacy/index.html` | Read it and check it describes what the team really does, above all what happens to the pledge and order messages people send (section 9). |
+| ☐ | **Students' permission** | — | Names and photos are personal data. Before a student's name, photo or member card goes on the site, have their written OK, and a parent's for students under 18. |
 | ☐ | **Concept notice** in the footer ("Concept site … not an official team page") | `SITE.conceptNotice` | When everything above is done and the team adopts the site, set it to `false`. |
 
 ## 6. Every month
@@ -214,8 +216,18 @@ students' own pages.
 * **Adding tags** (a Meta pixel, an event when someone presses *Send via Instagram*…) happens in
   [Tag Manager](https://tagmanager.google.com), not in the site's code. Remember to press *Submit* →
   *Publish* there. The container also knows `G-W8XPVTTJ2S`; that's fine, Google sends each visit once.
-* **Cookies:** Google Analytics stores a cookie in the visitor's browser. If the team wants, add a line
-  about it to the site (for example in the footer); ask whoever maintains the code.
+* **Privacy and cookies:** every page's footer says the site counts visits with Google Analytics
+  cookies and links to the **privacy page** ([`/privacy/`](https://8806web.ctze.workers.dev/privacy/),
+  `privacy/index.html`). It tells visitors who runs the site, what is collected, why, for how long and
+  how to switch it off (a switch on that page stops Analytics in their browser). Taiwan's Personal Data
+  Protection Act (Article 8) and Google Analytics' terms both require this notice, and Analytics asked
+  you to confirm it exists. Keep it true:
+  * **Before** adding a tag in Tag Manager (a Meta pixel…), turning on *Google signals* or linking Google
+    Ads, update the privacy page: it says the site uses no advertising features.
+  * Keep Analytics' *data retention* at 14 months or less: the page promises at most 14 months.
+  * Analytics' *consent settings* page shows the consent signals as inactive. That is expected: the
+    site has no consent banner (Taiwanese law asks for notice, not a banner) and uses no Google Ads.
+    Leave those settings alone.
 * **Changing an ID:** put the new `G-…` ID in `SITE.ga` or the new `GTM-…` ID in `SITE.gtm` (or `''` to
   switch it off), then ask whoever maintains the code (or Claude Code) to run `node tools/seo/build.mjs`
   and merge the result. The script writes the code into every page.
@@ -235,6 +247,7 @@ students' own pages.
 | Shop products and prices | `assets/js/shop-data.js` |
 | The sponsor sheet's benefit texts | `sponsor/index.html` |
 | The *page not found* page (the black cat) | `404.html` |
+| The privacy page | `privacy/index.html` |
 | Photos | `assets/img/` (upload; keep them under about 300 KB) |
 | Member cards | `m/members.js`, see `m/README.md` |
 
