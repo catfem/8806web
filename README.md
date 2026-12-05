@@ -2,7 +2,7 @@
 
 example for dropshipping to FRC 8806 marketing deparatment. ( yes is mocking but for educational purpose)
 
-A concept fundraising website for **FRC Team 8806 — Our Lady of Providence Dream League (OLPDL)**, built from the team's 2025 sponsorship proposal. It's a static site with no build step: open it, edit it, and host it anywhere. It runs on Cloudflare Workers at **https://8806web.ctze.workers.dev/**.
+The official website of **FRC Team 8806 — Our Lady of Providence Dream League (OLPDL)**, first built from the team's 2025 sponsorship proposal. It's a static site with no build step: open it, edit it, and host it anywhere. It runs on Cloudflare Workers at **https://8806web.ctze.workers.dev/**.
 
 **Keeping it up to date?** Start with [`docs/MARKETING.md`](docs/MARKETING.md), the guide for the marketing team: editing on GitHub without code, drafts, the facts still to confirm, the monthly routine, the sponsor sheet, getting found on Google and visitor numbers.
 
@@ -104,7 +104,7 @@ Update the page before the site collects anything new.
   - `email`: leave it empty to hide the e-mail buttons. Fill it in to enable "Send by e-mail" for pledges.
   - `proposalUrl`: link to the sponsorship proposal PDF (for example `assets/proposal-2025.pdf`). When it's set, the contact block shows a "Download our sponsorship proposal (PDF)" button; empty hides it.
   - `facebook`: currently a Facebook *search* link. Replace it with the page URL.
-  - `conceptNotice`: shows "Concept site … not an official team page" in the footer. Set it to `false` once the team adopts the site.
+  - `shopPreview`: shows "Products, prices and materials are proposals until the team confirms them" in the shop's footer. Set it to `false` when the shop opens with real products and prices.
   - `students`: the member count on the sponsor sheet (the home page text says it too).
   - `url`, `ga`, `gtm`: see *Search engines and link previews*.
 - **Drafts:** `LEVELS` (sponsor levels), `FUNDRAISING` (the *raised so far* bar) and any season can carry `draft: true`: hidden on the live site, shown with a yellow *Draft* stamp when the address has `?draft` (`PREVIEW` and `shows()` in `assets/js/derived.js`). The level amounts are a suggestion from the website build, not the team's.
@@ -155,9 +155,10 @@ On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `mo
 - Every in-page link goes through `goTo()` (`motion.js`): a short eased glide (0.6–1.2 s, by distance) that lands the section under the nav, updates the URL hash (back returns to where you were) and moves keyboard focus to it. The price tags use it too (the BOM row is centred) and the camera tag jumps to the budget. Without Lenis (phones, reduced motion) the browser scrolls (smooth, or instant with reduced motion), and the hash and focus still follow. If something above the target changes size on the way (an image, the robot's no-WebGL stand-in), the landing is corrected at the end.
 - The keyboard and focus win: Page Up / Down, Home, End, Space and the arrow keys, and focus moving by Tab, stop a glide and scroll natively. The phone menu and the swipeable season cards keep their own scrolling (`data-lenis-prevent`).
 
-## Things to confirm before publishing
+## Things still to confirm
 
-The checklist for the team, with how to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confirm-before-the-site-is-official). The background:
+The site has been the team's official website since December 2026. The checklist for the team, with how
+to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confirm). The background:
 
 - **Budget totals:** the proposal's line items add up to NT$11,650,000 (NT$3,650,000 without team travel), but the proposal states NT$11,570,000 / NT$3,570,000. The site shows the sums of the line items. Fix the line item that's off in `data.js`.
 - **Ranking line:** the Results section says the team's overall ability was "at our peak" among the world's top 100 (the team's own statement). The old "No.1 in Taiwan" claim was removed: Statbotics' 2026 EPA ranking places 8806 around 706th of 3,724, with several Taiwan teams ahead.

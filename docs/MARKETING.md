@@ -12,7 +12,7 @@ Contents
 2. [Make a change on GitHub](#2-make-a-change-on-github)
 3. [The rules of `data.js`](#3-the-rules-of-datajs)
 4. [Drafts: prepare now, publish later](#4-drafts-prepare-now-publish-later)
-5. [Facts to confirm before the site is official](#5-facts-to-confirm-before-the-site-is-official)
+5. [Facts to confirm](#5-facts-to-confirm)
 6. [Every month](#6-every-month)
 7. [The sponsor sheet](#7-the-sponsor-sheet)
 8. [Getting found on Google](#8-getting-found-on-google)
@@ -99,10 +99,11 @@ the team has agreed on the content.
 | `FUNDRAISING` | A *raised so far* bar in the sponsor section and on the sponsor sheet | Fill in `raised` (NT$ received or promised so far, in-kind gifts at their value) and `updated` (today's date). `goal` is empty (`null`) to use the budget's build total (NT$3,650,000); put a number there to use another goal. |
 | A season in `SEASONS` | Results that aren't confirmed yet | Check them on [The Blue Alliance](https://www.thebluealliance.com/team/8806) or FRC Events first. |
 
-## 5. Facts to confirm before the site is official
+## 5. Facts to confirm
 
-The site was built from the team's 2025 sponsorship proposal and public records. These are the things
-only the team can confirm. Tick them off, then switch off the concept notice (the last row).
+The site is the team's **official website** (since December 2026). It was first built from the team's
+2025 sponsorship proposal and public records, so these are the things only the team can confirm. Work
+through them: until they're fixed, the official site shows the old or missing information.
 
 | ✓ | What | Where | What to do |
 |---|---|---|---|
@@ -120,7 +121,8 @@ only the team can confirm. Tick them off, then switch off the concept notice (th
 | ☐ | **Google Search Console** | — | Verify the site and submit the sitemap (section 8). |
 | ☐ | **Privacy page** | `privacy/index.html` | Read it and check it describes what the team really does, above all what happens to the pledge and order messages people send (section 9). |
 | ☐ | **Students' permission** | — | Names and photos are personal data. Before a student's name, photo or member card goes on the site, have their written OK, and a parent's for students under 18. |
-| ☐ | **Concept notice** in the footer ("Concept site … not an official team page") | `SITE.conceptNotice` | When everything above is done and the team adopts the site, set it to `false`. |
+| ✓ | **Official site** | — | Done (December 2026): the "Concept site … not an official team page" notice is gone. |
+| ☐ | **Shop preview line** ("Products, prices and materials are proposals until the team confirms them") | `SITE.shopPreview` | When the team opens the shop with real products and prices, set it to `false`. |
 
 ## 6. Every month
 
