@@ -140,6 +140,32 @@
   }
   .no-js .dlist__bar { display: none; }
   .tblock--rail { bottom: 20px; }
+
+  /* Auto-hide: the last row of the list, a check box you can press */
+  .dlist__auto {
+    display: flex; align-items: center; gap: 9px; width: 100%; height: 30px; padding: 0 10px;
+    border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; color: var(--dim); cursor: pointer;
+    font: 500 11px/1 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; text-align: left;
+    transition: color var(--t-micro, 160ms);
+  }
+  .dlist__auto[hidden] { display: none; }
+  .dlist__auto i { flex: none; width: 9px; height: 9px; border: 1px solid currentColor; transition: background-color var(--t-micro, 160ms); }
+  .dlist__auto:hover, .dlist__auto[aria-pressed="true"] { color: var(--text); }
+  .dlist__auto[aria-pressed="true"] i { background: var(--accent); border-color: var(--accent); }
+  .dlist__auto:focus-visible { outline-offset: -2px; }
+
+  /* Quiet while the hero headline is on screen (is-calm, from initRail), whole again on hover, on
+     keyboard focus and once you scroll past it, so the eye lands on the hero first. (Keyboard focus
+     only: a link or the check box keeps focus after a mouse click.) */
+  .rail :is(.dlist, .tblock--rail) { transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+  .js:not(.rail-auto) .rail.is-calm:not(:hover):not(:has(:focus-visible)) :is(.dlist, .tblock--rail) { opacity: 0.32; }
+  /* Auto-hide: the list and title block step aside (the ruler stays) until the pointer comes into the
+     rail's column or a link in it takes keyboard focus, and leave again a moment after. */
+  .rail-auto .rail { pointer-events: auto; }
+  .rail-auto .rail:not(:hover):not(:has(:focus-visible)) :is(.dlist, .tblock--rail) {
+    opacity: 0; pointer-events: none; transition-delay: 0.35s;
+  }
+  .mo.rail-auto .rail:not(:hover):not(:has(:focus-visible)) :is(.dlist, .tblock--rail) { transform: translateX(28px); }
 }
 /* short screens: only the approve row stays */
 @media (min-width: 1440px) and (max-height: 760px) {

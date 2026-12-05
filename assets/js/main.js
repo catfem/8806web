@@ -3,6 +3,7 @@ import { PREVIEW, shows, levelFor, levelCards, raiseInfo, latest, SEASONS, award
 import { WORLD } from './worldmap-data.js';
 import { initZones, balloon, sheetRef } from './cad.js';
 import { initMotion, initSmoothScroll, goTo, getLenis, REDUCED } from './motion.js';
+import { initHeroGears, initTapGears } from './gears.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -175,6 +176,22 @@ function initRail() {
   const sheetNo = $('#tb-sheet');
   const navLists = [$$('.nav__links a'), $$('.menu a')];
   let current = 'top';
+
+  // Quiet while the hero headline is on screen (CSS); the markup starts quiet, for a load at the top.
+  const rail = $('#rail');
+  const headline = $('#hero-title');
+  if (headline) new IntersectionObserver(([e]) => rail.classList.toggle('is-calm', e.isIntersecting)).observe(headline);
+  else rail.classList.remove('is-calm');
+  // Auto-hide (the head script sets html.rail-auto before first paint from the saved choice).
+  const auto = $('#rail-auto');
+  auto.hidden = false;
+  auto.setAttribute('aria-pressed', String(root.classList.contains('rail-auto')));
+  auto.addEventListener('click', () => {
+    const on = !root.classList.contains('rail-auto');
+    root.classList.toggle('rail-auto', on);
+    auto.setAttribute('aria-pressed', String(on));
+    try { on ? localStorage.setItem('rail', 'auto') : localStorage.removeItem('rail'); } catch (e) { /* not saved */ }
+  });
 
   // One labelled tick per section, at the scroll position where that section reaches the top.
   ruler.insertAdjacentHTML('beforeend', RAIL_SECTIONS.map((id, i) => `<span class="ruler__tick" data-sec="${id}"><b>${String(i + 1).padStart(2, '0')}</b></span>`).join(''));
@@ -1056,3 +1073,5 @@ initMarquee();
 initDock();
 initShowcase();
 initSmoothScroll();
+initHeroGears(document.querySelector('.hero__body'));
+initTapGears();

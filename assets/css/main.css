@@ -376,7 +376,12 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 900; letter-spacing: 0.08em; }
   /* top: the old clamp(48px, 8.5vh, 84px) less the 24px the crest box gained, and 2px more, so the
      headline sits at or above where it was at every viewport height */
   padding: clamp(24px, 8.5vh - 26px, 60px) var(--pad) clamp(40px, 6vh, 64px);
+  position: relative; isolation: isolate;
 }
+/* "Detail B · Gearbox": a gear train behind the hero, drawn only inside the aura around the mouse or a tap
+   (gears.js). Under the hero's own content, never in its way. */
+.hero__gears { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+@media print { .hero__gears { display: none; } }
 /* The crest as "Detail A": a navy disc inside a drafting ring with centre-line stubs and a leader
    to its callout (the geometry is in cad.css). */
 .hero__mark { position: relative; width: 148px; height: 148px; display: grid; place-items: center; margin-bottom: 10px; }
