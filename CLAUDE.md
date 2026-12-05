@@ -145,6 +145,13 @@ they are ported.
     eases toward 1 within 240 ms of the last scroll). A tap uncovers them for a moment.
 - **Label:** the "Detail B · Gearbox" callout label is a DOM span, `.hero__gears-tag`. It goes in a
   corner that avoids the hero's text boxes, and is dropped if no corner is clear.
+- **Easter-egg hint:** `hint()` places two arrowheads (`.hero__gears-hint`) just inside the ring on the
+  side facing the crest.
+  - They are a DOM element at `z-index: 1`, above the text, because a canvas drawing there was hidden
+    behind the headline.
+  - A thin `--bg` stroke parts them from the letters.
+  - They nudge toward the crest for 4.8 s after the circle appears, then rest.
+  - They fade as the circle reaches the crest, and hide outside the hero.
 - **Reduced motion:** the gears stand still and the loop stops once the circle settles.
 - **Debugging:** `?gears=all` draws the whole gearbox.
 

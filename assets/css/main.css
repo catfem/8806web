@@ -389,7 +389,16 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 900; letter-spacing: 0.08em; }
   font: 500 11px/1 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
 }
 html[data-lang="zh-Hant"] .hero__gears-tag { letter-spacing: 0.08em; }
-@media print { .hero__gears, .hero__gears-tag { display: none; } }
+/* Two arrowheads on the circle, pointing the way to the crest (the easter egg). They sit above the
+   hero's text, because the side of the circle that faces the crest is usually over the headline. */
+.hero__gears-hint {
+  position: absolute; left: 0; top: 0; z-index: 1; width: 28px; height: 10px; pointer-events: none;
+  opacity: 0; color: var(--muted); transform-origin: 0 0; will-change: transform, opacity;
+}
+/* a thin page-coloured edge parts them from the headline's letters, like a line broken where it crosses */
+.hero__gears-hint svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor;
+  stroke: var(--bg); stroke-width: 1.5px; stroke-linejoin: round; paint-order: stroke; }
+@media print { .hero__gears, .hero__gears-tag, .hero__gears-hint { display: none; } }
 /* The crest as "Detail A": a navy disc inside a drafting ring with centre-line stubs and a leader
    to its callout (the geometry is in cad.css). */
 .hero__mark { position: relative; width: 148px; height: 148px; display: grid; place-items: center; margin-bottom: 10px; }
