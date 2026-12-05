@@ -171,9 +171,11 @@ uses for its information panel), and there is a list of every page at
 2. **Verify** with **Google Tag Manager** (under *Other verification methods*) → *Verify*. Every page
    already carries the team's Tag Manager code, so nothing has to be added to the site. This only works
    for an account that can *Publish* in that container (Tag Manager → *Admin* → *User Management*).
-   If it fails, choose *Google Analytics* instead (same idea, for an account that can edit the Analytics
-   property), or *HTML tag*: copy the `<meta name="google-site-verification" …>` line and add it to the
-   `<head>` of `index.html` (anywhere above the `<!-- seo:start` line), merge, wait two minutes, *Verify*.
+   Don't use the *Google Analytics* method: it fails on this site by design, because Analytics runs
+   inside Tag Manager and that method only accepts a stand-alone Analytics snippet. If the Tag Manager
+   method fails, use *HTML tag*: copy the `<meta name="google-site-verification" …>` line and add it to
+   the `<head>` of `index.html` (anywhere above the `<!-- seo:start` line), merge, wait two minutes,
+   *Verify*.
 3. In Search Console, open **Sitemaps**, type `sitemap.xml` and click *Submit*.
 4. Do the same at [Bing Webmaster Tools](https://www.bing.com/webmasters) (it can import the Google
    setup in one click). Bing also feeds other search engines.

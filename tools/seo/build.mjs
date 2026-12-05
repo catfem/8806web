@@ -10,7 +10,7 @@
 //     preview (og:url, og:image with the full address) and, on the home page, the team's structured
 //     data (what Google shows in its knowledge panel: name, school, awards, social links), and
 //   * writes the Google Tag Manager code (SITE.gtm) between <!-- tag:start --> and <!-- tag:end --> in
-//     the head, and its <noscript> part after <body>, in every public page (TAG_PAGES below).
+//     the head, and its <noscript> part immediately after <body>, in every public page (TAG_PAGES below).
 // Edit text in data.js or the pages, not inside the seo block: the next run overwrites the block.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -126,21 +126,28 @@ function block(page) {
 }
 
 // ------------------------------------------------------------------ Google Tag Manager
-// In the HTML itself, not added by a script: Search Console's "Google Tag Manager" verification reads
-// the page's HTML. The member cards (m/) are left out on purpose: they are the students' own pages.
+// Google's standard container snippet, unchanged, in the HTML itself (not added by a script): Search
+// Console's "Google Tag Manager" verification reads the page's HTML, and wants the <noscript> part
+// immediately after <body>, with nothing in between. The member cards (m/) are left out on purpose:
+// they are the students' own pages.
 const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
   'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
 const GTM = (SITE.gtm || '').trim();
 if (GTM && !/^GTM-[A-Z0-9]+$/.test(GTM)) throw new Error(`SITE.gtm in data.js must look like "GTM-ABC1234", not "${GTM}"`);
-const tagHead = GTM ? `  <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>` : '  <!-- SITE.gtm is empty: no Google Tag Manager -->';
+const tagHead = GTM ? `  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${GTM}');</script>
+  <!-- End Google Tag Manager -->` : '  <!-- SITE.gtm is empty: no Google Tag Manager -->';
 const tagBody = GTM
-  ? `  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`
+  ? `<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->`
   : '';
+// Whatever sits right after <body> from an earlier run (the old tag-body block, or this snippet) is
+// replaced, so the script can run any number of times.
+const BODY = /(<body[^>]*>)(?:\n?[ \t]*<!-- tag-body:start[^>]*-->[\s\S]*?<!-- tag-body:end -->)?(?:<!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->)?/;
 
 // ------------------------------------------------------------------ write the blocks
 const fill = (html, name, content, file) => {
@@ -156,7 +163,11 @@ for (const f of files) {
   let out = html;
   const page = PAGES.find((p) => p.file === f);
   if (page) out = fill(out, 'seo', block(page), f);
-  if (TAG_PAGES.includes(f)) out = fill(fill(out, 'tag', tagHead, f), 'tag-body', tagBody, f);
+  if (TAG_PAGES.includes(f)) {
+    out = fill(out, 'tag', tagHead, f);
+    if (!BODY.test(out)) throw new Error(`${f} has no <body> tag`);
+    out = out.replace(BODY, (m, body) => body + tagBody);
+  }
   if (out !== html) writeFileSync(file, out);
   console.log(`${out === html ? 'unchanged' : 'updated  '}  ${f}`);
 }
