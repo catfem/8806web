@@ -156,6 +156,8 @@ it unless they are ported.
   - Each gear size is pre-rendered once into a sprite. A frame only rotates and stamps the sprites
     (`setTransform` + `drawImage`).
   - The canvas is only as big as the circle and moves by a CSS transform, snapped to device pixels.
+    `.hero__body` has `overflow: clip`, so the canvas's box can't push the page sideways when the circle
+    is near the right edge or the window is narrow (it did, by up to 191 px, before December 2026).
   - The radial fade is a `destination-in` gradient.
   - dpr is capped at 2.
   - The rAF loop runs only while something shows or moves, so an idle page draws 0 frames.
