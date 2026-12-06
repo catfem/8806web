@@ -405,6 +405,10 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 900; letter-spacing: 0.08em; }
      headline sits at or above where it was at every viewport height */
   padding: clamp(24px, 8.5vh - 26px, 60px) var(--pad) clamp(40px, 6vh, 64px);
   position: relative; isolation: isolate;
+  /* The gear canvas below is the circle's size and follows the mouse, so near the right edge (or on a
+     narrow desktop window) its box runs past the hero; clip it here so the page never scrolls sideways.
+     Nothing else in the hero reaches its edge. (hidden first, for browsers without clip) */
+  overflow: hidden; overflow: clip;
 }
 /* "Detail B · Gearbox": a gear train behind the hero, drawn only inside the circle around the mouse or a
    tap (gears.js; desktop only, phones and tablets don't get it). The canvas is just the circle's size and moves with it (gears.js sets its
