@@ -6,6 +6,30 @@
    headlines and a single blue accent.
    ========================================================================= */
 
+/* ------------------------------------------------------------------ fallback fonts
+   Archivo, Inter and JetBrains Mono come from Google Fonts after the first paint (display=swap), so the
+   page first shows a font the device already has. These faces scale that font to the web font's measured
+   width and line metrics, so text wraps the same and nothing moves when the web font arrives (layout
+   shift, CLS). Measured over the home page's English text: Arial (and its metric twins Arimo and
+   Liberation Sans) on Windows, macOS, iOS, ChromeOS and most Linux; Roboto on Android; DejaVu Sans on
+   bare Linux. A device that has none of them skips these faces. Inter on Arial (regular) was then nudged
+   from the measured 104.28 % to 106 %, the value at which the hero paragraph wraps like Inter at every
+   phone width and the fewest other blocks change. Archivo is matched at 800 / 112 % (the headlines) and
+   700 / 106 % (small titles). Monospace needs no face: the mono fonts listed in --f-mono
+   all set 0.6 em per character, like JetBrains Mono. */
+@font-face { font-family: "Inter on Arial"; font-weight: 100 500; src: local("Arial"), local("ArialMT"), local("Arimo"), local("Liberation Sans"); size-adjust: 106%; ascent-override: 91.51%; descent-override: 22.65%; line-gap-override: 0%; }
+@font-face { font-family: "Inter on Arial"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arimo Bold"), local("Liberation Sans Bold"); size-adjust: 100.69%; ascent-override: 96.34%; descent-override: 23.84%; line-gap-override: 0%; }
+@font-face { font-family: "Inter on Roboto"; font-weight: 100 500; src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular"); size-adjust: 107.38%; ascent-override: 90.33%; descent-override: 22.35%; line-gap-override: 0%; }
+@font-face { font-family: "Inter on Roboto"; font-weight: 600 900; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 107.31%; ascent-override: 90.39%; descent-override: 22.36%; line-gap-override: 0%; }
+@font-face { font-family: "Inter on DejaVu"; font-weight: 100 500; src: local("DejaVu Sans"), local("DejaVuSans"); size-adjust: 95.35%; ascent-override: 101.73%; descent-override: 25.17%; line-gap-override: 0%; }
+@font-face { font-family: "Inter on DejaVu"; font-weight: 600 900; src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold"); size-adjust: 86.08%; ascent-override: 112.68%; descent-override: 27.88%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo on Arial"; font-weight: 100 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arimo Bold"), local("Liberation Sans Bold"); size-adjust: 105.38%; ascent-override: 83.50%; descent-override: 19.93%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo on Arial"; font-weight: 701 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arimo Bold"), local("Liberation Sans Bold"); size-adjust: 115.48%; ascent-override: 76.20%; descent-override: 18.18%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo on Roboto"; font-weight: 100 700; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 112.32%; ascent-override: 78.35%; descent-override: 18.70%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo on Roboto"; font-weight: 701 900; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 123.08%; ascent-override: 71.50%; descent-override: 17.06%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo on DejaVu"; font-weight: 100 700; src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold"); size-adjust: 90.10%; ascent-override: 97.67%; descent-override: 23.31%; line-gap-override: 0%; }
+@font-face { font-family: "Archivo on DejaVu"; font-weight: 701 900; src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold"); size-adjust: 98.73%; ascent-override: 89.13%; descent-override: 21.27%; line-gap-override: 0%; }
+
 :root {
   /* palette */
   --bg: #121316;          /* page */
@@ -28,9 +52,13 @@
   --navy: #1f2c5c;        /* team navy: only the crest disc (and the 3D scene) */
 
   /* type */
-  --f-display: "Archivo", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --f-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+  /* Each web font is followed by its size-matched fallbacks (above), then the Chinese fonts. In --f-mono,
+     named monospace fonts (all 0.6 em per character, like JetBrains Mono) come before the Chinese ones, so
+     Latin text never falls back to a proportional font. The generic monospace stays last: on Windows in
+     Chinese it maps to MingLiU, which would take the Chinese characters from Noto Sans TC. */
+  --f-display: "Archivo", "Archivo on Arial", "Archivo on Roboto", "Archivo on DejaVu", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-body: "Inter", "Inter on Arial", "Inter on Roboto", "Inter on DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, "Courier New", "DejaVu Sans Mono", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
   --ls-mono: 0.14em;      /* uppercase mono tracking (CJK gets less, below) */
 
   /* frame: one centred column; on wide screens the right gutter holds the rail */
