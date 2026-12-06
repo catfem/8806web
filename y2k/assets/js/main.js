@@ -695,7 +695,7 @@ function renderContact() {
     `<a class="btn btn--ghost" href="${SITE.facebook}" target="_blank" rel="noopener">${ICONS.ext}<span>Facebook</span></a>`,
     SITE.email ? `<a class="btn btn--ghost" href="mailto:${SITE.email}">${ICONS.mail}<span>${UI('E-mail the team', '寄信給我們')}</span></a>` : '',
     SITE.proposalUrl ? `<a class="btn btn--ghost" href="${esc(SITE.proposalUrl)}" target="_blank" rel="noopener" download>${ICONS.file}<span>${UI('Download our sponsorship proposal (PDF)', '下載贊助企劃書（PDF）')}</span></a>` : '',
-    `<a class="btn btn--ghost" href="../sponsor/${zh() ? '?lang=zh' : ''}${PREVIEW ? (zh() ? '&' : '?') + 'draft' : ''}">${ICONS.file}<span>${UI('One-page sponsor sheet', '一頁式贊助簡介')}</span></a>`,
+    `<a class="btn btn--ghost" href="../${zh() ? 'zh/' : ''}sponsor/${PREVIEW ? '?draft' : ''}">${ICONS.file}<span>${UI('One-page sponsor sheet', '一頁式贊助簡介')}</span></a>`,
   ];
   $('#contact-buttons').innerHTML = btns.join('');
   const names = SPONSORS.map((s) => t(s));

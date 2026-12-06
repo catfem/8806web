@@ -4,7 +4,8 @@ This guide is for whoever keeps the website up to date. **You don't need to know
 everything you will change is text and numbers in one file, `assets/js/data.js`, and you can edit it in
 your web browser on GitHub.
 
-The site: **https://8806web.ctze.workers.dev/** (add `?lang=zh` for Chinese).
+The site: **https://8806web.ctze.workers.dev/**, in Chinese **https://8806web.ctze.workers.dev/zh/** (every
+page has its Chinese copy at the same address under `/zh/`).
 
 Contents
 
@@ -32,7 +33,9 @@ Contents
   in the headline, the sponsor sheet, the Results, Outreach and Videos pages and the search-engine data
   together.
 * The page text (headlines, paragraphs) lives in `index.html`. Each piece of text has its English inside
-  the tag and its Chinese in a `data-zh="…"` attribute right next to it. Change both.
+  the tag and its Chinese in a `data-zh="…"` attribute right next to it. Change both. The Chinese pages
+  under `zh/` are copies made from these files by `node tools/seo/build.mjs`: never edit `zh/`, and ask
+  whoever maintains the code (or Claude Code) to run the script after a text change.
 
 ## 2. Make a change on GitHub
 
@@ -88,7 +91,7 @@ them, add **`?draft`** to the address:
 
 * Home page with drafts: https://8806web.ctze.workers.dev/?draft
 * Sponsor sheet with drafts: https://8806web.ctze.workers.dev/sponsor/?draft
-* Both in Chinese: `…/?lang=zh&draft`
+* Both in Chinese: `…/zh/?draft`, `…/zh/sponsor/?draft`
 
 Drafts are marked with a yellow **Draft · preview only** stamp so nobody mistakes them for the real thing.
 To publish a draft, delete the `draft: true,` line (or change it to `draft: false,`). Only publish when
@@ -166,13 +169,13 @@ enough:
   music), add `embed: false` to it: its card then opens the video on YouTube.
 * **Refresh the search-engine copy.** The Results, Outreach and Videos pages always show the latest
   `data.js` to visitors. The copy that search engines read first is written by
-  `node tools/seo/build.mjs`, so ask whoever maintains the code (or Claude Code) to run it after a month
-  of edits.
+  `node tools/seo/build.mjs` (it also rewrites the Chinese copies under `zh/`), so ask whoever maintains
+  the code (or Claude Code) to run it after a month of edits.
 * **Update the fundraising bar** (`raised` and `updated` in `FUNDRAISING`) when money comes in.
 * **Look at the numbers** in Google Analytics (section 9): which pages people read, and where they came
   from. If a post brought many visits, do more like it.
 * **Post the link.** Put the site in the Instagram bio, and link it when you post results. Use
-  `…/?lang=zh` for Chinese-speaking readers.
+  `…/zh/` (or `…/zh/results/` and so on) for Chinese-speaking readers.
 
 ## 7. The sponsor sheet
 
@@ -182,16 +185,19 @@ built from `data.js`, so it is always as up to date as the website. The home pag
 contact block (*One-page sponsor sheet*).
 
 * **To make a PDF** for an e-mail: open the sheet, press **Print / Save as PDF**, choose **Save as PDF**,
-  paper **A4**, margins **None**. Do it in Chinese with the 中文 button first, or open `…/sponsor/?lang=zh`.
+  paper **A4**, margins **None**. Do it in Chinese with the 中文 button first, or open `…/zh/sponsor/`.
 * **To print** for a meeting or a booth: the same button, on a real printer.
 * Never send a sheet with the yellow **Draft** stamp on it: that version contains figures the team hasn't
   agreed yet.
 
 ## 8. Getting found on Google
 
-The site already does the technical part: each page tells search engines its address in English and
-Chinese, the team's name, school, awards and social links are written as structured data (what Google
-uses for its information panel), and there is a list of every page at
+The site already does the technical part: every page has an English address and a Chinese one (`/zh/…`)
+with the Chinese text in the page itself, so Google can show the Chinese page to people who search in
+Chinese. Titles, descriptions and footers name the team the way people search for it (FRC 8806, OLPDL,
+崇光機器人隊, 崇光機器人社, 8806機器人, 崇光高中, 崇光女中), the team's name, other names, school, awards and social
+links are written as structured data (what Google uses for its information panel), and there is a list of
+every page at
 [`/sitemap.xml`](https://8806web.ctze.workers.dev/sitemap.xml). What's left needs a person:
 
 1. **Tell Google the site exists.** Go to [Google Search Console](https://search.google.com/search-console),
@@ -207,13 +213,15 @@ uses for its information panel), and there is a list of every page at
    setup in one click). Bing also feeds other search engines.
 5. **Get linked.** Search engines trust a site that others link to. Ask for a link from the school's
    website, sponsors' websites ("teams we support"), The Blue Alliance team page (the team's *website*
-   field) and FRC Events, and put it in every Instagram and Facebook bio.
+   field) and FRC Events, and put it in every Instagram and Facebook bio and the YouTube channel's links.
+   Use the same name everywhere (*FRC 8806 崇光機器人隊 OLPDL*), so Google can tell they are one team. A
+   Chinese-language link (the school's site, a news story) can point straight at `/zh/`.
 6. **Ask for the important pages.** In Search Console, paste the address in the search bar at the top
    (*URL inspection*) and press **Request indexing**, for the home page, `/results/` and `/outreach/`
-   (and `/videos/` once it has videos). Once per page is enough; asking again doesn't speed it up, and
+   (and `/videos/` once it has videos), and their Chinese copies `/zh/`, `/zh/results/`, `/zh/outreach/`. Once per page is enough; asking again doesn't speed it up, and
    neither does submitting an unchanged sitemap again.
 7. Give it time: Google says new pages usually take at least a few days, and a new site a few weeks to
-   appear for "FRC 8806". To check, search `site:8806web.ctze.workers.dev` on Google. Search Console's
+   appear for "FRC 8806" or "崇光機器人隊". To check, search `site:8806web.ctze.workers.dev` on Google. Search Console's
    *Performance* page then shows what people searched for to find the site.
 
 **What helps most is real content and real links.** The Results and Outreach pages put every season,

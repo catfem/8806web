@@ -3,12 +3,16 @@
 //
 //   node tools/seo/build.mjs
 //
-// Run it after changing SITE.url (the site's address), and now and then after big content changes. It
+// Run it after changing SITE.url (the site's address), after editing any page's HTML, and now and then
+// after big content changes. It
 //   * writes sitemap.xml and robots.txt at the root of the site, and
 //   * rewrites the block between <!-- seo:start --> and <!-- seo:end --> in the head of each page below:
-//     the address search engines should list (canonical), the Chinese version (hreflang), the share
+//     the address search engines should list (canonical), the other language (hreflang), the share
 //     preview (og:url, og:image with the full address) and, on the home page, the team's structured
 //     data (what Google shows in its knowledge panel: name, school, awards, social links), and
+//   * writes the Chinese copy of each page below under zh/ (tools/seo/zh.mjs): the same page with the
+//     Chinese (data-zh) already in the HTML, so search engines read it in Chinese. Never edit zh/ by
+//     hand: change the English page (and its data-zh), then run this again, and
 //   * writes the content of the Results, Outreach and Videos pages between <!-- content:start --> and
 //     <!-- content:end --> (assets/js/content.js, from data.js), so search engines read it without
 //     running any script, with their breadcrumbs and, on the Videos page, each video's data, and
@@ -16,7 +20,7 @@
 //     between <!-- tag:start --> and <!-- tag:end --> in the head, and Tag Manager's <noscript> part
 //     immediately after <body>, in every public page (TAG_PAGES below).
 // Edit text in data.js or the pages, not inside the seo block: the next run overwrites the block.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -24,12 +28,14 @@ import { SITE, SPONSORS } from '../../assets/js/data.js';
 import { SEASONS, awardsOf, COUNTS } from '../../assets/js/derived.js';
 import { PRODUCTS } from '../../assets/js/shop-data.js';
 import { CONTENT, HAS_VIDEOS, VIDEO_LIST } from '../../assets/js/content.js';
+import { toZh } from './zh.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const BASE = SITE.url.endsWith('/') ? SITE.url : SITE.url + '/';
 if (!/^https:\/\/[^/]+\//.test(BASE)) throw new Error(`SITE.url in data.js must be a full https:// address, not "${SITE.url}"`);
 const abs = (path) => BASE + path;
-const zhUrl = (url) => url + (url.includes('?') ? '&' : '?') + 'lang=zh';
+// The Chinese copy of a page lives at the same path under zh/.
+const zhUrl = (url) => BASE + 'zh/' + url.slice(BASE.length);
 const x = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const today = new Date().toISOString().slice(0, 10);
 // The date a file last changed in git (falls back to today outside a git checkout).
@@ -42,6 +48,10 @@ const changed = (...files) => {
 
 // ------------------------------------------------------------------ pages
 // path: the page's address below SITE.url. image: its share picture (1200 × 630 is best).
+const ALT_ZH = {
+  'FRC Team 8806 members with their robot and the OLPDL banner': 'FRC 8806 崇光機器人隊的隊員、機器人與 OLPDL 隊旗',
+  'The 8806 Supply collection': '8806 Supply 商品系列',
+};
 const PAGES = [
   { file: 'index.html', path: '', image: 'assets/img/og-image.jpg', w: 1200, h: 630, home: true,
     alt: 'FRC Team 8806 members with their robot and the OLPDL banner', data: ['assets/js/data.js'] },
@@ -55,13 +65,13 @@ const PAGES = [
   { file: 'shop/bag.html', noindex: true, image: 'assets/img/shop/collection-1000.webp' },
   // The content pages: `content` names their renderer in assets/js/content.js, `crumb` their name in
   // the breadcrumb Google may show. The Videos page stays out of search engines until there is a video.
-  { file: 'results/index.html', path: 'results/', content: 'results', crumb: 'Results & awards', pri: '0.9',
+  { file: 'results/index.html', path: 'results/', content: 'results', crumb: 'Results & awards', crumbZh: '比賽成績與獎項', pri: '0.9',
     image: 'assets/img/og-image.jpg', w: 1200, h: 630, alt: 'FRC Team 8806 members with their robot and the OLPDL banner',
     data: ['assets/js/data.js', 'assets/js/content.js'] },
-  { file: 'outreach/index.html', path: 'outreach/', content: 'outreach', crumb: 'Outreach & exchanges', pri: '0.8',
+  { file: 'outreach/index.html', path: 'outreach/', content: 'outreach', crumb: 'Outreach & exchanges', crumbZh: '推廣與交流', pri: '0.8',
     image: 'assets/img/og-image.jpg', w: 1200, h: 630, alt: 'FRC Team 8806 members with their robot and the OLPDL banner',
     data: ['assets/js/data.js', 'assets/js/content.js'] },
-  { file: 'videos/index.html', path: 'videos/', content: 'videos', crumb: 'Videos', pri: '0.8', noindex: !HAS_VIDEOS,
+  { file: 'videos/index.html', path: 'videos/', content: 'videos', crumb: 'Videos', crumbZh: '影片', pri: '0.8', noindex: !HAS_VIDEOS,
     image: 'assets/img/og-image.jpg', w: 1200, h: 630, alt: 'FRC Team 8806 members with their robot and the OLPDL banner',
     data: ['assets/js/data.js', 'assets/js/content.js'] },
   { file: 'privacy/index.html', path: 'privacy/', image: 'assets/img/og-image.jpg', w: 1200, h: 630, pri: '0.3',
@@ -73,7 +83,9 @@ const team = {
   '@type': 'SportsTeam',
   '@id': abs('#team'),
   name: 'FRC Team 8806',
-  alternateName: ['FRC 8806', 'Team 8806', 'OLPDL', 'Our Lady of Providence Dream League', 'FRC 8806 崇光高中機器人隊'],
+  // The names people search for, in English and Chinese (confirmed by the team, December 2026).
+  alternateName: ['FRC 8806', 'Team 8806', 'OLPDL', 'Our Lady of Providence Dream League', 'FRC 8806 崇光機器人隊',
+    '崇光機器人隊', '崇光高中機器人隊', '崇光機器人社', '8806機器人'],
   url: BASE,
   logo: abs('assets/img/logo-640.webp'),
   image: abs('assets/img/og-image.jpg'),
@@ -84,7 +96,7 @@ const team = {
   parentOrganization: {
     '@type': 'HighSchool',
     name: 'Our Lady of Providence High School',
-    alternateName: '天主教崇光高級中學',
+    alternateName: ['天主教崇光高級中學', '崇光高中', '崇光女中'],
     address: { '@type': 'PostalAddress', addressLocality: 'New Taipei City', addressCountry: 'TW' },
   },
   award: [...SEASONS].sort((a, b) => b.year - a.year)
@@ -100,24 +112,24 @@ const website = {
   '@type': 'WebSite',
   '@id': abs('#website'),
   name: 'FRC Team 8806',
-  alternateName: ['FRC 8806', 'OLPDL'],
+  alternateName: ['FRC 8806', 'OLPDL', 'FRC 8806 崇光機器人隊'],
   url: BASE,
   inLanguage: ['en', 'zh-Hant'],
   publisher: { '@id': abs('#team') },
 };
 // Content pages: where they sit under the home page, and on the Videos page each video, so Google can
 // show it in video results. A video's date is the day it went up on YouTube (VIDEOS in data.js).
-const breadcrumb = (page) => ({
+const breadcrumb = (page, zh) => ({
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'FRC Team 8806', item: BASE },
-    { '@type': 'ListItem', position: 2, name: page.crumb, item: abs(page.path) },
+    { '@type': 'ListItem', position: 1, name: zh ? 'FRC 8806 崇光機器人隊' : 'FRC Team 8806', item: zh ? zhUrl(BASE) : BASE },
+    { '@type': 'ListItem', position: 2, name: zh ? page.crumbZh : page.crumb, item: zh ? zhUrl(abs(page.path)) : abs(page.path) },
   ],
 });
-const videoObjects = () => VIDEO_LIST.filter((v) => v.date).map((v) => ({
+const videoObjects = (zh) => VIDEO_LIST.filter((v) => v.date).map((v) => ({
   '@type': 'VideoObject',
-  name: v.t.en,
-  description: (v.about && v.about.en) || v.t.en,
+  name: zh ? v.t.zh : v.t.en,
+  description: (v.about && (zh ? v.about.zh : v.about.en)) || (zh ? v.t.zh : v.t.en),
   thumbnailUrl: `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg`,
   uploadDate: v.date,
   ...(v.embed === false ? {} : { embedUrl: `https://www.youtube.com/embed/${v.youtube}` }),
@@ -128,38 +140,37 @@ const jsonLd = (obj) => JSON.stringify({ '@context': 'https://schema.org', '@gra
   .replace(/</g, '\\u003c').split('\n').map((l) => '  ' + l).join('\n');
 
 // ------------------------------------------------------------------ head blocks
-// The canonical address follows ?lang=zh, so the Chinese version is listed as its own page. It is set
-// by a line of script because the same HTML file serves both languages.
-const canonicalScript = (url) =>
-  `  <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href=${JSON.stringify(url)}+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>`;
-
-function block(page) {
+// Each language has its own address (English at the path, Chinese under zh/), so the canonical address
+// and the hreflang pair are plain links in the HTML. `zh` writes the block for the Chinese copy.
+function block(page, zh = false) {
   const L = [];
+  const [locale, other] = zh ? ['zh_TW', 'en_US'] : ['en_US', 'zh_TW'];
   if (page.noindex) {
     L.push('  <meta name="robots" content="noindex, follow">', `  <meta property="og:image" content="${x(abs(page.image))}">`);
   } else if (page.dynamic) {
     L.push(`  <meta property="og:image" content="${x(abs(page.image))}">`, '  <meta property="og:site_name" content="FRC Team 8806">');
-    L.push('  <meta property="og:locale" content="en_US">', '  <meta property="og:locale:alternate" content="zh_TW">');
-    L.push('  <!-- the canonical address and Product data are set per item by assets/js/shop.js -->');
+    L.push(`  <meta property="og:locale" content="${locale}">`, `  <meta property="og:locale:alternate" content="${other}">`);
+    L.push('  <!-- the canonical address, its other language and Product data are set per item by assets/js/shop.js -->');
   } else {
-    const url = abs(page.path);
+    const en = abs(page.path);
+    const url = zh ? zhUrl(en) : en;
     L.push(
+      `  <link rel="canonical" href="${x(url)}">`,
+      `  <link rel="alternate" hreflang="en" href="${x(en)}">`,
+      `  <link rel="alternate" hreflang="zh-Hant" href="${x(zhUrl(en))}">`,
+      `  <link rel="alternate" hreflang="x-default" href="${x(en)}">`,
       `  <meta property="og:url" content="${x(url)}">`,
       `  <meta property="og:image" content="${x(abs(page.image))}">`,
       ...(page.w ? [`  <meta property="og:image:width" content="${page.w}">`, `  <meta property="og:image:height" content="${page.h}">`] : []),
-      `  <meta property="og:image:alt" content="${x(page.alt)}">`,
+      `  <meta property="og:image:alt" content="${x(zh ? ALT_ZH[page.alt] || page.alt : page.alt)}">`,
       '  <meta property="og:site_name" content="FRC Team 8806">',
-      '  <meta property="og:locale" content="en_US">',
-      '  <meta property="og:locale:alternate" content="zh_TW">',
+      `  <meta property="og:locale" content="${locale}">`,
+      `  <meta property="og:locale:alternate" content="${other}">`,
       `  <meta name="twitter:image" content="${x(abs(page.image))}">`,
-      `  <link rel="alternate" hreflang="en" href="${x(url)}">`,
-      `  <link rel="alternate" hreflang="zh-Hant" href="${x(zhUrl(url))}">`,
-      `  <link rel="alternate" hreflang="x-default" href="${x(url)}">`,
-      canonicalScript(url),
     );
     if (page.home) L.push('  <script type="application/ld+json">', jsonLd([team, website]), '  </script>');
     if (page.crumb) {
-      const graph = [breadcrumb(page), ...(page.content === 'videos' ? videoObjects() : [])];
+      const graph = [breadcrumb(page, zh), ...(page.content === 'videos' ? videoObjects(zh) : [])];
       L.push('  <script type="application/ld+json">', jsonLd(graph), '  </script>');
     }
   }
@@ -216,9 +227,17 @@ const fill = (html, name, content, file) => {
   return html.replace(re, `<!-- ${name}:start${note} -->\n${content ? content + '\n' : ''}  <!-- ${name}:end -->`);
 };
 const files = [...new Set([...PAGES.map((p) => p.file), ...TAG_PAGES])];
-for (const f of files) {
+// Every page in PAGES gets a Chinese copy, so a relative link between two of them works the same in zh/.
+const MIRRORED = new Set(PAGES.map((p) => p.file.replace(/index\.html$/, '')));
+const save = (f, out) => {
   const file = join(ROOT, f);
-  const html = readFileSync(file, 'utf8');
+  let before = null;
+  try { before = readFileSync(file, 'utf8'); } catch { mkdirSync(dirname(file), { recursive: true }); }
+  if (out !== before) writeFileSync(file, out);
+  console.log(`${out === before ? 'unchanged' : before == null ? 'created  ' : 'updated  '}  ${f}`);
+};
+for (const f of files) {
+  const html = readFileSync(join(ROOT, f), 'utf8');
   let out = html;
   const page = PAGES.find((p) => p.file === f);
   if (page) out = fill(out, 'seo', block(page), f);
@@ -228,8 +247,8 @@ for (const f of files) {
     if (!BODY.test(out)) throw new Error(`${f} has no <body> tag`);
     out = out.replace(BODY, (m, body) => body + tagBody);
   }
-  if (out !== html) writeFileSync(file, out);
-  console.log(`${out === html ? 'unchanged' : 'updated  '}  ${f}`);
+  save(f, out);
+  if (page) save('zh/' + f, toZh(fill(out, 'seo', block(page, true), f), f, MIRRORED));
 }
 
 // ------------------------------------------------------------------ sitemap.xml
@@ -237,6 +256,7 @@ const entries = [
   ...PAGES.filter((p) => !p.dynamic && !p.noindex).map((p) => ({ url: abs(p.path), lastmod: changed(p.file, ...p.data), pri: p.pri || (p.home ? '1.0' : '0.8') })),
   ...PRODUCTS.map((p) => ({ url: abs(`shop/product?item=${encodeURIComponent(p.id)}`), lastmod: changed('shop/product.html', 'assets/js/shop-data.js'), pri: '0.5' })),
 ];
+// Each page twice, English and Chinese, each listing both.
 const urlEntry = (loc, e) => `  <url>
     <loc>${x(loc)}</loc>
     <lastmod>${e.lastmod}</lastmod>

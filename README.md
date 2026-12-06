@@ -23,7 +23,7 @@ The page is ordered by the questions a sponsor asks: *are they good → what do 
 | — | **Mobile dock** | On phones and small tablets (≤900 px) a square bar along the bottom links to the pledge builder, or shows the pledge total with a Send button once something is in it. It hides on the hero, next to the inline cart and contact block, and whenever the parts list is under it. |
 | — | **Right rail** | On wide screens (≥1440 px) the gutter right of the content column holds the page's **drawing list** — the seven sheets plus the sponsor block's sub-sheets 07.1 Sponsor a part, 07.2 Budget and 07.3 Contact (click to jump; the sheet being read is lit with a blue bar, its parent stays bright) — and a **title block** (project, drawn by, units, revision, current sheet, and an "Approved by: your brand?" link to the sponsor section), beside a ruler with one numbered tick per section and a blue marker for the scroll position. While the hero headline is on screen the list and title block are quiet (dimmed), so the eye lands on the hero first; they come up on hover, on keyboard focus and once you scroll past it. The **Auto-hide** check box at the bottom of the list tucks them away (only the ruler stays) until the pointer comes into the rail's column or a link in it takes keyboard focus; the choice is remembered (`localStorage` `rail`, set before first paint). Below 1440 px the same title block sits in the footer, and below 1180 px the nav links fold into a **Menu** button that opens the list of sections. |
 
-Everything is bilingual: English and Traditional Chinese (繁體中文). The page follows the browser language, has a toggle in the nav, and supports `?lang=zh` / `?lang=en` links.
+Everything is bilingual: English and Traditional Chinese (繁體中文), each at its own address. English is at the usual address and Chinese is the same path under `/zh/` (`/zh/`, `/zh/results/`, `/zh/shop/product?item=…`). The 中文 / EN button in the nav opens the same page in the other language and remembers the choice (`localStorage` `lang`). Before the first paint, the head script sends a visitor to the address of the language they chose earlier; with no choice saved, a browser set to Chinese is sent from an English page to its Chinese copy. Old `?lang=zh` / `?lang=en` links still work: they open the matching address. The 404 page is the one exception: it has a single address and switches language in place.
 
 ## Look
 
@@ -66,14 +66,31 @@ but without the 404 handling above.
 `SITE.url` in `data.js` is the live address. [`tools/seo/build.mjs`](tools/seo/build.mjs) builds
 `sitemap.xml` (every page in English and Chinese, every shop product) and `robots.txt` from `data.js` and
 `shop-data.js`, and rewrites the `<!-- seo:start -->` … `<!-- seo:end -->` block in the head of the home
-page, the shop, the bag, the sponsor sheet and the content pages: share previews with full addresses (`og:url`, `og:image`),
-`hreflang` links to the `?lang=zh` version, a canonical address that follows `?lang=zh`, and on the home
-page the team's structured data (schema.org `SportsTeam` with the school, awards, sponsors and social
-links, plus `WebSite`). Run it after changing `SITE.url`:
+page, the shop, the bag, the sponsor sheet and the content pages: the canonical address, `hreflang` links
+between the English page and its Chinese copy (`x-default` is English), share previews with full addresses
+(`og:url`, `og:image`, `og:locale`), and on the home page the team's structured data (schema.org
+`SportsTeam` with the school, awards, sponsors and social links, plus `WebSite`). Run it after changing
+`SITE.url`, after editing any page's HTML, and after editing `data.js`:
 
 ```bash
 node tools/seo/build.mjs
 ```
+
+**Chinese pages (`zh/`):** Google works out a page's language from the text in its HTML, and wants each
+language at its own address, so the same script writes a Chinese copy of every public page into `zh/`
+([`tools/seo/zh.mjs`](tools/seo/zh.mjs)). The copy is the English page with every `data-zh` already put in
+place (and `data-zh-alt`, `-aria`, `-placeholder`, `-content` in their attributes), `<html lang="zh-Hant">`,
+its own head block, and its addresses moved one folder down. Links between pages that have a Chinese copy
+stay inside `zh/`; everything else (pictures, scripts, the Y2K edition) points back to the shared files. The
+scripts then run as usual. **Never edit `zh/` by hand:** change the English page and its `data-zh`, then
+run the script. A page's title and description are in both languages in its HTML too (`<title data-zh>`,
+`<meta name="description" data-zh-content>`), and the scripts set the same words with the counts kept current.
+
+**The names people search for** are in the titles, descriptions, footers and structured data, in both
+languages: FRC 8806, Team 8806, OLPDL, 崇光機器人隊, 崇光高中機器人隊, 崇光機器人社, 8806機器人, and the school
+as Our Lady of Providence High School, 天主教崇光高級中學, 崇光高中 and 崇光女中 (`alternateName` in the
+`SportsTeam`, its school and `WebSite`). Add a new name to those lists, not to a keywords tag: Google
+ignores keyword meta.
 
 **Content pages:** `results/`, `outreach/` and `videos/` are drawn from `data.js` by
 `assets/js/content.js`, which has no DOM. The script runs it in Node and writes the result between
@@ -176,7 +193,7 @@ A custom model is auto-scaled and centred. It keeps the three camera views and g
 
 ### Smooth scrolling
 
-On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `motion.js` loads [Lenis](https://github.com/darkroomengineering/lenis) 1.3.26 (vendored in `assets/vendor/lenis`, imported through the import map) as soon as the page is interactive and the browser has a quiet moment (it is `modulepreload`ed on desktops only), and the mouse wheel glides (`lerp` 0.1). Wheel targets are kept on whole pixels: Lenis 1.3.26 never finishes a glide that ends on exactly half a pixel. It drives the real window scroll, so sticky elements, every observer, find-in-page, back / forward and deep links like `?lang=zh#budget` behave as usual. Touch screens never load it.
+On desktop (a fine pointer that can hover, no reduced motion, no data-saver) `motion.js` loads [Lenis](https://github.com/darkroomengineering/lenis) 1.3.26 (vendored in `assets/vendor/lenis`, imported through the import map) as soon as the page is interactive and the browser has a quiet moment (it is `modulepreload`ed on desktops only), and the mouse wheel glides (`lerp` 0.1). Wheel targets are kept on whole pixels: Lenis 1.3.26 never finishes a glide that ends on exactly half a pixel. It drives the real window scroll, so sticky elements, every observer, find-in-page, back / forward and deep links like `/zh/#budget` behave as usual. Touch screens never load it.
 
 - Every in-page link goes through `goTo()` (`motion.js`): a short eased glide (0.6–1.2 s, by distance) that lands the section under the nav, updates the URL hash (back returns to where you were) and moves keyboard focus to it. The price tags use it too (the BOM row is centred) and the camera tag jumps to the budget. Without Lenis (phones, reduced motion) the browser scrolls (smooth, or instant with reduced motion), and the hash and focus still follow. If something above the target changes size on the way (an image, the robot's no-WebGL stand-in), the landing is corrected at the end.
 - The keyboard and focus win: Page Up / Down, Home, End, Space and the arrow keys, and focus moving by Tab, stop a glide and scroll natively. The phone menu and the swipeable season cards keep their own scrolling (`data-lenis-prevent`).
@@ -223,8 +240,10 @@ the way to it: one click re-plots it (the callout reads *Easter egg*) and a shor
 screen with a black cat says *You found the easter egg!* before it opens the Y2K edition (*Cancel* stays
 on the main site). Keyboards also have the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on every
 main page. The choice is remembered (localStorage `style-8806`): the home page, the shop and the Results,
-Outreach and Videos pages then open their Y2K versions, keeping the address's `?lang=` and `#…`. The cat's
-window or *Exit Y2K* in the menu bar switch back to the same page on the main site, and `?style=main`
+Outreach and Videos pages then open their Y2K versions, keeping the address's `#…` (from a Chinese page,
+in Chinese: the Y2K edition has one address for both languages and takes `?lang=zh`). The cat's
+window or *Exit Y2K* in the menu bar switch back to the same page on the main site, in the language the Y2K
+edition is showing (`/zh/…` for Chinese), and `?style=main`
 skips the redirect for one visit. The cat can be swapped for other pixel art: see
 [`assets/img/mascot/README.md`](assets/img/mascot/README.md).
 

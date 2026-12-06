@@ -47,6 +47,7 @@ script and one entry module:
 | `results/`, `outreach/`, `videos/` (content pages) | `assets/js/page.js` (+ `content.js`, `videos.js`, `page.css`) |
 | `privacy/index.html`, `404.html` | inline `<script type="module">` |
 | `m/` (member cards, unlisted, no analytics) | `m/js/page.js`, `m/js/make.js` (see `m/README.md`) |
+| `zh/` (Chinese copies, generated) | the same entries as their English pages |
 | `y2k/` (alternate edition) | `y2k/assets/js/main.js` (home), `shop.js`, `page.js` (`y2k/results/`, `outreach/`, `videos/`) |
 
 **Content → derived → pages.**
@@ -64,7 +65,8 @@ script and one entry module:
   player only when a card is pressed.
 - `shop-data.js` is the shop's catalog. Its images are drawn by `tools/merch/`.
 - Counts in the copy are computed from these files. The static `<title>` and meta description in
-  `index.html` are the exception: edit them by hand.
+  `index.html` (and their `data-zh` / `data-zh-content`) are the exception: edit them by hand, matching
+  `META` in `main.js`.
 
 **Generated blocks: don't hand-edit.** `tools/seo/build.mjs` overwrites:
 - the `<!-- seo:start -->`…`<!-- seo:end -->` block in page heads;
@@ -73,8 +75,12 @@ script and one entry module:
 - the Tag Manager `<noscript>` right after `<body>`;
 - the `<!-- content:start -->`…`<!-- content:end -->` block on the content pages, plus their
   `BreadcrumbList` (and `VideoObject`s) JSON-LD;
-- `sitemap.xml` and `robots.txt`.
+- `sitemap.xml` and `robots.txt`;
+- **the whole `zh/` folder**: a Chinese copy of every page in `PAGES` (`tools/seo/zh.mjs`: `data-zh`
+  swapped into the markup, `lang="zh-Hant"`, its own seo block, relative addresses moved one folder down;
+  links between mirrored pages stay inside `zh/`).
 
+Re-run it after editing any page's HTML (or `data-zh`) and after changing `data.js`, or `zh/` goes stale.
 Change `SITE.url`, `SITE.ga` or `SITE.gtm`, then re-run it. The tags must stay in the static HTML,
 because Search Console verification reads the HTML. The tag block's first line honours the privacy
 page's opt-out (`localStorage` `analytics` = `off` sets `ga-disable-G-…`).
@@ -84,18 +90,28 @@ page's opt-out (`localStorage` `analytics` = `off` sets `ga-disable-G-…`).
 - swaps `no-js` for `js`, and adds `mo` unless reduced motion is on;
 - adds `rail-auto` if `localStorage` `rail` is `auto`;
 - adds `is-boot` on a fresh desktop load;
-- sets `data-lang` (`?lang=` first, then `localStorage` `lang`, then the browser);
+- reads the language from the address (`/zh/…` pages have `<html lang="zh-Hant">`) and sets `data-lang`;
+- redirects to the other language's address (`location.replace`) for a `?lang=zh|en` link (the parameter
+  stays in the URL), else the saved `localStorage` `lang`, else, on English pages only, a Chinese browser;
+- (the Y2K redirect above drops `/zh` and adds `?lang=zh`: Y2K has one address for both languages);
 - defines `loadCJKFont()`.
 
 Every hidden starting state in `motion.css` hangs off `html.mo`. A 3 s backstop removes `mo` unless
 `motion.js` sets `window.__motionReady`.
 
 **i18n (`assets/js/i18n.js`).**
+- **Language is the address:** English at the path, Chinese at `/zh/` + the same path (Google wants a
+  URL per language and reads the language from the HTML). The site assumes it is served from the domain
+  root.
 - **Static markup:** English goes inline, Chinese in `data-zh` (also `data-zh-aria`, `data-zh-alt`,
-  `data-zh-placeholder`).
+  `data-zh-placeholder`, and `data-zh-content` on `<meta>`; `<title data-zh>`). `build.mjs` bakes them
+  into `zh/`, so text the scripts overwrite should still carry a static `data-zh` fallback.
+- **Two depths:** each page runs at `/x/` and `/zh/x/`, so JS builds asset URLs from `import.meta.url`
+  (`new URL('../img/', import.meta.url)`), never relative to the page; relative links between pages are fine.
 - **JS-rendered text:** use `t({ en, zh })` or `UI(en, zh)`, and render it inside `onLang(fn)`. The
   callback runs immediately and again on every language switch.
-- `initLang()` wires the nav toggle.
+- `initLang()` wires the nav toggle: `switchLang()` saves `lang` and opens `langUrl()`, the same page at
+  the other address. Only `404.html` (one address) passes `{ inPlace: true }` and swaps text in place.
 - **Every visible string needs both languages.** Chinese uses Noto Sans TC, loaded only when needed.
 
 **Motion (`assets/js/motion.js`).**
@@ -133,7 +149,7 @@ it unless they are ported.
   `page.js`. Re-render in `onLang` with `t()` / `UI()`, not `data-zh`: `applyLang` swaps `data-zh` before
   the listeners run.
 - **Redirects:** the main home, shop and content pages send `style-8806=y2k` visitors to the Y2K version;
-  `helper.js` `mainUrl()` maps any `y2k/…` path back for *Exit Y2K*.
+  `helper.js` `mainUrl()` maps any `y2k/…` path back for *Exit Y2K* (under `/zh` while Y2K shows Chinese).
 - **Not ported on purpose:** the hero gearbox (drawing-set only; its arrows point at the Y2K door) and
   the right rail.
 
@@ -224,13 +240,15 @@ it unless they are ported.
 - **Docs:** when a feature changes, update its description in `README.md`, and update
   `docs/MARKETING.md` if the marketing team's steps change.
 - **Debug URLs:**
-  - `?lang=zh|en`
+  - `?lang=zh|en` (now redirects to the `/zh/` or English address)
   - `?draft`
   - `?gears=all`
   - `?style=main` (skip the Y2K redirect once)
 - **SEO:** `y2k/` stays `noindex` and out of the sitemap (an easter egg). Every important page needs a
   plain `<a href>` from another page. Content that should be found goes into static HTML (a generated
   block), not only JS. The user follows Google's Search Central guides (no llms.txt, no keyword meta).
+  The names people search for (FRC 8806, OLPDL, 崇光機器人隊, 崇光機器人社, 8806機器人, 崇光高中, 崇光女中) go in
+  titles, descriptions, footers and `alternateName` in `build.mjs`; the user confirmed them (December 2026).
 
 ## Workflow with this user
 
@@ -307,11 +325,15 @@ it unless they are ported.
   - #25 the Y2K edition got everything since the fork (its own Results, Outreach and Videos pages, the
     home's videos, Latest list, level/fundraising/pay drafts, sponsor sheet button, YouTube link and
     click gears). The user asked for it after #24 ("port every new stuff to Y2K").
-  - Next: PageSpeed fixes (December 2026). Size-matched fallback fonts stop the font-swap layout shift
+  - #26 PageSpeed fixes (December 2026). Size-matched fallback fonts stop the font-swap layout shift
     (mobile CLS 0.13), and the home footer's "Results & awards" link no longer shares its name with
     the nav's in-page "Results". Not done: srcset for photos (no score weight; LCP is the hero text),
     critical CSS (no build step), the plotter's `stroke-dashoffset` draw-in (can't be composited
     without changing the look), and Google's own tag JS.
+  - #27 (another session) clips the hero gearbox canvas so it can't widen the page.
+  - Next: SEO, on branch `claude/seo-chinese-pages` (the user asked for a new branch and PR). Real Chinese
+    pages at `/zh/` instead of `?lang=zh` (JS-only Chinese, a JS canonical), static canonical and hreflang,
+    and the team's English and Chinese names in titles, descriptions, footers and structured data.
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

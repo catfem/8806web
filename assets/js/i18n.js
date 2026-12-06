@@ -1,7 +1,10 @@
 // Language for every page: English inline, Traditional Chinese in data-zh / data-zh-aria / data-zh-alt /
-// data-zh-placeholder attributes and UI('en', 'zh') in scripts. The head script picks the language before
-// the first paint (?lang=zh|en, then the saved choice, then the browser); the nav toggle switches it and
-// remembers it. Shared by the home page (main.js) and the shop (shop.js).
+// data-zh-placeholder attributes and UI('en', 'zh') in scripts. Each language has its own address: English
+// at /, Chinese at /zh/ (tools/seo/build.mjs writes the zh/ copies with the Chinese already in the HTML,
+// for search engines). The head script sets the page's language from its address, and sends a ?lang= link,
+// the visitor's saved choice or (on an English page) a Chinese browser to the other address. The toggle
+// remembers the choice and opens the other address. Shared by the shop, the content pages, the privacy
+// page, the sponsor sheet and the 404 page (the home page, main.js, has its own copy of applyLang).
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,6 +14,20 @@ let meta = null;
 const listeners = [];
 
 export const getLang = () => lang;
+// The same page in the other language: /zh/… for Chinese, the address without zh/ for English. The query
+// (product, colour, ?draft) and the section come along; an old ?lang= is dropped.
+export function langUrl(to) {
+  const u = new URL(location.href);
+  u.searchParams.delete('lang');
+  const path = u.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+  u.pathname = to === 'zh-Hant' ? '/zh' + path : path;
+  return u.href;
+}
+// The toggle: remember the choice, then open the page in that language.
+export function switchLang(to) {
+  try { localStorage.setItem('lang', to); } catch (e) { /* storage unavailable */ }
+  location.href = langUrl(to);
+}
 export const zh = () => lang === 'zh-Hant';
 export const t = (o) => (o == null ? '' : typeof o === 'string' ? o : (zh() ? o.zh : o.en) ?? o.en);
 export const UI = (en, zhText) => (zh() ? zhText : en);
@@ -21,10 +38,14 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 export const money = (n) => 'NT$' + Math.round(n).toLocaleString('en-US');
 
 // `pageMeta` is { en: { title, desc }, 'zh-Hant': { title, desc } } or a function returning it.
-export function initLang(pageMeta) {
+// `inPlace` switches the text on the spot instead of opening the other address: only the 404 page, one
+// file that answers every missing address, has no Chinese twin.
+export function initLang(pageMeta, { inPlace = false } = {}) {
   meta = pageMeta;
   $('#lang-toggle')?.addEventListener('click', () => {
-    lang = zh() ? 'en' : 'zh-Hant';
+    const to = zh() ? 'en' : 'zh-Hant';
+    if (!inPlace) { switchLang(to); return; }
+    lang = to;
     try { localStorage.setItem('lang', lang); } catch (e) { /* storage unavailable */ }
     applyLang();
   });
