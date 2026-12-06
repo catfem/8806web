@@ -13,10 +13,10 @@ The page is ordered by the questions a sponsor asks: *are they good → what do 
 | # | Section | What it does |
 |---|---|---|
 | 1 | **Hero** (`#top`) | Proof and the ask in five seconds, centred like a product launch page: the crest as *Detail A* of the drawing (a navy disc in a dash-dot ring with centre-line stubs, on a centre line across the column, with a leader to a "Detail A · Crest" callout), the `8806` badge with the OLPDL wordmark, the headline "11 awards. 5 seasons. Built by 45 students." (counts computed from `data.js`), three square buttons (Sponsor 8806 → pledge, What sponsors get, Instagram), a mono caption, the current supporters as a cell row, the press line, a full-width four-number scoreboard (awards · regionals and where · the newest season · outreach events) and a *Latest* row with the three newest items from `NEWS`, `OUTREACH` and `MEDIA`, so the team always looks active. No photo and no 3D here, so the hero loads nothing heavy. Behind it all turns a hidden gearbox that the mouse uncovers (see *Interaction* below). |
-| 2 | **Results** (`#results`) | The 2025 Imagery Award photo beside the intro, then the newest season (2026) as a wide row — a stat panel with a big blue award count until a 2026 photo is added — and one bordered cell per earlier season, newest first, with the awards as the headline (blue square = the big results; the regional each was won at), off-season results, the team's goals ("next, we're going for"), the "once in the world's top 100" line, and links to verify on The Blue Alliance and FRC Events. |
+| 2 | **Results** (`#results`) | The 2025 Imagery Award photo beside the intro, then the newest season (2026) as a wide row — a stat panel with a big blue award count until a 2026 photo is added — and one bordered cell per earlier season, newest first, with the awards as the headline (blue square = the big results; the regional each was won at), off-season results, the team's goals ("next, we're going for"), the "once in the world's top 100" line, and links to verify on The Blue Alliance and FRC Events. Under them, the three newest season videos (`VIDEOS`) and a link to the full [Results page](results/index.html). |
 | 3 | **Photo strip** | A 200 px marquee of season photos with a Pause / Play button (remembered); it also rests while hovered and while off screen. Under reduced motion it is a still row you can scroll sideways. |
 | 4 | **Why partner** (`#partner`) | Four reasons (Proven · Seen · Purposeful · Accountable) as bordered cells, six sponsor benefits with photos (robot, uniforms, recap videos, social posts, progress reports, co-branded outreach), the sponsor levels (`LEVELS`: what each level from Supporter to Title partner adds; a draft for now, see below) and the 2024 off-season event the team hosted. |
-| 5 | **Impact** (`#impact`) | Outreach and exchange numbers, the outreach log, press coverage (PTS, National Education Radio), the women-in-engineering goal, a dotted world map of every exchange (blue flight arcs), and the full exchange log. The off-season event the team hosted is told once, in the #partner callout. |
+| 5 | **Impact** (`#impact`) | Outreach and exchange numbers, the outreach log, press coverage (PTS, National Education Radio), the women-in-engineering goal, a dotted world map of every exchange (blue flight arcs), and the full exchange log, then a link to the [Outreach page](outreach/index.html). The off-season event the team hosted is told once, in the #partner callout. |
 | 6 | **Team** (`#team`) | The team photo with the motto, the crest, and the three subteams. Marketing is flagged as the sponsor's point of contact. |
 | 7 | **Robot** (`#robot`) | The only 3D on the page: a click-driven viewer with three tabs. *Built by students* (x-ray drivetrain, steering swerve modules, elevator cycling), *Every part has a price* (exploded view with price tags that add the part to the pledge) and *Your logo here* (the camera frames the framed sponsor panel; type a company name to preview it above the six current supporters). Drag sideways to rotate. The view reads as a CAD viewport: the top-right corner names the drawing view of the tab (View A · Assembly, View B · Exploded, View C · Detail) over an "illustrative model · not to scale" note; the bottom-left corner shows "Regenerating · 3/7 · Electronics" while the model really builds, then the camera's live azimuth and elevation (phones: the note). The robot stands on a turntable datum ring and assembles once on its first frame. Each price tag carries the part's bill-of-materials balloon (③ X60, ④ X44, ⑥ materials) or a "07.2" box for the budget sheet, on a leader from the part. |
 | 8 | **The ask** (`#sponsor`) | The season clock ("right now: October — R&D & parts check" over a row of month cells, the current month in blue), then three numbered sub-blocks: a *raised so far* bar (`FUNDRAISING`, a draft for now), **07.1 Sponsor a part** (the robot's bill of materials: most valuable item first, each with an item balloon 1–6 that the cart lines and the 3D price tags repeat, under an Item · Part · Unit cost header with column rules; the cart says which sponsor level the pledge reaches and how far the next one is; "Send" copies the pledge and opens an Instagram DM; under it, a *Pay directly* box (`PAYMENT`, a draft placeholder for now) with a link to an online payment page, the bank details for a transfer with a copy button, and what to do after paying), **07.2 Budget** (the full-season split bar as a dimensioned part: the season total is its overall dimension and a chain dimension under it measures build vs travel, with a legend instead on phones; then line items with % of total, scope toggle, tooltip, table) and **07.3 Contact** (Instagram, Facebook, e-mail and proposal when set, and the one-page sponsor sheet). |
@@ -66,7 +66,7 @@ but without the 404 handling above.
 `SITE.url` in `data.js` is the live address. [`tools/seo/build.mjs`](tools/seo/build.mjs) builds
 `sitemap.xml` (every page in English and Chinese, every shop product) and `robots.txt` from `data.js` and
 `shop-data.js`, and rewrites the `<!-- seo:start -->` … `<!-- seo:end -->` block in the head of the home
-page, the shop, the bag and the sponsor sheet: share previews with full addresses (`og:url`, `og:image`),
+page, the shop, the bag, the sponsor sheet and the content pages: share previews with full addresses (`og:url`, `og:image`),
 `hreflang` links to the `?lang=zh` version, a canonical address that follows `?lang=zh`, and on the home
 page the team's structured data (schema.org `SportsTeam` with the school, awards, sponsors and social
 links, plus `WebSite`). Run it after changing `SITE.url`:
@@ -75,8 +75,18 @@ links, plus `WebSite`). Run it after changing `SITE.url`:
 node tools/seo/build.mjs
 ```
 
+**Content pages:** `results/`, `outreach/` and `videos/` are drawn from `data.js` by
+`assets/js/content.js`, which has no DOM. The script runs it in Node and writes the result between
+`<!-- content:start -->` and `<!-- content:end -->`, so the text, links and pictures are in the HTML that
+search engines read first. In the browser, `assets/js/page.js` draws the same content again from the
+current `data.js`. These pages also get a `BreadcrumbList`. The Videos page gets a `VideoObject` for each
+dated video, and stays `noindex` and out of the sitemap until `VIDEOS` has one. Re-run the script after editing
+`data.js`, so the static copy matches.
+
 Each product page sets its own canonical address and `Product` data (price, pictures, made to order)
-from `assets/js/shop.js`. The bag, the Y2K edition, the member cards and the 404 page are `noindex`. The
+from `assets/js/shop.js`; an unknown `?item=` adds `noindex`, so Google doesn't count it as a soft 404.
+The bag, the Y2K edition, the member cards and the 404 page are `noindex`. The `y2k/` pages are never in
+the sitemap. The
 hero headline starts with the team's name for search engines and screen readers (visually hidden).
 
 **Visitor numbers and Search Console:** the Google tag for Google Analytics 4 (`SITE.ga`,
@@ -111,6 +121,19 @@ Its *Google signals* row says that Google signals is on in Analytics. Update the
 - **Drafts:** `LEVELS` (sponsor levels), `FUNDRAISING` (the *raised so far* bar), `PAYMENT` (the *Pay directly* box) and any season can carry `draft: true`: hidden on the live site, shown with a yellow *Draft* stamp when the address has `?draft` (`PREVIEW` and `shows()` in `assets/js/derived.js`). The level amounts are a suggestion from the website build, not the team's.
 - **Paying directly** (`PAYMENT`): `online.url` is a payment page made by a payment service (Stripe doesn't open accounts in Taiwan; ECPay or NewebPay make a payment link without code) and `online.by` its name; `bank` holds the bank name, 3-digit code, branch, account name and number; `receipt` says who issues the receipt. In the `?draft` preview an empty field shows *To confirm*; once published, an empty field hides its part. The privacy page shows a *Paying us directly* section exactly when the box shows (`shows(PAYMENT)`).
 - **News:** `NEWS` feeds the *Latest* row with outreach and press; add one item a month.
+- **Videos** (`VIDEOS`): each entry is a YouTube video, at the moment the 17 on the team's channel
+  ([@OLPDL](https://www.youtube.com/@OLPDL), `SITE.youtube`). Set `youtube` (the 11-character ID from the
+  address), `date` (the day it went up on YouTube, `YYYY-MM-DD`), `t` (the title in both languages) and,
+  optionally, `season` (shows it under that season on the Results page and makes it a candidate for the
+  home page's three) and `about`. Entries without a valid ID are skipped. `embed: false` makes the card open
+  the video on YouTube instead of playing it in the page, for videos YouTube won't play inside other sites
+  (in December 2026: the 2026 robot reveal, the 2025 recap and the 2023 Hawaii recap showed "This video
+  is unavailable" in the embedded player from a US test browser, while the other 14 played). A video without a date still
+  shows, without a date and without the `VideoObject` data Google needs for video results; the two 2022
+  videos have no date yet. A video shows as its YouTube picture with a play button. Pressing it
+  loads the player from `youtube-nocookie.com`; without JavaScript it is a plain link to YouTube. The
+  first video turns on the Videos page, its links (home menu and footer, the content pages' bar), the
+  home page's video row and the privacy page's *Watching videos* section.
 - **Shared numbers:** `assets/js/derived.js` works out what more than one page needs (the counts, sponsor levels, fundraising progress, the latest items) from `data.js`, with no DOM, so the home page, the sponsor sheet and `tools/seo/build.mjs` all agree.
 
 ## Using the team's real CAD model
@@ -176,6 +199,9 @@ to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confir
 
 | Path | What it is |
 |---|---|
+| `results/` | **Results & awards**: every season with its regionals, awards, off-season results, links to the official records (FRC Events, The Blue Alliance) and its videos; where the team has played; the goals. Drawn from `data.js` (see *Search engines and link previews*). |
+| `outreach/` | **Outreach & exchanges**: every STEAM outreach event, team exchange (team numbers link to The Blue Alliance), press feature and hosted event, with dates. |
+| `videos/` | **Videos**: every entry in `VIDEOS`, newest first. Hidden from search engines and from the site's links until there is a video. |
 | `sponsor/` | **The one-page sponsor sheet**: results, benefits, levels, budget, contact and a QR code on one A4 page, built from `data.js`, bilingual, with a *Print / Save as PDF* button. Linked from the contact block. |
 | `404.html` | **Page not found**, with the black cat waving, for any broken link (served by Cloudflare, see *Deploy*). |
 | `privacy/` | **Privacy & cookies**: what the site collects, why, for how long, the visitor's rights, and a switch that turns Google Analytics off in their browser. Linked from every footer. |

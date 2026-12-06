@@ -29,7 +29,8 @@ Contents
   site is updated by itself.
 * The facts (results, budget, sponsors, outreach events, news, contact details) live in
   **`assets/js/data.js`**. The pages read that file, so one edit there updates the home page, the counts
-  in the headline, the sponsor sheet and the search-engine data together.
+  in the headline, the sponsor sheet, the Results, Outreach and Videos pages and the search-engine data
+  together.
 * The page text (headlines, paragraphs) lives in `index.html`. Each piece of text has its English inside
   the tag and its Chinese in a `data-zh="…"` attribute right next to it. Change both.
 
@@ -145,6 +146,28 @@ enough:
   `link` is optional: a section of the home page (`'#results'`, `'#robot'`, `'#impact'`, `'#sponsor'`), a
   page (`'shop/'`, `'sponsor/'`) or a full address (`'https://www.instagram.com/p/…'`).
 * **Add outreach events** to `OUTREACH` and **press** to `MEDIA` as they happen.
+* **Add videos** to `VIDEOS` when the team posts one on YouTube (match videos, the robot reveal, a
+  season recap). Copy the 11 characters after `v=` in the video's address (or after `youtu.be/`):
+
+  ```js
+  export const VIDEOS = [
+    { youtube: 'AbCdEfGhIjK', date: '2027-03-08', season: 2027,
+      t: { en: '2027 robot reveal', zh: '2027 賽季機器人發表' },
+      about: { en: 'Our new robot, from first sketch to first drive.', zh: '從草圖到第一次試車。' } },
+  ];
+  ```
+
+  `date` is the day it went up on YouTube (shown under the video on YouTube). Google needs it to list the
+  video in its video results; if you leave it out, the video still shows on the site. `season` (optional)
+  also shows it under that season on the Results page and on the home page; `about` is optional. The
+  list already holds the 17 videos on the team's channel, [@OLPDL](https://www.youtube.com/@OLPDL). Two
+  2022 videos (`fv_MepHtQ2U`, `AGJoyd1iKHI`) still need their date: open them on YouTube and add it.
+  If a video won't play on the site ("This video is unavailable" in the player, often because of the
+  music), add `embed: false` to it: its card then opens the video on YouTube.
+* **Refresh the search-engine copy.** The Results, Outreach and Videos pages always show the latest
+  `data.js` to visitors. The copy that search engines read first is written by
+  `node tools/seo/build.mjs`, so ask whoever maintains the code (or Claude Code) to run it after a month
+  of edits.
 * **Update the fundraising bar** (`raised` and `updated` in `FUNDRAISING`) when money comes in.
 * **Look at the numbers** in Google Analytics (section 9): which pages people read, and where they came
   from. If a post brought many visits, do more like it.
@@ -185,8 +208,18 @@ uses for its information panel), and there is a list of every page at
 5. **Get linked.** Search engines trust a site that others link to. Ask for a link from the school's
    website, sponsors' websites ("teams we support"), The Blue Alliance team page (the team's *website*
    field) and FRC Events, and put it in every Instagram and Facebook bio.
-6. Give it time: a new site usually takes a few weeks to appear for "FRC 8806". Search Console's
+6. **Ask for the important pages.** In Search Console, paste the address in the search bar at the top
+   (*URL inspection*) and press **Request indexing**, for the home page, `/results/` and `/outreach/`
+   (and `/videos/` once it has videos). Once per page is enough; asking again doesn't speed it up, and
+   neither does submitting an unchanged sitemap again.
+7. Give it time: Google says new pages usually take at least a few days, and a new site a few weeks to
+   appear for "FRC 8806". To check, search `site:8806web.ctze.workers.dev` on Google. Search Console's
    *Performance* page then shows what people searched for to find the site.
+
+**What helps most is real content and real links.** The Results and Outreach pages put every season,
+award, outreach event and exchange in plain text, with links to the official records. Keep them complete
+and correct, add photos with the season, add videos, and link to the pages (not only the home page) when
+you post about a result or an event.
 
 **A real domain later.** `8806web.ctze.workers.dev` works, but a short domain of the team's own (for
 example `frc8806.org`) is easier to remember and better for search. When the team gets one:
@@ -245,8 +278,10 @@ students' own pages.
 | Budget and the parts sponsors can fund | `BUDGET`, `PARTS` in `data.js` |
 | Sponsor levels, fundraising bar, news | `LEVELS`, `FUNDRAISING`, `NEWS` in `data.js` |
 | Outreach events, exchanges, press | `OUTREACH`, `EXCHANGES`, `MEDIA` in `data.js` |
+| Videos | `VIDEOS` in `data.js` |
+| The Results, Outreach and Videos pages | their text comes from `data.js`; headings in `assets/js/content.js` |
 | Sponsors' names | `SPONSORS` in `data.js` |
-| Instagram, e-mail, Facebook, proposal PDF, site address | `SITE` in `data.js` |
+| Instagram, YouTube, e-mail, Facebook, proposal PDF, site address | `SITE` in `data.js` |
 | Season calendar ("right now: …") | `CALENDAR` in `data.js` |
 | Headlines and paragraphs on the home page | `index.html` (English inside the tag, Chinese in `data-zh`) |
 | Shop products and prices | `assets/js/shop-data.js` |

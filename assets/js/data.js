@@ -14,6 +14,8 @@ export const SITE = {
   tba: 'https://www.thebluealliance.com/team/8806',
   frcEvents: 'https://frc-events.firstinspires.org/2026/team/8806',
   github: 'https://github.com/FRC8806',
+  // The team's YouTube channel (where VIDEOS come from).
+  youtube: 'https://www.youtube.com/@OLPDL',
   // The shop is still a preview: its footer says "Products, prices and materials are proposals until the
   // team confirms them." Set it to false when the team opens the shop with real products and prices.
   shopPreview: true,
@@ -291,6 +293,46 @@ export const MEDIA = [
   { date: '2024-08', img: 'media-offseason-2024.webp', hosted: true, t: { en: 'Hosted the 2024 national FRC off-season event', zh: '舉辦 2024 全國高級中等學校 FRC 季後賽' } },
   { date: '2024-05-22', img: 'media-ner-2024.webp', t: { en: 'On air at National Education Radio', zh: '國立教育廣播電台專訪' } },
   { date: '2023-06-07', img: 'media-ner-2023.webp', t: { en: 'On air at National Education Radio', zh: '國立教育廣播電台專訪' } },
+];
+
+// Videos on the Videos page (videos/), newest first, and, with `season`, under that season on the Results
+// page. The three newest videos with a season also show in the home page's Results section. While this list
+// is empty the Videos page is hidden from search engines and its links are hidden.
+// Each video is on YouTube (the team's channel, @OLPDL, or a match recording):
+//   youtube: the video's ID: the 11 characters after "watch?v=" or "youtu.be/" in its address
+//   date:    the day it went up on YouTube, as YouTube shows it in Taiwan (YYYY-MM-DD). Google needs it to
+//            list the video in its video results; a video without one is shown without a date.
+//   season:  (optional) the season it belongs to, e.g. 2026
+//   t:       its title; about: (optional) one or two sentences on what it shows
+//   embed:   false when YouTube won't play the video inside the site ("This video is unavailable" in the
+//            player, often because of the music); the card then opens it on YouTube
+// The dates below are from the channel's public feed (UTC, turned into Taiwan time); the two 2022 videos
+// aren't in that feed, so their dates are still to fill in.
+// The player only loads when a visitor presses play (see the privacy page).
+// Example (delete the // to use it):
+//   { youtube: 'AbCdEfGhIjK', date: '2026-03-20', season: 2026,
+//     t: { en: '2026 season recap', zh: '2026 賽季紀錄' },
+//     about: { en: 'Our 2026 season in four minutes.', zh: '四分鐘看完我們的 2026 賽季。' } },
+export const VIDEOS = [
+  { youtube: 'SuLa8boQ6Zs', date: '2026-07-27', t: { en: '2026 team recruitment video', zh: '2026 隊伍招募影片' } },
+  { youtube: 'cP9HjdDDGbc', date: '2026-05-19', season: 2026, t: { en: '2026 regional recap', zh: '2026 區域賽回顧' } },
+  { youtube: 'fcraz2K-JzA', date: '2026-04-02', season: 2026, t: { en: '2026 Impact Award video', zh: '2026 影響力獎影片' } },
+  { youtube: 'ERVjSdd7yIQ', date: '2026-03-09', season: 2026, embed: false, t: { en: '2026 robot reveal', zh: '2026 機器人發表' } },
+  { youtube: 'qIpi8IxFGnw', date: '2026-02-28', season: 2026, t: { en: '2026 robot in five weeks', zh: '五週打造 2026 機器人' } },
+  { youtube: 'cixn8bPbWq0', date: '2025-04-23', season: 2025, embed: false, t: { en: '2025 New Taipei City & Arizona East Regionals recap', zh: '2025 新北市 & 亞利桑那東區域賽回顧' } },
+  { youtube: 'hy3qLK2HEDE', date: '2025-03-13', season: 2025, t: { en: '2025 Engineering Inspiration video', zh: '2025 工程啟發獎影片' } },
+  { youtube: 'zxExl2kjFt4', date: '2025-03-05', season: 2025, t: { en: '2025 robot reveal', zh: '2025 機器人發表' } },
+  { youtube: 'XTh7Xk346mU', date: '2025-02-14', season: 2025, t: { en: '2025 robot in five weeks', zh: '五週打造 2025 機器人' },
+    about: { en: 'The weeks after the game was announced, getting ready for the New Taipei City and Arizona regionals.', zh: '賽題公布後的幾週，為新北與亞利桑那區域賽做準備。' } },
+  { youtube: 'IlNhXcO-YIc', date: '2024-04-29', season: 2024, t: { en: '2024 Istanbul & Bosphorus Regionals recap', zh: '2024 伊斯坦堡 & 博斯普魯斯區域賽全記錄' } },
+  { youtube: '1sZ9E-Gx-P8', date: '2024-03-03', season: 2024, t: { en: '2024 robot reveal', zh: '2024 機器人發表' } },
+  { youtube: 'QZ63A18OXxY', date: '2024-03-03', season: 2024, t: { en: '2024 robot in five weeks: on to Türkiye', zh: '五週打造 2024 機器人｜追夢，前進土耳其' } },
+  { youtube: 'pMH7z4GATEg', date: '2024-01-23', t: { en: '2024 team video', zh: '2024 團隊宣傳影片' },
+    about: { en: 'High school students from Taiwan with a dream, on the way to Türkiye for our third FRC season.', zh: '一群懷抱夢想的台灣高中生，即將前往土耳其展開第三年的 FRC 旅程。' } },
+  { youtube: 'eN_zpdOzUCo', date: '2023-04-05', season: 2023, embed: false, t: { en: '2023 Hawaii Regional recap', zh: '2023 夏威夷區域賽全記錄' } },
+  { youtube: 'j5mlQGl-a-o', date: '2023-03-06', season: 2023, t: { en: '2023 robot in five weeks: on to Hawaii', zh: '五週打造 2023 機器人｜逐夢之戰—前進夏威夷' } },
+  { youtube: 'fv_MepHtQ2U', season: 2022, t: { en: '2022 New Taipei City Regional: Final 2', zh: '2022 新北市區域賽冠軍賽紀錄' } },
+  { youtube: 'AGJoyd1iKHI', season: 2022, t: { en: '2022 robot in five weeks', zh: '五週打造 2022 機器人' } },
 ];
 
 export const SPONSORS = [

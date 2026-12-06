@@ -4,6 +4,8 @@ import { WORLD } from './worldmap-data.js';
 import { initZones, balloon, sheetRef } from './cad.js';
 import { initMotion, initSmoothScroll, goTo, getLenis, REDUCED } from './motion.js';
 import { initHeroGears, initTapGears } from './gears.js';
+import { HAS_VIDEOS, VIDEO_LIST, videoCard } from './content.js';
+import { initVideos } from './videos.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -788,6 +790,7 @@ function renderContact() {
   $('#footer-links').innerHTML = [
     [ig, `Instagram @${SITE.instagram}`],
     [SITE.facebook, 'Facebook'],
+    [SITE.youtube, 'YouTube'],
     [SITE.tba, 'The Blue Alliance'],
     [SITE.frcEvents, 'FRC Events'],
     [SITE.github, 'GitHub'],
@@ -1118,6 +1121,30 @@ function initShowcase() {
   }, { rootMargin: '100% 0px' }).observe(section);
 }
 
+// ============================================================ content pages + videos
+
+// Links to results/, outreach/ and videos/ keep the language in the address. The Videos links stay
+// hidden until VIDEOS in data.js has a video.
+function renderPageLinks() {
+  $$('[data-page-link]').forEach((a) => {
+    a.hidden = a.dataset.pageLink === 'videos' && !HAS_VIDEOS;
+    if (a.parentElement.tagName === 'LI') a.parentElement.hidden = a.hidden;
+    const [path, hash] = a.getAttribute('href').split('#');
+    a.href = path.split('?')[0] + (zh() ? '?lang=zh' : '') + (hash ? '#' + hash : '');
+  });
+}
+
+// The three newest season videos (recaps, reveals, award videos) under the results, when there are any. Drawn once, before the language is
+// applied: the cards carry both languages (data-zh), like the static markup.
+function renderHomeVideos() {
+  const box = $('#home-videos');
+  if (!box || !HAS_VIDEOS) return;
+  box.hidden = false;
+  box.innerHTML = `<p class="label" data-zh="影片">Videos</p>
+    <ul class="vids">${VIDEO_LIST.filter((v) => v.season).slice(0, 3).map((v) => videoCard(v, 'h3')).join('')}</ul>
+    <p class="results__more"><a class="more" href="videos/" data-page-link="videos"><span data-zh="所有影片">All videos</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></p>`;
+}
+
 // ============================================================ boot
 
 // Counts that come straight from data.js.
@@ -1138,6 +1165,9 @@ onLang(renderLevels);
 onLang(renderRaise);
 initPay();
 onLang(renderLatest);
+renderHomeVideos();
+onLang(renderPageLinks);
+initVideos(document);
 applyLang();
 initZones();
 initMenu();
