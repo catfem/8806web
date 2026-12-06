@@ -267,6 +267,15 @@ it unless they are ported.
     emulated Pixel 7.
 - **Analytics tests:** intercept `/g/collect` and answer locally with 204, so tests don't pollute the
   team's numbers.
+- **Font swap / CLS:**
+  - The fallback faces at the top of `main.css` keep text from moving when the web fonts arrive.
+    Re-measure them if a web font, a weight or the hero copy changes.
+  - This container has Inter installed, which hides the swap. Hide it with a fontconfig file
+    (`<selectfont><rejectfont>` with a family pattern for Inter) passed as `FONTCONFIG_FILE`. Reject
+    Liberation Sans the same way to test DejaVu Sans, or add a `<dir>` holding Roboto to test Android.
+  - Compare heights with Google's font files blocked vs loaded, and measure layout shift with
+    `fonts.gstatic.com` delayed about 1.5 s. Lighthouse's fast trace gets the fonts before first paint,
+    so it shows CLS 0 either way.
 - **Session quirks:**
   - The safety check blocks inline Python heredocs, and `eval` of downloaded code. Write scripts as
     files in the scratchpad.
@@ -293,9 +302,14 @@ it unless they are ported.
   - #24 content pages `results/`, `outreach/`, `videos/` for search engines; `VIDEOS` filled with the
     17 videos on the team's channel @OLPDL (dates from its public feed; the two 2022 videos are undated);
     soft-404 `noindex` on unknown shop items
-  - Next: the Y2K edition gets everything since the fork (its own Results, Outreach and Videos pages, the
+  - #25 the Y2K edition got everything since the fork (its own Results, Outreach and Videos pages, the
     home's videos, Latest list, level/fundraising/pay drafts, sponsor sheet button, YouTube link and
     click gears). The user asked for it after #24 ("port every new stuff to Y2K").
+  - Next: PageSpeed fixes (December 2026). Size-matched fallback fonts stop the font-swap layout shift
+    (mobile CLS 0.13), and the home footer's "Results & awards" link no longer shares its name with
+    the nav's in-page "Results". Not done: srcset for photos (no score weight; LCP is the hero text),
+    critical CSS (no build step), the plotter's `stroke-dashoffset` draw-in (can't be composited
+    without changing the look), and Google's own tag JS.
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.
