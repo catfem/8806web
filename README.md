@@ -208,7 +208,7 @@ to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confir
 | `docs/MARKETING.md` | **The marketing team's guide** to running the site without code. |
 | `tools/seo/` | The sitemap, `robots.txt` and head-tag generator (see *Search engines and link previews*). |
 | `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |
-| `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home and shop) as a pastel desktop of windows, with a black cat as its pixel helper (`assets/js/cat.js`). It is the site's style easter egg, see below. |
+| `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home, shop, Results, Outreach and Videos) as a pastel desktop of windows, with a black cat as its pixel helper (`assets/js/cat.js`). It is the site's style easter egg, see below. |
 | `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (later) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker. Unlisted: nothing on the site links there. See [`m/README.md`](m/README.md). |
 | `merch/` | **Production files** for the team's machines: vinyl cutter (HTV and decals), heat-transfer paper sheets, laser DXFs and a CNC sign. See [`merch/README.md`](merch/README.md). |
 | `tools/merch/` | The shop's product mockups and the generator of the production files. |
@@ -221,9 +221,26 @@ people click a logo like that, and on desktop the two arrowheads on the circle a
 the way to it: one click re-plots it (the callout reads *Easter egg*) and a short boot
 screen with a black cat says *You found the easter egg!* before it opens the Y2K edition (*Cancel* stays
 on the main site). Keyboards also have the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on every
-main page. The choice is remembered (localStorage `style-8806`); the cat's window or the menu bar in the
-Y2K edition switch back, and `?style=main` skips the redirect for one visit. The cat can be swapped for
-other pixel art: see [`assets/img/mascot/README.md`](assets/img/mascot/README.md).
+main page. The choice is remembered (localStorage `style-8806`): the home page, the shop and the Results,
+Outreach and Videos pages then open their Y2K versions, keeping the address's `?lang=` and `#…`. The cat's
+window or *Exit Y2K* in the menu bar switch back to the same page on the main site, and `?style=main`
+skips the redirect for one visit. The cat can be swapped for other pixel art: see
+[`assets/img/mascot/README.md`](assets/img/mascot/README.md).
+
+The Y2K edition is a fork with its own HTML, CSS and JS. It has everything the main home page has except
+the hero gearbox (*Detail B* belongs to the drawing set, and its arrows point at the door into this
+edition) and the right-hand rail (the desktop has no rail):
+
+- **Shared with the main site:** the videos, the *Latest* list, the sponsor levels, the fundraising bar
+  and the payment details are read from the main `assets/js/data.js` and worked out by its `derived.js`.
+  The video player (`videos.js`) and the click gears (`gears.js`) are the main site's too.
+- **Its own copy:** seasons (with each event's checked record: rank, W-L-T, alliance), outreach,
+  exchanges, press, sponsors, budget and parts are in `y2k/assets/js/data.js`, and the page text is in
+  its own HTML. Edits to the main copies have to be ported.
+- **Pages:** `y2k/assets/js/content.js` draws the season windows, the outreach, exchange and press logs
+  and the video cards for both the Y2K home (`main.js`) and `y2k/results/`, `y2k/outreach/` and
+  `y2k/videos/` (`page.js`). Like the rest of the edition, these pages are `noindex` and out of the
+  sitemap. They carry the Google tag, so visits to them are counted.
 
 The footer of every page credits the site to *cat & Claude*.
 

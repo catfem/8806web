@@ -139,8 +139,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <ol>
       <li><a href="#top"><span class="menu__n">01</span><span data-zh="首頁">Start</span></a></li>
       <li><a href="#results"><span class="menu__n">02</span><span data-zh="戰績">Results</span></a></li>
+      <li><a href="results/" data-page-link="results"><span class="menu__n">02.1</span><span data-zh="歷年成績">Season by season</span></a></li>
       <li><a href="#partner"><span class="menu__n">03</span><span data-zh="贊助回饋">Perks</span></a></li>
       <li><a href="#impact"><span class="menu__n">04</span><span data-zh="影響力">Impact</span></a></li>
+      <li><a href="outreach/" data-page-link="outreach"><span class="menu__n">04.1</span><span data-zh="推廣與交流">Outreach &amp; exchanges</span></a></li>
+      <li><a href="videos/" data-page-link="videos"><span class="menu__n">04.2</span><span data-zh="影片">Videos</span></a></li>
       <li><a href="#team"><span class="menu__n">05</span><span data-zh="團隊">Team</span></a></li>
       <li><a href="#robot"><span class="menu__n">06</span><span data-zh="機器人">Robot</span></a></li>
       <li><a href="#sponsor"><span class="menu__n">07</span><span data-zh="贊助我們">Sponsor</span></a></li>
@@ -213,6 +216,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </nav>
         </div>
 
+        <div class="hero__stack">
+        <!-- Latest: news, outreach and press, newest first (NEWS in the main assets/js/data.js, plus OUTREACH and MEDIA) -->
+        <div class="win latest" id="latest" data-reveal>
+          <div class="win__bar">
+            <svg class="px" aria-hidden="true"><use href="assets/img/pixel-icons.svg#px-mail"/></svg>
+            <h2 class="win__title" data-zh="最新動態.TXT">NEWS.TXT</h2>
+            <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+          </div>
+          <div class="win__body">
+            <ol class="latest__list" id="latest-list"></ol>
+          </div>
+        </div>
+
         <div class="win hero__partners-wrap" data-reveal>
           <div class="win__bar">
             <svg class="px" aria-hidden="true"><use href="assets/img/pixel-icons.svg#px-heart"/></svg>
@@ -226,6 +242,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </ul>
             <p class="caption hero__press"><span data-zh="上過">On air</span>: <span data-zh="公共電視 PTS · 國立教育廣播電台">Public Television Service (PTS) · National Education Radio</span></p>
           </div>
+        </div>
         </div>
 
         <!-- The product shot: a studio render of the team's own 3D model (assets/js/robot-model.js), with
@@ -305,6 +322,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <p class="verify" id="verify-links"></p>
             </div>
           </div>
+          <!-- The newest season videos (VIDEOS in the main assets/js/data.js), when there are any -->
+          <div class="results__videos" id="home-videos" hidden></div>
+          <p class="results__more"><a class="more" href="results/" data-page-link="results"><span data-zh="每一季的成績與影片">Every season with its videos</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></p>
         </div>
       </div>
     </section>
@@ -426,6 +446,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <p class="callout__text" data-zh="2024 年 8 月，我們在臺北和平籃球館承辦了全國高級中等學校 FRC 季後賽。2025、2026 年 8 月的雙北盃 FRC 季後賽，崇光也是協辦學校。">In August 2024 we hosted the national high-school FRC off-season event at Taipei's Heping Basketball Gymnasium. Our school also co-organized the Taipei–New Taipei off-season (<span lang="zh-Hant">雙北盃</span>) in August 2025 and August 2026.</p>
           </div>
         </div>
+
+        <!-- Sponsor levels (LEVELS in the main assets/js/data.js): hidden while marked draft, unless the address has ?draft -->
+        <div class="win span-12 levels" id="levels" hidden>
+          <div class="win__bar">
+            <svg class="px" aria-hidden="true"><use href="assets/img/pixel-icons.svg#px-star"/></svg>
+            <p class="win__title" data-zh="贊助級距.TXT">LEVELS.TXT</p>
+            <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+          </div>
+          <div class="win__body">
+            <div class="subhead">
+              <p class="label" data-zh="贊助級距">Sponsor levels</p>
+              <h3 class="h3" data-zh="選一個級距，或認養一個零件。">Pick a level, or sponsor a part.</h3>
+              <p class="levels__lead" data-zh="零件認養與器材捐贈都以價值計入級距。">Parts and in-kind gifts count toward your level at their value.</p>
+            </div>
+            <ol class="levels__grid" id="levels-grid"></ol>
+            <p class="levels__foot"><a class="more" href="#pledge"><span data-zh="開始認養">Build your pledge</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -450,6 +488,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <div class="cell"><dt><span data-count="12">12</span><em>+</em></dt><dd data-zh="支海內外交流隊伍">teams we've exchanged with</dd></div>
               <div class="cell"><dt><span data-count="5">5</span></dt><dd data-zh="個國家與地區">countries &amp; regions</dd></div>
             </dl>
+            <p class="impact__more"><a class="more" href="outreach/" data-page-link="outreach"><span data-zh="所有推廣活動、交流與媒體報導">All outreach, exchanges and press</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></p>
           </div>
         </div>
 
@@ -724,6 +763,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <h3 class="sr-only" data-zh="賽季行事曆">Season calendar</h3>
               <ol class="months" id="months"></ol>
             </div>
+
+            <!-- Fundraising progress (FUNDRAISING in the main assets/js/data.js): hidden while marked draft, unless ?draft -->
+            <div class="raise" id="raise" hidden></div>
           </div>
         </div>
 
@@ -751,6 +793,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <aside class="cart" id="cart" aria-live="polite">
                 <p class="cart__label label" data-zh="你的認養清單">Your pledge</p>
                 <p class="cart__total" id="cart-total">NT$0</p>
+                <p class="cart__level" id="cart-level" hidden></p>
                 <ul class="cart__lines" id="cart-lines"></ul>
                 <p class="cart__empty" id="cart-empty" data-zh="清單還是空的，先加一個零件。">Empty so far. Add a part to start.</p>
                 <div class="cart__actions">
@@ -762,9 +805,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                   <button class="btn btn--text btn--block" id="cart-clear" type="button" hidden data-zh="清空">Clear</button>
                 </div>
                 <p class="cart__note" id="cart-note" data-zh="我們會複製你的清單，並打開跟 @frc_team_8806 的對話。">We'll copy your pledge and open a chat with @frc_team_8806.</p>
+                <p class="cart__pay" id="cart-pay" hidden><a href="#pay" data-zh="準備好了？線上付款或銀行轉帳">Ready? Pay online or by bank transfer</a></p>
               </aside>
               </div>
             </div>
+            <!-- Paying directly (PAYMENT in the main assets/js/data.js): hidden while marked draft, unless ?draft -->
+            <div class="pay" id="pay" hidden></div>
           </div>
         </div>
 
@@ -858,6 +904,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </ul>
     <p class="footer__mark" aria-hidden="true">8806</p>
     <div class="footer__legal">
+      <p class="footer__pages"><a href="results/" data-page-link="results" data-zh="比賽成績">Results</a><a href="outreach/" data-page-link="outreach" data-zh="推廣與交流">Outreach</a><a href="videos/" data-page-link="videos" data-zh="影片">Videos</a><a href="shop/" data-page-link="shop" data-zh="商店">Shop</a><a href="../sponsor/" data-page-link="sponsor" data-zh="一頁式贊助簡介">Sponsor sheet</a></p>
       <p data-zh="FIRST® 與 FIRST® Robotics Competition 為 FIRST® 之註冊商標。本網站與 FIRST® 無隸屬關係。">FIRST® and FIRST® Robotics Competition are registered trademarks of FIRST®, which is not affiliated with this site.</p>
       <p><span data-zh="本站使用 Google Analytics 統計造訪人次，會用到 Cookie。">This site counts visits with Google Analytics, which uses cookies.</span> <a class="footer__privacy" href="../privacy/" data-zh="隱私權與 Cookie">Privacy &amp; cookies</a></p>
       <p class="footer__credit" data-zh="網站設計與製作：cat 與 Claude">Site by cat &amp; Claude</p>

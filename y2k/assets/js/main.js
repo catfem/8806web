@@ -1,7 +1,17 @@
-import { SITE, BUDGET, PARTS, SEASONS as ALL_SEASONS, GOALS, CALENDAR, PLACES, EXCHANGES, OUTREACH, MEDIA, SPONSORS } from './data.js';
-
-// Seasons marked `draft` (results not yet confirmed) stay off the page and out of every count.
-const SEASONS = ALL_SEASONS.filter((s) => !s.draft);
+import { SITE, BUDGET, PARTS, CALENDAR, PLACES, OUTREACH, SPONSORS } from './data.js';
+// The counts, the season record, the outreach lists and the video cards are shared with the Results,
+// Outreach and Videos pages (content.js).
+import {
+  SEASONS, ALL_SEASONS, N, eventsOf, awardsOf, awardName, PLACES_PLAYED, joinList, fmtDate,
+  seasonsHTML, resultsNoteHTML, goalsHTML, verifyHTML, outreachItems, exchangeItems, mediaItems,
+  VIDEO_LIST, HAS_VIDEOS, videoGrid,
+} from './content.js';
+import { initVideos } from '../../../assets/js/videos.js';
+// Sponsor levels, fundraising, paying directly and the news list come from the main data.js (this edition
+// has no copy of them), worked out by its derived.js; the click gears are the main site's too.
+import { LEVELS, FUNDRAISING, PAYMENT } from '../../../assets/js/data.js';
+import { PREVIEW, shows, levelFor, levelCards, raiseInfo, latest } from '../../../assets/js/derived.js';
+import { initTapGears } from '../../../assets/js/gears.js';
 import { WORLD } from '../../../assets/js/worldmap-data.js';
 import { balloon, sheetRef } from './cad.js';
 import { initMotion, initSmoothScroll, goTo, REDUCED, PEN, EASE_CSS, rollIn, remeasure, tickDigit, fly, armSend } from './motion.js';
@@ -16,50 +26,13 @@ const reducedMotion = REDUCED.matches;
 const moneyShort = (n) => (zh()
   ? 'NT$' + (n / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 1 }) + ' 萬'
   : 'NT$' + (n >= 1e6 ? (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : Math.round(n / 1000) + 'K'));
-const fmtDate = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  if (zh()) return d ? `${y}/${m}/${d}` : `${y}/${m}`;
-  const mon = new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'short' });
-  return d ? `${mon} ${d}, ${y}` : `${mon} ${y}`;
-};
 const monthName = (m, long) => (zh() ? `${m} 月` : new Date(2000, m - 1, 1).toLocaleString('en-US', { month: long ? 'long' : 'short' }));
 
 
 // ============================================================ counts from data.js
 
-// A season's official regionals and their awards. Off-season events (`offseason`) are shown on the
-// season's card but never counted.
-const eventsOf = (season) => season.events || [];
-const awardsOf = (season) => eventsOf(season).flatMap((e) => e.awards || []);
-const N = {
-  awards: SEASONS.reduce((n, s) => n + awardsOf(s).length, 0),
-  seasons: SEASONS.length,
-  regionals: ALL_SEASONS.reduce((n, s) => n + eventsOf(s).length, 0),
-  outreach: OUTREACH.length,
-  exchanges: EXCHANGES.length,
-};
-
-// Where we've competed, in season order: "New Taipei City, Hawaii, Istanbul, Arizona and Shanghai".
-// Attendance is a confirmed fact even for a draft season, so places and the regional count read every
-// season; awards and the season cards only read confirmed ones.
-const PLACES_PLAYED = ALL_SEASONS.flatMap((s) => eventsOf(s).map((e) => e.place))
-  .filter((p, i, all) => all.findIndex((q) => q.en === p.en) === i);
-// Award balloons: the official awards numbered 1, 2, 3… in the order they were won (oldest season
-// first, events in season order), so the headline count is itemized on the cards. Keyed by event.
-const AWARD_NO = new Map();
-[...SEASONS].sort((a, b) => a.year - b.year).reduce((k, s) => eventsOf(s).reduce((k2, e) => {
-  AWARD_NO.set(e, (e.awards || []).map((_, i) => k2 + i + 1));
-  return k2 + (e.awards || []).length;
-}, k), 0);
-// An award's full official name: "Excellence in Engineering Award sponsored by Littelfuse".
-const awardName = (a) => (zh() ? a.zh + (a.by ? `（${a.by.zh}）` : '') : a.en + (a.by ? ` ${a.by.en}` : ''));
+// N, the places played and the award names are content.js.
 const ABROAD = PLACES_PLAYED.filter((p) => p.en !== 'New Taipei City');
-const joinList = (list, l) => {
-  const names = list.map((p) => (l === 'zh' ? p.zh : p.en));
-  if (names.length < 2) return names.join('');
-  const last = names[names.length - 1];
-  return l === 'zh' ? `${names.slice(0, -1).join('、')}與${last}` : `${names.slice(0, -1).join(', ')} and ${last}`;
-};
 const yearRange = (years) => `${Math.min(...years)}–\u2060${Math.max(...years)}`;
 const OUTREACH_RANGE = yearRange(OUTREACH.map((o) => +o.date.slice(0, 4)));
 const SEASON_RANGE = yearRange(SEASONS.map((s) => s.year));
@@ -150,119 +123,30 @@ function initNav() {
 
 // ============================================================ results
 
-// Each season is a card: its photo (the newest season, until it has one: a stat panel), the year and
-// game, and an event record laid out like a drawing's revision table: one row per event (EVENT · DATES ·
-// TEAMS · RANK · W-L-T · ALLIANCE · RESULT), the event's awards under it with their numbered balloons
-// (AWARD_NO; blue for the alliance results), then the off-season events, which are never counted.
-// Narrow cards (cad.css, a container query) restack each row as a small card with the same cells.
-// The newest season leads as a wide card; earlier seasons follow, newest first. Each season is plotted
-// as it arrives (data-plot, keyed by year so a language switch never replays it; motion.js), row group
-// by row group (--r).
+// The season cards, the footnote, the goals and the verify links are content.js (shared with the Results
+// page). Under them, the three newest season videos, with a link to the Videos page.
 function renderSeasons() {
-  const ordered = [...SEASONS].sort((a, b) => b.year - a.year);
-  $('#season-cards').innerHTML = ordered.map((s, i) => renderSeason(s, i === 0)).join('');
-  renderGoalsAndLinks();
-  renderResultsNote();
+  $('#season-cards').innerHTML = seasonsHTML();
+  $('#goals').innerHTML = goalsHTML('#sponsor');
+  $('#results-note').innerHTML = resultsNoteHTML();
+  $('#verify-links').innerHTML = verifyHTML();
+  const box = $('#home-videos');
+  const vids = VIDEO_LIST.filter((v) => v.season).slice(0, 3);
+  box.hidden = !vids.length;
+  if (vids.length) {
+    box.innerHTML = `
+      <p class="label">${UI('Latest videos', '最新影片')}</p>
+      ${videoGrid(vids, 'h3')}
+      <a class="more" href="videos/" data-page-link="videos"><span>${UI(`All ${VIDEO_LIST.length} videos`, `全部 ${VIDEO_LIST.length} 部影片`)}</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>`;
+  }
 }
 
-const ROLE = { captain: { en: 'captain', zh: '隊長' }, pick1: { en: '1st pick', zh: '第一指名' }, pick2: { en: '2nd pick', zh: '第二指名' } };
-const monShort = (m) => new Date(2000, m - 1, 1).toLocaleString('en-US', { month: 'short' });
-// "Mar 12–15" / "3/12–15" (the year is the card's).
-const fmtRange = ([a, b]) => {
-  const [, m1, d1] = a.split('-').map(Number), [, m2, d2] = b.split('-').map(Number);
-  if (zh()) return m1 === m2 ? `${m1}/${d1}–${d2}` : `${m1}/${d1}–${m2}/${d2}`;
-  return m1 === m2 ? `${monShort(m1)} ${d1}–${d2}` : `${monShort(m1)} ${d1} – ${monShort(m2)} ${d2}`;
-};
-const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-// A score ("463–438") never breaks at its dash.
-const scores = (str) => str.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2');
-
-function recordTable(s) {
-  const head = [UI('Event', '賽事'), UI('Dates', '日期'), UI('Teams', '隊數'), UI('Rank', '排名'), UI('W-L-T<span class="sr-only"> (qualification matches)</span>', '勝敗和<span class="sr-only">（資格賽）</span>'), UI('Alliance', '聯盟'), UI('Result', '成績')];
-  // Each cell repeats its column name for the narrow layout, where the header row is hidden.
-  const k = (i) => `<span class="rec__k" aria-hidden="true">${head[i]}</span>`;
-  const v = (main, sub) => `<span class="rec__v">${main}</span>${sub ? `<span class="rec__s">${sub}</span>` : ''}`;
-  const none = `<span aria-hidden="true">—</span><span class="sr-only">${UI('not confirmed', '未確認')}</span>`;
-  const row = (e, off) => {
-    const href = off ? `https://www.thebluealliance.com/event/${e.key}` : `https://frc-events.firstinspires.org/${s.year}/${e.code}`;
-    const al = e.alliance;
-    return `<tr class="rec__ev" role="row">
-      <th class="rec__name" scope="row" role="rowheader"><span class="rec__title">${zh() ? esc(t(e.name)) : esc(t(e.name)).replace(/[\u3400-\u9fff]+/g, '<span lang="zh-Hant">$&</span>')}</span><span class="rec__meta"><a class="rec__code" href="${href}" target="_blank" rel="noopener">${esc(off ? e.key : e.code)}<span class="sr-only"> – ${off ? 'The Blue Alliance' : 'FRC Events'}</span></a><span class="rec__venue">${esc(t(e.venue))}</span></span></th>
-      <td class="rec__dt" role="cell">${k(1)}${v(esc(fmtRange(e.dates)))}</td>
-      <td class="rec__tm${e.rank ? ' is-dup' : ''}" role="cell">${k(2)}${v(e.teams)}</td>
-      <td class="rec__rk${e.rank ? '' : ' is-na'}" role="cell">${k(3)}${v(e.rank ? UI(`${e.rank} of ${e.teams}`, `${e.rank}／${e.teams}`) : none)}</td>
-      <td class="rec__wl" role="cell">${k(4)}${v(e.wlt)}</td>
-      <td class="rec__al" role="cell">${k(5)}${v(al ? UI(`Alliance ${al.n}`, `第${al.n}聯盟`) : none, al?.role ? esc(t(ROLE[al.role])) : '')}</td>
-      <td class="rec__rs" role="cell">${k(6)}${v(esc(t(e.result)), esc(scores(t(e.result.sub))))}</td>
-    </tr>`;
-  };
-  const awards = (e) => {
-    const list = e.awards || [], nos = AWARD_NO.get(e) || [];
-    if (!list.length && !e.note) return '';
-    return `<tr class="rec__aw" role="row"><td colspan="7" role="cell">
-      ${list.length ? `<ul class="rec__awards" aria-label="${esc(UI(`Awards at the ${e.name.en}`, `${e.name.zh}獎項`))}">${list.map((a, i) => `<li class="${a.star ? 'is-star' : ''}">${balloon(nos[i])}<span>${esc(t(a))}${a.by ? ` <small>${esc(t(a.by))}</small>` : ''}</span></li>`).join('')}</ul>` : ''}
-      ${e.note ? `<p class="rec__note">${esc(scores(t(e.note)))}</p>` : ''}
-    </td></tr>`;
-  };
-  const off = s.offseason || [];
-  return `<table class="rec" role="table">
-    <caption class="sr-only">${UI(`${s.year} event record`, `${s.year} 賽季賽事紀錄`)}</caption>
-    <colgroup><col class="rec__c-ev"><col class="rec__c-dt"><col class="rec__c-tm"><col class="rec__c-rk"><col class="rec__c-wl"><col class="rec__c-al"><col class="rec__c-rs"></colgroup>
-    <thead role="rowgroup"><tr role="row">${head.map((h) => `<th scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead>
-    ${eventsOf(s).map((e, i) => `<tbody class="rec__group" role="rowgroup">${row(e)}${awards(e)}</tbody>`).join('')}
-    ${off.length ? `<tbody class="rec__group rec__group--off" role="rowgroup">
-      <tr class="rec__offhead" role="row"><th colspan="7" scope="colgroup" role="columnheader">${UI(`Off-season event${off.length > 1 ? 's' : ''} · not counted in the FRC awards`, '季後賽 · 不計入 FRC 獎項')}</th></tr>
-      ${off.map((e) => row(e, true)).join('')}
-    </tbody>` : ''}
-  </table>`;
-}
-
-function renderSeason(s, latest) {
-  const n = awardsOf(s).length, r = eventsOf(s).length;
-  const regionals = UI(`${r} regional${r === 1 ? '' : 's'}`, `${r} 場區域賽`);
-  const media = s.img
-    ? `<img class="season__img" src="../assets/img/${s.img}" alt="${esc(t(s.imgAlt) || `${s.year}`)}" loading="lazy" width="640" height="480">`
-    : latest
-      ? `<div class="season__img season__stat"><span class="season__stat-year">${UI(`${s.year} season`, `${s.year} 賽季`)}</span><span><span class="season__stat-num" data-count="${n}">${n}</span><span class="season__stat-label">${UI(n === 1 ? 'FRC award' : 'FRC awards', '座 FRC 獎項')}</span><span class="season__stat-sub">${regionals}</span>${s.record ? `<span class="season__stat-sub">${UI(`Record ${s.record} incl. playoffs`, `戰績 ${s.record}（含淘汰賽）`)}</span>` : ''}</span></div>`
-      : '<div class="season__img season__img--empty" aria-hidden="true"><img src="../assets/img/mark-white.webp" alt="" width="512" height="512" loading="lazy"></div>';
-  const sum = [s.note && t(s.note), regionals, UI(`${n} FRC award${n === 1 ? '' : 's'}`, `${n} 座 FRC 獎項`)].filter(Boolean).join(' · ');
-  return `
-    <article class="season${latest ? ' season--latest' : ''}" aria-labelledby="season-${s.year}" data-plot data-key="${s.year}">
-      <div class="win__bar season__bar${latest ? '' : ' win__bar--idle'}" aria-hidden="true">
-        <svg class="px"><use href="assets/img/pixel-icons.svg#px-${latest ? 'trophy' : 'disk'}"/></svg>
-        <p class="win__title">SEASON_${s.year}.LOG</p>
-        <span class="win__ctl"><i>_</i><i>□</i><i>×</i></span>
-      </div>
-      <div class="season__media">${media}</div>
-      <div class="season__head">
-        ${latest ? `<p class="badge season__badge">${UI('Latest season', '最新賽季')}</p>` : ''}
-        <div class="season__title"><h3 class="season__year" id="season-${s.year}">${s.year}</h3><p class="season__game"><span>${UI('Game', '賽題')}</span> ${esc(s.game)}</p></div>
-        ${latest ? '' : `<p class="season__sum">${esc(sum)}</p>`}
-      </div>
-      <div class="season__rec">${recordTable(s)}</div>
-    </article>`;
-}
-
-// The results footnote: the best confirmed qualification run (the best rank for the field size), and
-// when the results were checked.
-function renderResultsNote() {
-  const best = SEASONS.flatMap((s) => eventsOf(s).filter((e) => e.rank).map((e) => ({ e, year: s.year })))
-    .sort((a, b) => a.e.rank / a.e.teams - b.e.rank / b.e.teams)[0];
-  const checked = UI(`W-L-T and rank are from qualification matches. Results checked against FRC Events / The Blue Alliance data, ${fmtDate(SITE.checked)}.`, `勝敗和與排名為資格賽成績。戰績已依 FRC Events／The Blue Alliance 資料核對（${fmtDate(SITE.checked)}）。`);
-  $('#results-note').innerHTML = (best
-    ? `<span class="cite__best">${esc(UI(`Best qualification run: ${best.e.wlt}, ranked ${ord(best.e.rank)} of ${best.e.teams} at the ${best.year} ${best.e.name.en}.`, `最佳資格賽表現：${best.year} ${best.e.name.zh}，${best.e.teams} 隊中排名第 ${best.e.rank}（${best.e.wlt}）。`))}</span>${UI(' ', '')}`
-    : '') + `<span>${esc(checked)}</span>`;
-}
-
-function renderGoalsAndLinks() {
-  $('#goals').innerHTML = `
-    <p class="label goals__label">${UI('Next, we\'re going for', '接下來，我們的目標')}</p>
-    <ul class="cells goals__list">${GOALS.map((g) => `<li>${esc(t(g))}</li>`).join('')}</ul>
-    <a class="btn btn--ghost" href="#sponsor">${ICONS.arrow}<span>${UI('Help us get there', '幫助我們達成')}</span></a>`;
-  $('#verify-links').innerHTML = [
-    [SITE.tba, UI('Verify on The Blue Alliance ↗', '在 The Blue Alliance 查證 ↗')],
-    [SITE.frcEvents, UI('FRC Events ↗', 'FRC Events 官方紀錄 ↗')],
-  ].map(([h, l]) => `<a href="${h}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
+// The Videos page and its links stay hidden until the main data.js has a video.
+function renderPageLinks() {
+  $$('[data-page-link="videos"]').forEach((a) => {
+    a.hidden = !HAS_VIDEOS;
+    if (a.parentElement.tagName === 'LI') a.parentElement.hidden = !HAS_VIDEOS;
+  });
 }
 
 // ============================================================ gallery
@@ -355,18 +239,12 @@ function initClock() {
 
 // ============================================================ impact
 
-// Keep a short tail ("— Zhitan Elementary") on one line; long tails must be free to wrap.
-const keepTail = (s) => { const [a, b] = s.split(' — '); return b && b.length <= 28 ? `${esc(a)} — <span class="nowrap">${esc(b)}</span>` : esc(s); };
-
+// The lists are content.js (shared with the Outreach page).
 function renderImpact() {
-  $('#outreach-log').innerHTML = OUTREACH.map((o) => `<li><time datetime="${o.date}">${fmtDate(o.date)}</time><span>${keepTail(t(o.t))}${o.note ? `<small>${esc(t(o.note))}</small>` : ''}</span></li>`).join('');
+  $('#outreach-log').innerHTML = outreachItems();
   // Events the team hosted are told in the #partner callout; this list is press coverage only.
-  $('#media-list').innerHTML = MEDIA.filter((m) => !m.hosted).map((m) => `
-    <div class="media-item">
-      <img src="../assets/img/${m.img}" alt="" loading="lazy" width="112" height="84">
-      <div><time datetime="${m.date}">${fmtDate(m.date)}</time><p>${esc(t(m.t))}</p>${m.note ? `<small>${esc(t(m.note))}</small>` : ''}</div>
-    </div>`).join('');
-  $('#exchange-log').innerHTML = EXCHANGES.map((x) => `<li><time datetime="${x.date}">${fmtDate(x.date)}</time><span><b>${esc(t(x.teams))}</b> · ${esc(t(x.where))}</span></li>`).join('');
+  $('#media-list').innerHTML = mediaItems();
+  $('#exchange-log').innerHTML = exchangeItems();
 }
 
 // ============================================================ world map
@@ -568,6 +446,7 @@ function renderCart() {
   mail.hidden = !SITE.email || !lines.length;
   if (SITE.email) mail.href = `mailto:${SITE.email}?subject=${encodeURIComponent(UI('Sponsorship pledge for FRC 8806', 'FRC 8806 贊助認養'))}&body=${encodeURIComponent(pledgeMessage())}`;
   renderDock(total);
+  renderCartLevel(total);
   // The totals tick when they change: the new value is written first, so it is never shown wrong.
   if (shownTotal !== null && total !== shownTotal && root.classList.contains('mo')) {
     ['#cart-total', '#dock-total'].forEach((sel) => $(sel).animate?.(
@@ -816,6 +695,7 @@ function renderContact() {
     `<a class="btn btn--ghost" href="${SITE.facebook}" target="_blank" rel="noopener">${ICONS.ext}<span>Facebook</span></a>`,
     SITE.email ? `<a class="btn btn--ghost" href="mailto:${SITE.email}">${ICONS.mail}<span>${UI('E-mail the team', '寄信給我們')}</span></a>` : '',
     SITE.proposalUrl ? `<a class="btn btn--ghost" href="${esc(SITE.proposalUrl)}" target="_blank" rel="noopener" download>${ICONS.file}<span>${UI('Download our sponsorship proposal (PDF)', '下載贊助企劃書（PDF）')}</span></a>` : '',
+    `<a class="btn btn--ghost" href="../sponsor/${zh() ? '?lang=zh' : ''}${PREVIEW ? (zh() ? '&' : '?') + 'draft' : ''}">${ICONS.file}<span>${UI('One-page sponsor sheet', '一頁式贊助簡介')}</span></a>`,
   ];
   $('#contact-buttons').innerHTML = btns.join('');
   const names = SPONSORS.map((s) => t(s));
@@ -828,10 +708,144 @@ function renderContact() {
   $('#footer-links').innerHTML = [
     [ig, `Instagram @${SITE.instagram}`],
     [SITE.facebook, 'Facebook'],
+    [SITE.youtube, 'YouTube'],
     [SITE.tba, 'The Blue Alliance'],
     [SITE.frcEvents, 'FRC Events'],
     [SITE.github, 'GitHub'],
   ].map(([h, l]) => `<li><a href="${h}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('');
+}
+
+// ============================================================ sponsor levels, progress, pay, latest
+
+// The same drafts as the main home page (LEVELS, FUNDRAISING and PAYMENT in the main assets/js/data.js,
+// worked out in its derived.js): hidden on the live site while they are marked draft, shown with ?draft
+// under a stamp.
+const DRAFT_STAMP = () => `<span class="draft-stamp">${UI('Draft · preview only', '草稿 · 僅供預覽')}</span>`;
+const SHOW_LEVELS = shows(LEVELS) && LEVELS.tiers?.length > 0;
+
+function renderLevels() {
+  const box = $('#levels');
+  box.hidden = !SHOW_LEVELS;
+  if (!SHOW_LEVELS) return;
+  $('#levels-grid').innerHTML = levelCards(zh(), esc);
+  const head = $('#levels .subhead');
+  head.querySelector('.draft-stamp')?.remove();
+  if (LEVELS.draft) head.insertAdjacentHTML('afterbegin', DRAFT_STAMP());
+}
+
+// Under the pledge total: the level it reaches, and how far the next one is.
+function renderCartLevel(total) {
+  const el = $('#cart-level');
+  if (!SHOW_LEVELS || !total) { el.hidden = true; return; }
+  const { cur, next } = levelFor(total);
+  const name = (x) => `<b>${esc(t(x.name))}</b>`;
+  const parts = [];
+  if (cur) parts.push(UI(`This pledge reaches the ${name(cur)} level.`, `這份認養已達到${name(cur)}。`));
+  if (next) parts.push(UI(`${money(next.from - total)} more for ${name(next)}.`, `再 ${money(next.from - total)} 即可成為${name(next)}。`));
+  el.innerHTML = parts.join(zh() ? '' : ' ');
+  el.hidden = false;
+}
+
+function renderRaise() {
+  const box = $('#raise');
+  box.hidden = !shows(FUNDRAISING);
+  if (box.hidden) return;
+  const r = raiseInfo();
+  const pct = r.pct < 10 && r.pct > 0 ? r.pct.toFixed(1) : Math.round(r.pct);
+  box.innerHTML = `
+    ${FUNDRAISING.draft ? DRAFT_STAMP() : ''}
+    <p class="raise__label">${UI(`${r.season} season · raised so far`, `${r.season} 賽季 · 目前募得`)}</p>
+    <p class="raise__nums"><b>${money(r.raised)}</b> <span>${UI(`of ${money(r.goal)}`, `／目標 ${money(r.goal)}`)}</span> <i>${pct}%</i></p>
+    <div class="raise__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.pct)}"
+      aria-label="${esc(UI(`Raised ${money(r.raised)} of ${money(r.goal)}`, `已募得 ${money(r.raised)}，目標 ${money(r.goal)}`))}">
+      <span class="raise__fill" style="width:${r.pct.toFixed(2)}%"></span>
+      ${[25, 50, 75].map((q) => `<i class="raise__tick" style="left:${q}%"></i>`).join('')}
+    </div>
+    <p class="raise__note">${r.updated ? UI(`Updated ${fmtDate(r.updated)}.`, `更新於 ${fmtDate(r.updated)}。`) : ''}
+      <a href="#pledge">${UI('Help close the gap', '一起補上缺口')}</a></p>`;
+}
+
+// PAYMENT: a payment link and bank details under the pledge builder. While it is a draft, the ?draft
+// preview marks every empty field "To confirm"; once published, an empty field hides its part.
+const SHOW_PAY = shows(PAYMENT);
+
+function renderPay() {
+  const box = $('#pay');
+  box.hidden = $('#cart-pay').hidden = !SHOW_PAY;
+  if (!SHOW_PAY) return;
+  const draft = !!PAYMENT.draft;
+  const online = PAYMENT.online || {};
+  const bank = PAYMENT.bank || {};
+  const tbc = `<span class="pay__tbc">${UI('To confirm', '待確認')}</span>`;
+  const label = (n, text) => `<p class="pay__label"><span class="pay__n">${n}</span>${text}</p>`;
+  const cells = [];
+
+  if (online.url || draft) {
+    const by = online.by ? esc(online.by) : '';
+    cells.push(`
+      ${label('A', UI('Pay online', '線上付款'))}
+      <p class="pay__text">${by
+        ? UI(`By card and other methods, on ${by}'s secure payment page. Your card details never reach this site.`, `在 ${by} 的安全付款頁面，用信用卡或其他方式付款。卡號不會經過本站。`)
+        : UI('By card and other methods, on the payment service\'s secure page. Your card details never reach this site.', '在金流服務的安全付款頁面，用信用卡或其他方式付款。卡號不會經過本站。')}</p>
+      ${online.url
+        ? `<a class="btn btn--primary" href="${esc(online.url)}" target="_blank" rel="noopener">${ICONS.ext}<span>${UI('Pay online', '前往付款')}</span></a>`
+        : `<p class="pay__text">${UI('Payment link', '付款連結')} ${tbc}</p>`}`);
+  }
+
+  if (bank.account || draft) {
+    const rows = [
+      [UI('Bank', '銀行'), t(bank.name)],
+      [UI('Bank code', '銀行代碼'), bank.code, true],
+      [UI('Branch', '分行'), t(bank.branch)],
+      [UI('Account name', '戶名'), t(bank.holder)],
+      [UI('Account no.', '帳號'), bank.account, true, true],
+    ].filter(([, v]) => v || draft);
+    cells.push(`
+      ${label('B', UI('Bank transfer', '銀行轉帳'))}
+      <dl class="pay__bank">${rows.map(([k, v, mono, copy]) => `
+        <div><dt>${k}</dt><dd>${!v ? tbc : mono ? `<code>${esc(v)}</code>` : esc(v)}${v && copy
+          ? `<button class="pay__copy" type="button" data-copy="${esc(v)}">${UI('Copy', '複製')}</button>` : ''}</dd></div>`).join('')}
+      </dl>`);
+  }
+
+  const receipt = t(PAYMENT.receipt);
+  cells.push(`
+    ${label(String.fromCharCode(65 + cells.length), UI('After you pay', '付款之後'))}
+    <p class="pay__text">${UI('Send us your pledge, or just your name, on Instagram, so we know the payment is yours and can thank you.', '請在 Instagram 傳給我們你的認養清單，或只留下名字，讓我們知道是誰付的款，好向你道謝。')}</p>
+    ${receipt ? `<p class="pay__text">${esc(receipt)}</p>` : draft ? `<p class="pay__text">${UI('Receipts and tax deduction', '收據與抵稅')} ${tbc}</p>` : ''}
+    <a class="btn btn--ghost" href="https://ig.me/m/${SITE.instagram}" target="_blank" rel="noopener">${ICONS.chat}<span>${UI('Message us on Instagram', '在 Instagram 私訊我們')}</span></a>`);
+
+  box.innerHTML = `
+    <div class="pay__head">
+      ${draft ? DRAFT_STAMP() : ''}
+      <h4 class="pay__title">${UI('Pay directly', '直接付款')}</h4>
+      <p>${UI('Know what you\'d like to give? Pay online or by bank transfer.', '已經決定要支持多少？可以線上付款或銀行轉帳。')}</p>
+    </div>
+    <div class="pay__grid" style="--n:${cells.length}">${cells.map((c) => `<div class="pay__cell">${c}</div>`).join('')}</div>`;
+}
+
+function initPay() {
+  if (!SHOW_PAY) return;
+  $('#pay').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const ok = await copyText(b.dataset.copy);
+    b.textContent = ok ? UI('Copied', '已複製') : UI('Select it to copy', '請手動選取複製');
+    setTimeout(() => { if (b.isConnected) b.textContent = UI('Copy', '複製'); }, 2000);
+  });
+  onLang(renderPay);
+}
+
+// The NEWS.TXT window in the hero: news, outreach and press, newest first (latest() in the main
+// derived.js). Its links are relative ('shop/', '#impact'), so they stay in this edition.
+function renderLatest() {
+  const items = latest(3);
+  $('#latest').hidden = !items.length;
+  $('#latest-list').innerHTML = items.map((x) => {
+    const ext = /^https?:/.test(x.link);
+    const body = `<time datetime="${esc(x.date)}">${esc(fmtDate(x.date))}</time><span>${esc(t(x.t))}${x.draft ? ` ${DRAFT_STAMP()}` : ''}</span>`;
+    return `<li>${x.link ? `<a href="${esc(x.link)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${body}</a>` : `<div>${body}</div>`}</li>`;
+  }).join('');
 }
 
 // ============================================================ robot showcase
@@ -1069,12 +1083,18 @@ $('#score-regionals').dataset.count = $('#score-regionals').textContent = N.regi
 
 onLang(fillCounts);
 onLang(renderSeasons);
+onLang(renderPageLinks);
+initVideos(document);
 onLang(renderImpact);
 renderMap();
 onLang(renderSeasonNow);
 initPledge();
 initBudget();
 onLang(renderContact);
+onLang(renderLevels);
+onLang(renderRaise);
+initPay();
+onLang(renderLatest);
 applyLang();
 initMenu();
 initProgress();
@@ -1086,3 +1106,4 @@ initClock();
 initDock();
 initShowcase();
 initSmoothScroll();
+initTapGears();

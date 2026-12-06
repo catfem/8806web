@@ -12,6 +12,8 @@ export const SITE = {
   tba: 'https://www.thebluealliance.com/team/8806',
   frcEvents: 'https://frc-events.firstinspires.org/2026/team/8806',
   github: 'https://github.com/FRC8806',
+  // The team's YouTube channel. The videos themselves are the main site's VIDEOS (assets/js/data.js).
+  youtube: 'https://www.youtube.com/@OLPDL',
   // The shop is still a preview: its footer says "Products, prices and materials are proposals until the
   // team confirms them." Set it to false when the team opens the shop with real products and prices.
   shopPreview: true,

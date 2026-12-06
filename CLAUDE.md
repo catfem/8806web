@@ -47,7 +47,7 @@ script and one entry module:
 | `results/`, `outreach/`, `videos/` (content pages) | `assets/js/page.js` (+ `content.js`, `videos.js`, `page.css`) |
 | `privacy/index.html`, `404.html` | inline `<script type="module">` |
 | `m/` (member cards, unlisted, no analytics) | `m/js/page.js`, `m/js/make.js` (see `m/README.md`) |
-| `y2k/` (alternate edition) | `y2k/assets/js/*` |
+| `y2k/` (alternate edition) | `y2k/assets/js/main.js` (home), `shop.js`, `page.js` (`y2k/results/`, `outreach/`, `videos/`) |
 
 **Content → derived → pages.**
 - `assets/js/data.js` holds all team content: `SITE`, `SEASONS`, `BUDGET`, `PARTS`, `LEVELS`,
@@ -120,10 +120,22 @@ Every hidden starting state in `motion.css` hangs off `html.mo`. A 3 s backstop 
 - CSS is split into `main.css` (page), `cad.css` (drawing layer and rail), `motion.css` and
   `shop.css`, each with its tokens on `:root`.
 
-**`y2k/` is a fork, not a theme.** It has its own HTML, CSS and JS, including its own older `data.js`
-(no `ga`, `gtm` or `url`; it has `checked`). It imports only a few shared modules from `assets/js`
-(`shop-data`, `cat`, `robot-model`, `worldmap-data`). Changes to the main site do not reach it unless
-they are ported.
+**`y2k/` is a fork, not a theme.** It has its own HTML, CSS and JS. Changes to the main site do not reach
+it unless they are ported.
+- **Its own `data.js`:** no `ga`, `gtm` or `url`; it has `checked`, and its `SEASONS` carry each event's
+  checked record (`events`: rank, W-L-T, alliance, venue). The main `SEASONS` is a simpler summary of the
+  same facts; both give the same counts.
+- **Shared from `assets/js`:** `shop-data`, `cat`, `robot-model`, `worldmap-data`, plus (since the port
+  in December 2026) the main `data.js` for `LEVELS`, `FUNDRAISING`, `PAYMENT`; `derived.js` for drafts,
+  levels and `latest()`; `content.js` for `VIDEO_LIST` / `HAS_VIDEOS`; `videos.js`; and `gears.js` for
+  `initTapGears`.
+- **`y2k/assets/js/content.js`** draws the season windows, logs and video cards for both the Y2K home and
+  `page.js`. Re-render in `onLang` with `t()` / `UI()`, not `data-zh`: `applyLang` swaps `data-zh` before
+  the listeners run.
+- **Redirects:** the main home, shop and content pages send `style-8806=y2k` visitors to the Y2K version;
+  `helper.js` `mainUrl()` maps any `y2k/…` path back for *Exit Y2K*.
+- **Not ported on purpose:** the hero gearbox (drawing-set only; its arrows point at the Y2K door) and
+  the right rail.
 
 ### `gears.js` internals (hero gearbox, *Detail B*)
 
@@ -278,9 +290,12 @@ they are ported.
   - #21 hint arrows pointing to the crest, and this file
   - #22 the hero gearbox removed from phones and tablets
   - #23 privacy page discloses Google signals; `PAYMENT` placeholder (draft)
-  - Next: content pages `results/`, `outreach/`, `videos/` for search engines; `VIDEOS` filled with the
+  - #24 content pages `results/`, `outreach/`, `videos/` for search engines; `VIDEOS` filled with the
     17 videos on the team's channel @OLPDL (dates from its public feed; the two 2022 videos are undated);
     soft-404 `noindex` on unknown shop items
+  - Next: the Y2K edition gets everything since the fork (its own Results, Outreach and Videos pages, the
+    home's videos, Latest list, level/fundraising/pay drafts, sponsor sheet button, YouTube link and
+    click gears). The user asked for it after #24 ("port every new stuff to Y2K").
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

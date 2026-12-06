@@ -173,7 +173,8 @@ function block(page) {
 // <body>, with nothing in between. The member cards (m/) are left out on purpose: they are the
 // students' own pages.
 const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
-  'privacy/index.html', 'results/index.html', 'outreach/index.html', 'videos/index.html', 'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
+  'privacy/index.html', 'results/index.html', 'outreach/index.html', 'videos/index.html', 'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html',
+  'y2k/results/index.html', 'y2k/outreach/index.html', 'y2k/videos/index.html'];
 const GTM = (SITE.gtm || '').trim();
 if (GTM && !/^GTM-[A-Z0-9]+$/.test(GTM)) throw new Error(`SITE.gtm in data.js must look like "GTM-ABC1234", not "${GTM}"`);
 const GA = (SITE.ga || '').trim();

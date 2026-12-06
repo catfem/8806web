@@ -78,6 +78,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <script>
     (function () {
       var d = document.documentElement, l;
+      // The Y2K edition is a style easter egg (assets/js/egg.js): once it is switched on, every page opens
+      // in it until it is switched back. ?style=main skips it for one visit.
+      try {
+        if (localStorage.getItem('style-8806') === 'y2k' && !/[?&]style=main/.test(location.search)) {
+          d.style.visibility = 'hidden';
+          location.replace('../y2k/results/' + location.search + location.hash);
+          return;
+        }
+      } catch (e) {}
       d.className = d.className.replace('no-js', 'js');
       var q = /[?&]lang=(zh|en)/i.exec(location.search);
       if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
