@@ -293,6 +293,22 @@ export const MEDIA = [
   { date: '2023-06-07', img: 'media-ner-2023.webp', t: { en: 'On air at National Education Radio', zh: '國立教育廣播電台專訪' } },
 ];
 
+// Videos, newest first, on the Videos page (videos/) and, with `season`, under that season on the Results
+// page. The newest three also show in the home page's Results section. While this list is empty the Videos
+// page is hidden from search engines and its links are hidden.
+// Each video is on YouTube (the team's channel, or a match recording):
+//   youtube: the video's ID: the 11 characters after "watch?v=" or "youtu.be/" in its address
+//   date:    the day it was published on YouTube (YYYY-MM-DD); Google asks for it
+//   season:  (optional) the season it belongs to, e.g. 2026
+//   t:       its title; about: one or two sentences on what it shows
+// The player only loads when a visitor presses play (see the privacy page).
+// Example (delete the // to use it):
+//   { youtube: 'AbCdEfGhIjK', date: '2026-03-20', season: 2026,
+//     t: { en: '2026 season recap', zh: '2026 賽季紀錄' },
+//     about: { en: 'Our 2026 season in four minutes.', zh: '四分鐘看完我們的 2026 賽季。' } },
+export const VIDEOS = [
+];
+
 export const SPONSORS = [
   { en: 'Zebra Technologies', zh: 'Zebra' },
   { en: 'Pan-International', zh: 'Pan-International' },

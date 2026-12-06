@@ -163,6 +163,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p data-zh="線上付款時，你是在金流服務自己的頁面輸入卡號或付款資料，不是在本站，並適用該服務的隱私權政策。金流服務會告訴我們付款人、金額，以及你留給它的聯絡方式，讓我們核對款項、向你道謝並開立收據。銀行轉帳則會讓我們看到匯款人的姓名與帳號。這些資料只用於上述目的與隊伍帳務，並依會計規定保存。">When you pay online, you enter your card or payment details on the payment service's own page, not on this site, under that service's privacy policy. The service tells us who paid, how much, and any contact details you gave it, so we can match the payment, thank you and issue a receipt. A bank transfer shows us the sender's name and account. We use these details only for that and for the team's accounts, and keep them as long as accounting rules require.</p>
     </section>
 
+    <!-- Shown once VIDEOS in data.js has a video (the home page, results/ and videos/ show them). -->
+    <section class="pv__sec" id="vid-sec" hidden>
+      <h2 data-zh="觀看影片">Watching videos</h2>
+      <p data-zh="影片的預覽圖來自 YouTube 的圖片伺服器（i.ytimg.com）；就像載入其他網站的圖片，YouTube 會看到你的 IP 位址與瀏覽器資訊。播放器只有在你按下播放後，才會從 youtube-nocookie.com（YouTube 的隱私強化模式）載入；從那時起適用 <a href='https://policies.google.com/privacy?hl=zh-TW' target='_blank' rel='noopener'>Google 隱私權政策</a>，YouTube 也可能在你的裝置上儲存資料。">Video pictures come from YouTube's image server (i.ytimg.com); as with any picture from another site, YouTube sees your IP address and browser. The player loads only when you press play, from youtube-nocookie.com (YouTube's privacy-enhanced mode); from then on <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a> applies, and YouTube may store data on your device.</p>
+    </section>
+
     <section class="pv__sec">
       <h2 data-zh="只存在你瀏覽器的設定">Kept in your browser only</h2>
       <p data-zh="你的語言、購物袋內容、取貨方式和幾項顯示設定（Y2K 風格、暫停的跑馬燈、圖紙目錄的自動隱藏、本頁的開關）存放在瀏覽器的本機儲存空間，下次來還在。這些資料不會離開你的裝置；用瀏覽器的「清除網站資料」即可刪除。">Your language, what's in your bag, your delivery choice and a few display settings (the Y2K style, a paused banner, the drawing list's auto-hide, this page's switch) are kept in your browser's local storage, so they're still there next time. They never leave your device; your browser's <i>clear site data</i> removes them.</p>
@@ -179,13 +185,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p data-zh="Google 如何使用透過這類網站收集的資料，請見 Google 的說明：<a href='https://policies.google.com/technologies/partner-sites?hl=zh-TW' target='_blank' rel='noopener'>Google 如何使用合作夥伴網站或應用程式的資料</a>。">How Google uses the data collected through sites like this one: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses data when you use our partners' sites or apps</a>.</p>
     </section>
 
-    <p class="pv__updated" data-zh="更新日期：2026 年 12 月 5 日。若本站開始收集新的資料，會先更新本頁。">Updated 5 December 2026. If the site starts collecting anything new, this page changes first.</p>
+    <p class="pv__updated" data-zh="更新日期：2026 年 12 月 6 日。若本站開始收集新的資料，會先更新本頁。">Updated 6 December 2026. If the site starts collecting anything new, this page changes first.</p>
   </main>
 
   <script type="module">
     import { initLang, applyLang, onLang, zh, UI, esc } from '../assets/js/i18n.js';
     import { SITE, PAYMENT } from '../assets/js/data.js';
     import { shows } from '../assets/js/derived.js';
+    import { HAS_VIDEOS } from '../assets/js/content.js';
 
     initLang({
       en: { title: 'Privacy & cookies · FRC Team 8806', desc: "What the FRC Team 8806 website collects (Google Analytics visit statistics), why, how long it's kept, and how to switch it off." },
@@ -241,6 +248,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       pay.hidden = !shows(PAYMENT);
       pay.querySelector('.draft-stamp')?.remove();
       if (!pay.hidden && PAYMENT.draft) pay.insertAdjacentHTML('afterbegin', `<span class="draft-stamp">${UI('Draft · preview only', '草稿 · 僅供預覽')}</span>`);
+      document.getElementById('vid-sec').hidden = !HAS_VIDEOS;
       render();
     });
     applyLang();

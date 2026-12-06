@@ -44,17 +44,24 @@ script and one entry module:
 | `index.html` | `assets/js/main.js` (+ `egg.js`, the Y2K easter egg) |
 | `shop/index.html`, `product.html`, `bag.html` | `assets/js/shop.js` (+ `egg.js`) |
 | `sponsor/index.html` (printable A4 sheet) | `sponsor/sheet.js`, `sheet.css` |
+| `results/`, `outreach/`, `videos/` (content pages) | `assets/js/page.js` (+ `content.js`, `videos.js`, `page.css`) |
 | `privacy/index.html`, `404.html` | inline `<script type="module">` |
 | `m/` (member cards, unlisted, no analytics) | `m/js/page.js`, `m/js/make.js` (see `m/README.md`) |
 | `y2k/` (alternate edition) | `y2k/assets/js/*` |
 
 **Content → derived → pages.**
 - `assets/js/data.js` holds all team content: `SITE`, `SEASONS`, `BUDGET`, `PARTS`, `LEVELS`,
-  `FUNDRAISING`, `PAYMENT`, `NEWS`, `GOALS`, `CALENDAR`, `PLACES`, `EXCHANGES`, `OUTREACH`, `MEDIA` and `SPONSORS`.
+  `FUNDRAISING`, `PAYMENT`, `NEWS`, `GOALS`, `CALENDAR`, `PLACES`, `EXCHANGES`, `OUTREACH`, `MEDIA`, `VIDEOS` and `SPONSORS`.
   Text fields are `{ en, zh }`.
 - `assets/js/derived.js` computes what several consumers share: award and season counts, sponsor
   levels, fundraising progress, the latest items, and draft filtering (`PREVIEW` and `shows()` via
   `?draft`). It must stay DOM-free, because `tools/seo/build.mjs` imports it in Node.
+- `assets/js/content.js` renders the content pages (and the video cards) as bilingual HTML strings
+  (English inline, `data-zh`), DOM-free like `derived.js`. `build.mjs` writes its output into the
+  static HTML; `page.js` redraws it in the browser. `VIDEO_LIST` / `HAS_VIDEOS` keep only entries with
+  a valid YouTube ID and date. With no videos, the Videos page is `noindex`, left out of the sitemap,
+  and its links (`data-page-link="videos"`) are hidden. `videos.js` swaps in a `youtube-nocookie.com`
+  player only when a card is pressed.
 - `shop-data.js` is the shop's catalog. Its images are drawn by `tools/merch/`.
 - Counts in the copy are computed from these files. The static `<title>` and meta description in
   `index.html` are the exception: edit them by hand.
@@ -64,6 +71,8 @@ script and one entry module:
 - the `<!-- tag:start -->`…`<!-- tag:end -->` block (Google tag + Tag Manager), on the pages listed in
   `TAG_PAGES`;
 - the Tag Manager `<noscript>` right after `<body>`;
+- the `<!-- content:start -->`…`<!-- content:end -->` block on the content pages, plus their
+  `BreadcrumbList` (and `VideoObject`s) JSON-LD;
 - `sitemap.xml` and `robots.txt`.
 
 Change `SITE.url`, `SITE.ga` or `SITE.gtm`, then re-run it. The tags must stay in the static HTML,
@@ -205,6 +214,9 @@ they are ported.
   - `?draft`
   - `?gears=all`
   - `?style=main` (skip the Y2K redirect once)
+- **SEO:** `y2k/` stays `noindex` and out of the sitemap (an easter egg). Every important page needs a
+  plain `<a href>` from another page. Content that should be found goes into static HTML (a generated
+  block), not only JS. The user follows Google's Search Central guides (no llms.txt, no keyword meta).
 
 ## Workflow with this user
 
@@ -265,7 +277,9 @@ they are ported.
   - #20 phone performance, and scroll uncovers the gears on touch
   - #21 hint arrows pointing to the crest, and this file
   - #22 the hero gearbox removed from phones and tablets
-  - Next: privacy page discloses Google signals; `PAYMENT` placeholder (draft)
+  - #23 privacy page discloses Google signals; `PAYMENT` placeholder (draft)
+  - Next: content pages `results/`, `outreach/`, `videos/` for search engines; `VIDEOS` (empty until
+    the user sends YouTube links); soft-404 `noindex` on unknown shop items
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

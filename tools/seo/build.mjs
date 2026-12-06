@@ -9,6 +9,9 @@
 //     the address search engines should list (canonical), the Chinese version (hreflang), the share
 //     preview (og:url, og:image with the full address) and, on the home page, the team's structured
 //     data (what Google shows in its knowledge panel: name, school, awards, social links), and
+//   * writes the content of the Results, Outreach and Videos pages between <!-- content:start --> and
+//     <!-- content:end --> (assets/js/content.js, from data.js), so search engines read it without
+//     running any script, with their breadcrumbs and, on the Videos page, each video's data, and
 //   * writes the Google tag for Google Analytics (SITE.ga) and the Google Tag Manager code (SITE.gtm)
 //     between <!-- tag:start --> and <!-- tag:end --> in the head, and Tag Manager's <noscript> part
 //     immediately after <body>, in every public page (TAG_PAGES below).
@@ -20,6 +23,7 @@ import { dirname, join } from 'node:path';
 import { SITE, SPONSORS } from '../../assets/js/data.js';
 import { SEASONS, awardsOf, COUNTS } from '../../assets/js/derived.js';
 import { PRODUCTS } from '../../assets/js/shop-data.js';
+import { CONTENT, HAS_VIDEOS, VIDEO_LIST } from '../../assets/js/content.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const BASE = SITE.url.endsWith('/') ? SITE.url : SITE.url + '/';
@@ -49,6 +53,17 @@ const PAGES = [
   { file: 'shop/product.html', dynamic: true, image: 'assets/img/shop/collection-1000.webp' },
   // The bag holds nothing for a search engine to show.
   { file: 'shop/bag.html', noindex: true, image: 'assets/img/shop/collection-1000.webp' },
+  // The content pages: `content` names their renderer in assets/js/content.js, `crumb` their name in
+  // the breadcrumb Google may show. The Videos page stays out of search engines until there is a video.
+  { file: 'results/index.html', path: 'results/', content: 'results', crumb: 'Results & awards', pri: '0.9',
+    image: 'assets/img/og-image.jpg', w: 1200, h: 630, alt: 'FRC Team 8806 members with their robot and the OLPDL banner',
+    data: ['assets/js/data.js', 'assets/js/content.js'] },
+  { file: 'outreach/index.html', path: 'outreach/', content: 'outreach', crumb: 'Outreach & exchanges', pri: '0.8',
+    image: 'assets/img/og-image.jpg', w: 1200, h: 630, alt: 'FRC Team 8806 members with their robot and the OLPDL banner',
+    data: ['assets/js/data.js', 'assets/js/content.js'] },
+  { file: 'videos/index.html', path: 'videos/', content: 'videos', crumb: 'Videos', pri: '0.8', noindex: !HAS_VIDEOS,
+    image: 'assets/img/og-image.jpg', w: 1200, h: 630, alt: 'FRC Team 8806 members with their robot and the OLPDL banner',
+    data: ['assets/js/data.js', 'assets/js/content.js'] },
   { file: 'privacy/index.html', path: 'privacy/', image: 'assets/img/og-image.jpg', w: 1200, h: 630, pri: '0.3',
     alt: 'FRC Team 8806 members with their robot and the OLPDL banner', data: [] },
 ];
@@ -90,6 +105,25 @@ const website = {
   inLanguage: ['en', 'zh-Hant'],
   publisher: { '@id': abs('#team') },
 };
+// Content pages: where they sit under the home page, and on the Videos page each video, so Google can
+// show it in video results. A video's date is the day it went up on YouTube (VIDEOS in data.js).
+const breadcrumb = (page) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'FRC Team 8806', item: BASE },
+    { '@type': 'ListItem', position: 2, name: page.crumb, item: abs(page.path) },
+  ],
+});
+const videoObjects = () => VIDEO_LIST.map((v) => ({
+  '@type': 'VideoObject',
+  name: v.t.en,
+  description: (v.about && v.about.en) || v.t.en,
+  thumbnailUrl: `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg`,
+  uploadDate: v.date,
+  embedUrl: `https://www.youtube.com/embed/${v.youtube}`,
+  url: `https://www.youtube.com/watch?v=${v.youtube}`,
+  publisher: { '@id': abs('#team') },
+}));
 const jsonLd = (obj) => JSON.stringify({ '@context': 'https://schema.org', '@graph': obj }, null, 2)
   .replace(/</g, '\\u003c').split('\n').map((l) => '  ' + l).join('\n');
 
@@ -124,6 +158,10 @@ function block(page) {
       canonicalScript(url),
     );
     if (page.home) L.push('  <script type="application/ld+json">', jsonLd([team, website]), '  </script>');
+    if (page.crumb) {
+      const graph = [breadcrumb(page), ...(page.content === 'videos' ? videoObjects() : [])];
+      L.push('  <script type="application/ld+json">', jsonLd(graph), '  </script>');
+    }
   }
   return L.join('\n');
 }
@@ -135,7 +173,7 @@ function block(page) {
 // <body>, with nothing in between. The member cards (m/) are left out on purpose: they are the
 // students' own pages.
 const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
-  'privacy/index.html', 'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
+  'privacy/index.html', 'results/index.html', 'outreach/index.html', 'videos/index.html', 'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html'];
 const GTM = (SITE.gtm || '').trim();
 if (GTM && !/^GTM-[A-Z0-9]+$/.test(GTM)) throw new Error(`SITE.gtm in data.js must look like "GTM-ABC1234", not "${GTM}"`);
 const GA = (SITE.ga || '').trim();
@@ -173,7 +211,7 @@ const BODY = /(<body[^>]*>)(?:\n?[ \t]*<!-- tag-body:start[^>]*-->[\s\S]*?<!-- t
 const fill = (html, name, content, file) => {
   const re = new RegExp(`<!-- ${name}:start[^>]*-->[\\s\\S]*?<!-- ${name}:end -->`);
   if (!re.test(html)) throw new Error(`${file} has no <!-- ${name}:start --> … <!-- ${name}:end --> block`);
-  const note = name === 'seo' ? ' (written by tools/seo/build.mjs: edit data.js, then run it)' : ' (tools/seo/build.mjs, from SITE.ga and SITE.gtm)';
+  const note = name === 'tag' ? ' (tools/seo/build.mjs, from SITE.ga and SITE.gtm)' : ' (written by tools/seo/build.mjs: edit data.js, then run it)';
   return html.replace(re, `<!-- ${name}:start${note} -->\n${content ? content + '\n' : ''}  <!-- ${name}:end -->`);
 };
 const files = [...new Set([...PAGES.map((p) => p.file), ...TAG_PAGES])];
@@ -183,6 +221,7 @@ for (const f of files) {
   let out = html;
   const page = PAGES.find((p) => p.file === f);
   if (page) out = fill(out, 'seo', block(page), f);
+  if (page?.content) out = fill(out, 'content', CONTENT[page.content]('../').replace(/^\n+|\s+$/g, ''), f);
   if (TAG_PAGES.includes(f)) {
     out = fill(out, 'tag', tagHead, f);
     if (!BODY.test(out)) throw new Error(`${f} has no <body> tag`);

@@ -1329,6 +1329,32 @@ html[data-lang="zh-Hant"] .lvl__plus { font-size: 12px; text-transform: none; }
 .raise__note { margin-top: 12px; font-size: 14px; color: var(--muted); }
 .raise__note a { margin-left: 6px; color: var(--accent-text); }
 
+/* Links from the home page to the content pages (results/, outreach/, videos/) */
+.results__more, .reach__more { margin-top: 18px; }
+.footer__pages { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.footer__pages a { color: var(--muted); }
+.footer__pages a:hover { color: var(--text); }
+.results__videos { margin-top: 36px; }
+.results__videos .label { margin-bottom: 4px; }
+.results__videos .vids { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+/* videos: a picture with a play button until pressed, then YouTube's player */
+.vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px 24px; margin-top: 28px; }
+.vid__play, .vid__player { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--bg-2); }
+.vid__play { overflow: hidden; border: 1px solid var(--rule-2); }
+.vid__player { border: 0; }
+.vid__play img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vid__icon {
+  position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px;
+  display: grid; place-items: center; background: var(--bg); border: 1px solid var(--rule-3); color: var(--text);
+  transition: background-color .2s, border-color .2s;
+}
+.vid__icon svg { width: 24px; height: 24px; fill: currentColor; }
+.vid__play:hover .vid__icon, .vid__play:focus-visible .vid__icon { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vid__title { margin-top: 14px; font: 700 17px/1.3 var(--f-display); font-stretch: 104%; color: var(--text); }
+.vid__meta { margin-top: 6px; font: 500 12px/1.5 var(--f-mono); color: var(--dim); }
+.vid__about { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+
 /* Paying directly (PAYMENT in data.js): under the pledge builder, one cell per way to pay */
 .cart__pay { margin-top: 10px; font-size: 13.5px; line-height: 1.55; }
 .cart__pay a { color: var(--accent-text); }

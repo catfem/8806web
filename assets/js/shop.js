@@ -165,6 +165,9 @@ function initProduct() {
   const params = new URLSearchParams(location.search);
   const p = byId.get(params.get('item'));
   if (!p) {
+    // A static host can't answer 404 for an unknown ?item=, so tell search engines not to list the page
+    // (otherwise Google reports it as a "soft 404").
+    document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
     $('#pdp-missing').hidden = false;
     $('.crumbs').hidden = true;
     initLang(() => ({ en: { title: 'Not found · 8806 Supply', desc: '' }, 'zh-Hant': { title: '找不到商品 · 8806 Supply', desc: '' } }));
