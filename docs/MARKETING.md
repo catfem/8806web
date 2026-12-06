@@ -290,6 +290,7 @@ students' own pages.
 | The privacy page | `privacy/index.html` |
 | Photos | `assets/img/` (upload; keep them under about 300 KB) |
 | Member cards | `m/members.js`, see `m/README.md` |
+| The Y2K edition (the easter egg) | Videos, news, sponsor levels, the fundraising bar and payment details come from `data.js` by themselves. Its seasons, outreach, exchanges, press, sponsors, budget and page text are its own copy in `y2k/` (`y2k/assets/js/data.js`, `y2k/index.html`), so a change there has to be copied over. It's an easter egg, so it can wait. |
 
 ## 11. If something breaks
 

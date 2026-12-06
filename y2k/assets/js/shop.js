@@ -8,6 +8,7 @@ import { SHOP, CATEGORIES, SIZE_GUIDE, PRODUCTS } from '../../../assets/js/shop-
 import { zh, t, UI, onLang, esc, money, initLang, applyLang, copyText } from './i18n.js';
 import { initMenu, initProgress } from './nav.js';
 import { initMotion, initSmoothScroll, REDUCED, EASE_CSS } from './motion.js';
+import { initTapGears } from '../../../assets/js/gears.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -346,6 +347,7 @@ function renderFooter() {
   $('#footer-links').innerHTML = [
     [`https://www.instagram.com/${SITE.instagram}/`, `Instagram @${SITE.instagram}`],
     [SITE.facebook, 'Facebook'],
+    [SITE.youtube, 'YouTube'],
     [SITE.tba, 'The Blue Alliance'],
     [SITE.frcEvents, 'FRC Events'],
     [SITE.github, 'GitHub'],
@@ -368,3 +370,4 @@ initMenu();
 initProgress();
 initMotion();
 initSmoothScroll();
+initTapGears();

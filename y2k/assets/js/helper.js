@@ -11,11 +11,10 @@ const root = document.documentElement;
 const UI = (en, zh) => (root.getAttribute('data-lang') === 'zh-Hant' ? zh : en);
 const $ = (s, r = document) => r.querySelector(s);
 
-// The same page in the main style: y2k/ → ../, y2k/shop/x → ../../shop/x (query and section kept).
+// The same page in the main style: y2k/ → /, y2k/shop/x → /shop/x, y2k/results/ → /results/ (query and
+// section kept).
 export function mainUrl() {
-  const file = location.pathname.split('/').pop() || '';
-  const inShop = /\/shop\/[^/]*$/.test(location.pathname);
-  return (inShop ? `../../shop/${file}` : '../') + location.search + location.hash;
+  return location.pathname.replace(/\/y2k(\/|$)/, '/') + location.search + location.hash;
 }
 
 export function switchBack() {
