@@ -52,25 +52,32 @@ const teamLinks = (teams) => (typeof teams === 'string'
 
 // ------------------------------------------------------------------ videos
 
-// Videos with a valid YouTube ID, newest first.
+// Videos with a valid YouTube ID, newest first. A date is optional (a wrong one is dropped); an undated
+// video sorts by its season, after that season's dated ones.
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const sortKey = (v) => (v.date ? v.date : v.season ? `${v.season}-00-00` : '0000');
 export const VIDEO_LIST = (VIDEOS || [])
-  .filter((v) => /^[A-Za-z0-9_-]{11}$/.test(v?.youtube || '') && /^\d{4}-\d{2}-\d{2}$/.test(v.date || ''))
-  .sort((a, b) => b.date.localeCompare(a.date));
+  .filter((v) => /^[A-Za-z0-9_-]{11}$/.test(v?.youtube || '') && v.t)
+  .map((v) => (v.date && !DAY.test(v.date) ? { ...v, date: '' } : v))
+  .sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
 export const HAS_VIDEOS = VIDEO_LIST.length > 0;
 
 // A video as a picture with a play button. Without JavaScript it is a link to YouTube; page.js and
-// main.js swap in the player (youtube-nocookie.com) only when it is pressed.
+// main.js swap in the player (youtube-nocookie.com) only when it is pressed. With `embed: false` it stays a
+// link to YouTube (for videos YouTube won't play inside other sites).
 export function videoCard(v, level = 'h3') {
   const id = v.youtube;
+  const inPage = v.embed !== false;
+  const label = inPage ? { en: `Play: ${en(v.t)}`, zh: `播放：${zh(v.t)}` } : { en: `Watch on YouTube: ${en(v.t)}`, zh: `在 YouTube 觀看：${zh(v.t)}` };
   return `
     <li class="vid">
-      <a class="vid__play" href="https://www.youtube.com/watch?v=${id}" data-yt="${id}"${ext}
-        aria-label="${x(`Play: ${en(v.t)}`)}" data-zh-aria="${x(`播放：${zh(v.t)}`)}">
+      <a class="vid__play" href="https://www.youtube.com/watch?v=${id}"${inPage ? ` data-yt="${id}"` : ''}${ext}
+        aria-label="${x(label.en)}" data-zh-aria="${x(label.zh)}">
         <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy">
         <span class="vid__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
       </a>
       ${T(level, v.t, ' class="vid__title"')}
-      <p class="vid__meta">${time(v.date)}${v.season ? ` · ${T('span', { en: `${v.season} season`, zh: `${v.season} 賽季` })}` : ''}</p>
+      <p class="vid__meta">${[v.date ? time(v.date) : '', v.season ? T('span', { en: `${v.season} season`, zh: `${v.season} 賽季` }) : '', inPage ? '' : T('span', { en: 'On YouTube ↗', zh: '在 YouTube 觀看 ↗' })].filter(Boolean).join(' · ')}</p>
       ${v.about ? T('p', v.about, ' class="vid__about"') : ''}
     </li>`;
 }
@@ -196,7 +203,7 @@ export function videosHTML() {
     return T('p', { en: 'No videos yet. Match clips and season recaps are on our Instagram, @frc_team_8806, in the meantime.', zh: '目前還沒有影片。比賽片段與賽季紀錄請先到我們的 Instagram：@frc_team_8806。' }, ' class="pg__lede"');
   }
   return `
-  ${T('p', { en: 'Matches, robot reveals and season recaps. A video starts playing on YouTube when you press it.', zh: '比賽、機器人發表與賽季紀錄影片。按下影片才會開始從 YouTube 播放。' }, ' class="pg__lede"')}
+  ${B('p', `Robot reveals, build seasons, regional recaps and award videos from our YouTube channel, <a href="${x(SITE.youtube)}"${ext}>@OLPDL</a>. A video starts playing when you press it.`, `機器人發表、五週打造紀錄、區域賽回顧與獎項影片，來自我們的 YouTube 頻道 <a href="${x(SITE.youtube)}"${ext}>@OLPDL</a>。按下影片才會開始播放。`, ' class="pg__lede"')}
   <section class="pg-sec" aria-label="Videos" data-zh-aria="影片">
     ${videoGrid(VIDEO_LIST, 'h2')}
   </section>`;

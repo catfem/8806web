@@ -157,9 +157,13 @@ enough:
   ];
   ```
 
-  `date` is the day it went up on YouTube. `season` (optional) also shows it under that season on the
-  Results page; `about` is optional. The first video switches on the Videos page and its links by
-  itself.
+  `date` is the day it went up on YouTube (shown under the video on YouTube). Google needs it to list the
+  video in its video results; if you leave it out, the video still shows on the site. `season` (optional)
+  also shows it under that season on the Results page and on the home page; `about` is optional. The
+  list already holds the 17 videos on the team's channel, [@OLPDL](https://www.youtube.com/@OLPDL). Two
+  2022 videos (`fv_MepHtQ2U`, `AGJoyd1iKHI`) still need their date: open them on YouTube and add it.
+  If a video won't play on the site ("This video is unavailable" in the player, often because of the
+  music), add `embed: false` to it: its card then opens the video on YouTube.
 * **Refresh the search-engine copy.** The Results, Outreach and Videos pages always show the latest
   `data.js` to visitors. The copy that search engines read first is written by
   `node tools/seo/build.mjs`, so ask whoever maintains the code (or Claude Code) to run it after a month
@@ -277,7 +281,7 @@ students' own pages.
 | Videos | `VIDEOS` in `data.js` |
 | The Results, Outreach and Videos pages | their text comes from `data.js`; headings in `assets/js/content.js` |
 | Sponsors' names | `SPONSORS` in `data.js` |
-| Instagram, e-mail, Facebook, proposal PDF, site address | `SITE` in `data.js` |
+| Instagram, YouTube, e-mail, Facebook, proposal PDF, site address | `SITE` in `data.js` |
 | Season calendar ("right now: …") | `CALENDAR` in `data.js` |
 | Headlines and paragraphs on the home page | `index.html` (English inside the tag, Chinese in `data-zh`) |
 | Shop products and prices | `assets/js/shop-data.js` |

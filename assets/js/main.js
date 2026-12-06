@@ -790,6 +790,7 @@ function renderContact() {
   $('#footer-links').innerHTML = [
     [ig, `Instagram @${SITE.instagram}`],
     [SITE.facebook, 'Facebook'],
+    [SITE.youtube, 'YouTube'],
     [SITE.tba, 'The Blue Alliance'],
     [SITE.frcEvents, 'FRC Events'],
     [SITE.github, 'GitHub'],
@@ -1133,14 +1134,14 @@ function renderPageLinks() {
   });
 }
 
-// The newest three videos under the results, when there are any. Drawn once, before the language is
+// The three newest season videos (recaps, reveals, award videos) under the results, when there are any. Drawn once, before the language is
 // applied: the cards carry both languages (data-zh), like the static markup.
 function renderHomeVideos() {
   const box = $('#home-videos');
   if (!box || !HAS_VIDEOS) return;
   box.hidden = false;
   box.innerHTML = `<p class="label" data-zh="影片">Videos</p>
-    <ul class="vids">${VIDEO_LIST.slice(0, 3).map((v) => videoCard(v, 'h3')).join('')}</ul>
+    <ul class="vids">${VIDEO_LIST.filter((v) => v.season).slice(0, 3).map((v) => videoCard(v, 'h3')).join('')}</ul>
     <p class="results__more"><a class="more" href="videos/" data-page-link="videos"><span data-zh="所有影片">All videos</span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></p>`;
 }
 

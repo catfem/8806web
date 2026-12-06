@@ -58,8 +58,8 @@ script and one entry module:
   `?draft`). It must stay DOM-free, because `tools/seo/build.mjs` imports it in Node.
 - `assets/js/content.js` renders the content pages (and the video cards) as bilingual HTML strings
   (English inline, `data-zh`), DOM-free like `derived.js`. `build.mjs` writes its output into the
-  static HTML; `page.js` redraws it in the browser. `VIDEO_LIST` / `HAS_VIDEOS` keep only entries with
-  a valid YouTube ID and date. With no videos, the Videos page is `noindex`, left out of the sitemap,
+  static HTML; `page.js` redraws it in the browser. `VIDEO_LIST` / `HAS_VIDEOS` keep entries with a valid
+  YouTube ID; the date is optional (undated videos get no `VideoObject`). With no videos, the Videos page is `noindex`, left out of the sitemap,
   and its links (`data-page-link="videos"`) are hidden. `videos.js` swaps in a `youtube-nocookie.com`
   player only when a card is pressed.
 - `shop-data.js` is the shop's catalog. Its images are drawn by `tools/merch/`.
@@ -278,8 +278,9 @@ they are ported.
   - #21 hint arrows pointing to the crest, and this file
   - #22 the hero gearbox removed from phones and tablets
   - #23 privacy page discloses Google signals; `PAYMENT` placeholder (draft)
-  - Next: content pages `results/`, `outreach/`, `videos/` for search engines; `VIDEOS` (empty until
-    the user sends YouTube links); soft-404 `noindex` on unknown shop items
+  - Next: content pages `results/`, `outreach/`, `videos/` for search engines; `VIDEOS` filled with the
+    17 videos on the team's channel @OLPDL (dates from its public feed; the two 2022 videos are undated);
+    soft-404 `noindex` on unknown shop items
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

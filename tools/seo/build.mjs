@@ -92,7 +92,7 @@ const team = {
   sponsor: SPONSORS.filter((s) => s.en !== 'Our Lady of Providence High School').map((s) => ({ '@type': 'Organization', name: s.en })),
   sameAs: [
     `https://www.instagram.com/${SITE.instagram}/`,
-    SITE.tba, SITE.frcEvents, SITE.github,
+    SITE.tba, SITE.frcEvents, SITE.github, SITE.youtube,
     /facebook\.com\/search/.test(SITE.facebook || '') ? '' : SITE.facebook, // a search link is not the team's page
   ].filter(Boolean),
 };
@@ -114,13 +114,13 @@ const breadcrumb = (page) => ({
     { '@type': 'ListItem', position: 2, name: page.crumb, item: abs(page.path) },
   ],
 });
-const videoObjects = () => VIDEO_LIST.map((v) => ({
+const videoObjects = () => VIDEO_LIST.filter((v) => v.date).map((v) => ({
   '@type': 'VideoObject',
   name: v.t.en,
   description: (v.about && v.about.en) || v.t.en,
   thumbnailUrl: `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg`,
   uploadDate: v.date,
-  embedUrl: `https://www.youtube.com/embed/${v.youtube}`,
+  ...(v.embed === false ? {} : { embedUrl: `https://www.youtube.com/embed/${v.youtube}` }),
   url: `https://www.youtube.com/watch?v=${v.youtube}`,
   publisher: { '@id': abs('#team') },
 }));
