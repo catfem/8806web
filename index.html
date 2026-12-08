@@ -226,6 +226,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </script>
   <!-- smooth scrolling is desktop only (motion.js), so only desktops fetch it early -->
   <link rel="modulepreload" href="assets/vendor/lenis/lenis.mjs" media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)">
+  <!-- main.js's own imports, fetched alongside it instead of after it: the page's motion starts sooner -->
+  <link rel="modulepreload" href="assets/js/data.js"><link rel="modulepreload" href="assets/js/derived.js"><link rel="modulepreload" href="assets/js/i18n.js">
+  <link rel="modulepreload" href="assets/js/motion.js"><link rel="modulepreload" href="assets/js/gears.js"><link rel="modulepreload" href="assets/js/cad.js">
+  <link rel="modulepreload" href="assets/js/content.js"><link rel="modulepreload" href="assets/js/videos.js"><link rel="modulepreload" href="assets/js/worldmap-data.js">
   <script type="module" src="assets/js/main.js"></script>
   <script type="module" src="assets/js/egg.js"></script>
 
