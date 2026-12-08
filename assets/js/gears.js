@@ -9,8 +9,9 @@
 //   nothing while it scrolls.
 // - Every click or tap leaves a small gear that turns and fades where it landed (home and shop).
 // - Reduced motion: the gears stand still and nothing pulses or spins; the aura still follows the pointer.
-// - Each gear size is drawn once into a sprite; a frame only turns and stamps them, and only while a circle
-//   shows, so an idle page costs nothing. ?gears=all shows the whole train.
+// - Nothing is redrawn while it turns: each gear is drawn once into its own layer, the circle and its fade
+//   are a CSS mask, and a frame only sets transforms (the GPU turns and moves the layers). Frames run only
+//   while a circle shows, so an idle page costs nothing. ?gears=all shows the whole train.
 // Decorative only: aria-hidden, no pointer events, nothing to read.
 import { REDUCED, EASE_CSS } from './motion.js';
 import { zh, onLang } from './i18n.js';
@@ -134,10 +135,19 @@ function layoutTrain(W, H, m, x, y) {
 export function initHeroGears(body) {
   // Desktop only. Phones and tablets (no hover) get no gearbox: no canvas, no listeners, nothing drawn.
   if (!body || !window.Path2D || matchMedia('(hover: none)').matches) return;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'hero__gears';
-  canvas.setAttribute('aria-hidden', 'true');
-  // The callout's label is a line of text beside the canvas, so the canvas only has to cover the circle.
+  // The circle: a box just big enough for it that moves with it (box), the gears seen through a mask that
+  // fades them towards its edge (win), the train itself moved back the other way so every gear stays put
+  // on the page (train), and the dashed outline and leader on top, outside the mask (ring).
+  const SVG = 'http://www.w3.org/2000/svg';
+  const box = document.createElement('div');
+  box.className = 'hero__gears';
+  box.setAttribute('aria-hidden', 'true');
+  box.style.setProperty('--mark', MARK); // the centre marks (main.css)
+  box.innerHTML = '<div class="hero__gears-win"><div class="hero__gears-train"></div></div>'
+    + `<svg class="hero__gears-ring" xmlns="${SVG}"><circle stroke-dasharray="6 5"/><path/></svg>`;
+  const win = box.firstChild, train = win.firstChild, ring = box.lastChild;
+  const outline = ring.firstChild, leader = ring.lastChild;
+  // The callout's label is a line of text beside the box, so the box only has to cover the circle.
   const tag = document.createElement('span');
   tag.className = 'hero__gears-tag';
   tag.setAttribute('aria-hidden', 'true');
@@ -146,19 +156,17 @@ export function initHeroGears(body) {
   arrows.className = 'hero__gears-hint';
   arrows.setAttribute('aria-hidden', 'true');
   arrows.innerHTML = '<svg viewBox="0 0 28 10"><path d="M12 5 1 1v8z" fill-opacity=".55"/><path d="M27 5 16 1v8z"/></svg>';
-  body.prepend(canvas, tag, arrows);
-  const ctx = canvas.getContext('2d');
+  body.prepend(box, tag, arrows);
   const crest = body.querySelector('.hero__icon');
   const blockers = [...body.querySelectorAll('.hero__mark, .hero__brand, .hero__title, .hero__sub, .hero__actions, .hero__press, .hero__body > .more, .hero__partners')];
   const CORNERS = [[1, -1], [-1, -1], [1, 1], [-1, 1]];
   const still = () => REDUCED.matches;
 
-  // ---------------------------------------------------------------- layout and sprites
-  // A frame touches few pixels: each gear size is drawn once, at screen resolution, into its own small
-  // canvas (its metal, outline and pitch circle), and a frame only turns and stamps those into a canvas
-  // just big enough for the circle, which moves with it (a transform).
+  // ---------------------------------------------------------------- layout and layers
+  // Each gear size is drawn once, at screen resolution, into a sprite (its metal, outline and pitch
+  // circle); each gear is a canvas holding a copy, made the first time it shows, turned by a transform.
   let W = 0, H = 0, dpr = 1, S = 0, R0 = 0, RT = 0, gears = [], shapes = new Map(), sprites = new Map();
-  let boxes = [], corner = null, tw = 0, shown = false, ox = 0, oy = 0;
+  let boxes = [], corner = null, cornerR = 0, tw = 0, shown = false, ox = 0, oy = 0, lastA = -1, lastR = -1;
   let kx = 0, ky = 0, hintAt = 0; // the crest's centre (hero px), and when the circle last appeared
   const sprite = (z) => {
     let s = sprites.get(z);
@@ -179,6 +187,18 @@ export function initHeroGears(body) {
     sprites.set(z, (s = { img: c, half }));
     return s;
   };
+  // A gear's own layer, filled in the first time it shows; its centre mark is a separate element that
+  // doesn't turn (square to the page, like the drawing's other centre marks).
+  const ensure = (g) => {
+    if (g.ready) return;
+    g.ready = true;
+    const sp = sprite(g.z), px = (sp.half * 2) / dpr;
+    g.el.width = g.el.height = sp.half * 2;
+    Object.assign(g.el.style, { width: `${px}px`, height: `${px}px`, left: `${g.x - px / 2}px`, top: `${g.y - px / 2}px` });
+    g.el.getContext('2d').drawImage(sp.img, 0, 0);
+    const l = g.rh * 1.25;
+    Object.assign(g.mark.style, { width: `${2 * l}px`, height: `${2 * l}px`, left: `${g.x - l}px`, top: `${g.y - l}px` });
+  };
   // Where the hero's own content sits (hero px), for the callout to keep clear of.
   const measure = () => {
     const br = body.getBoundingClientRect();
@@ -193,11 +213,15 @@ export function initHeroGears(body) {
     W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
     R0 = Math.min(300, Math.max(150, W * 0.27)); // the mouse's circle (a click pulses it up to 1.28 x)
     RT = Math.min(180, W * 0.44);                  // a tap's
-    S = ALL ? 0 : Math.ceil(Math.max(R0 * 1.28, RT) + 2) * 2;
-    canvas.style.width = `${ALL ? W : S}px`;
-    canvas.style.height = `${ALL ? H : S}px`;
-    canvas.width = Math.round((ALL ? W : S) * dpr);
-    canvas.height = Math.round((ALL ? H : S) * dpr);
+    S = Math.ceil(Math.max(R0 * 1.28, RT) + 2) * 2;
+    box.style.width = `${ALL ? W : S}px`;
+    box.style.height = `${ALL ? H : S}px`;
+    box.classList.toggle('is-all', ALL);
+    ring.setAttribute('viewBox', `0 0 ${S} ${S}`);
+    ring.setAttribute('width', S);
+    ring.setAttribute('height', S);
+    outline.setAttribute('cx', S / 2);
+    outline.setAttribute('cy', S / 2);
     show(false);
     const m = clamp(W / 105, 5, 10.5);
     const c = crest?.getBoundingClientRect();
@@ -206,7 +230,19 @@ export function initHeroGears(body) {
     gears = layoutTrain(W, H, m, kx, ky);
     shapes = new Map([...TEETH, ...PINIONS].map((z) => [z, gearShape(z, m)]));
     sprites = new Map();
-    gears.forEach((g) => Object.assign(g, shapes.get(g.z)));
+    // back to front: each gear's layer, then its centre mark
+    train.replaceChildren(...gears.flatMap((g) => {
+      Object.assign(g, shapes.get(g.z), { on: false, ready: false, a: NaN });
+      g.el = document.createElement('canvas');
+      g.el.className = 'hero__gear';
+      g.mark = document.createElement('i');
+      g.mark.className = 'hero__gear-mark';
+      return [g.el, g.mark];
+    }));
+    ox = oy = 0; lastA = lastR = -1; corner = null;
+    box.style.transform = train.style.transform = '';
+    // The sprites are drawn while the page is idle, so the first circle only copies them.
+    (window.requestIdleCallback || setTimeout)(() => [...new Set(gears.map((g) => g.z))].forEach(sprite));
     measure();
     kick();
   };
@@ -224,7 +260,10 @@ export function initHeroGears(body) {
     const r = body.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(body);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { lastY = scrollY; lastST = performance.now(); } // the scroll listener skipped meanwhile
+  }).observe(body);
 
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -236,11 +275,13 @@ export function initHeroGears(body) {
   addEventListener('mouseout', (e) => { if (!e.relatedTarget) { hover = false; kick(); } });
   addEventListener('blur', () => { hover = false; kick(); });
 
-  // Scrolling turns the gears (down: forward).
+  // Scrolling turns the gears (down: forward). Off the hero this returns before reading scrollY, which
+  // would make the browser work out the page's style and layout in the middle of every scroll event.
   addEventListener('scroll', () => {
+    if (!visible) return;
     const now = performance.now(), y = scrollY, dy = y - lastY, dt = Math.max(8, now - lastST);
     lastY = y; lastST = now;
-    if (!visible || !dy) return;
+    if (!dy) return;
     if (!still()) push = clamp((dy / dt) * 1.2, -4, 4);
     kick();
   }, { passive: true });
@@ -320,69 +361,48 @@ export function initHeroGears(body) {
     if (on === shown) return;
     shown = on;
     if (on) hintAt = performance.now();
-    canvas.style.visibility = on ? 'visible' : 'hidden';
+    box.style.visibility = on ? 'visible' : 'hidden';
     if (!on) tag.style.opacity = arrows.style.opacity = '0';
   }
 
-  // Hero px to canvas px: the canvas's corner sits at (ox, oy), on a whole device pixel.
-  const toCanvas = () => ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);
-
+  // A frame only writes what changed, and only transforms, opacity and (while the circle pulses or a tap
+  // grows) its radius: no layout, and nothing is repainted while the gears turn. The hero clips the box
+  // (.hero__body is overflow: clip), so nothing shows past it.
   function draw(cx, cy, R, A) {
     if (!ALL) {
-      ox = Math.round((cx - S / 2) * dpr) / dpr;
-      oy = Math.round((cy - S / 2) * dpr) / dpr;
-      canvas.style.transform = `translate(${ox}px, ${oy}px)`;
+      // the box's corner on a whole device pixel; the train moves back by the same amount
+      const nx = Math.round((cx - S / 2) * dpr) / dpr, ny = Math.round((cy - S / 2) * dpr) / dpr;
+      if (nx !== ox || ny !== oy) {
+        ox = nx; oy = ny;
+        box.style.transform = `translate(${ox}px, ${oy}px)`;
+        train.style.transform = `translate(${-ox}px, ${-oy}px)`;
+      }
+      if (A !== lastA) { lastA = A; win.style.opacity = ring.style.opacity = A.toFixed(3); }
+      if (R !== lastR) {
+        lastR = R;
+        win.style.setProperty('--r', `${R.toFixed(2)}px`);
+        outline.setAttribute('r', R.toFixed(2));
+      }
     }
     show(true);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    toCanvas();
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); // never past the hero
-    if (!ALL) { ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip(); }
-    else ctx.globalAlpha = 0.5;
-    // back to front: each gear's sprite turned to its angle, then its centre mark square to the page
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = MARK;
     for (const g of gears) {
-      if (!ALL && Math.hypot(g.x - cx, g.y - cy) > R + g.ro) continue;
-      const sp = sprite(g.z), a = g.k * phi + g.c, c = Math.cos(a), s = Math.sin(a);
-      ctx.setTransform(c, s, -s, c, (g.x - ox) * dpr, (g.y - oy) * dpr);
-      ctx.drawImage(sp.img, -sp.half, -sp.half);
-      toCanvas();
-      const l = g.rh * 1.25;
-      ctx.beginPath();
-      ctx.moveTo(g.x - l, g.y); ctx.lineTo(g.x + l, g.y);
-      ctx.moveTo(g.x, g.y - l); ctx.lineTo(g.x, g.y + l);
-      ctx.stroke();
+      const on = ALL || Math.hypot(g.x - cx, g.y - cy) <= R + g.ro;
+      if (on !== g.on) {
+        g.on = on;
+        if (on) ensure(g);
+        // display, not visibility: a visible child would still show while the box itself is hidden
+        g.el.style.display = g.mark.style.display = on ? 'block' : '';
+      }
+      if (!on) continue;
+      const a = (g.k * phi + g.c) % TAU;
+      if (a !== g.a) { g.a = a; g.el.style.transform = `rotate(${a.toFixed(5)}rad)`; }
     }
-    if (!ALL) {
-      // fade the linework towards the edge of the circle (the circle itself has no colour of its own)
-      ctx.globalCompositeOperation = 'destination-in';
-      const fade = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-      fade.addColorStop(0, `rgba(0,0,0,${0.58 * A})`);
-      fade.addColorStop(0.55, `rgba(0,0,0,${0.4 * A})`);
-      fade.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = fade;
-      ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-      ctx.globalCompositeOperation = 'source-over';
-      callout(cx, cy, R, A);
-    }
-    ctx.restore();
+    if (!ALL) callout(cx, cy, R, A);
   }
 
-  // The detail circle and its callout, like Detail A on the crest (drawn inside draw's clip to the hero,
-  // after the circle's own clip is lifted).
+  // The detail circle's callout, like Detail A on the crest: a leader from the circle to a corner, and
+  // the label at its end.
   function callout(cx, cy, R, A) {
-    ctx.restore();
-    ctx.save();
-    toCanvas();
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = `rgba(134, 137, 145, ${0.45 * A})`;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
-    ctx.setLineDash([]);
     hint(cx, cy, R, A);
     // The label goes to a corner of the circle where it is inside the hero and clear of the crest, the
     // headline, the copy, the buttons and the partners; it keeps its corner while that stays clear, and
@@ -393,16 +413,23 @@ export function initHeroGears(body) {
       return b[0] >= 4 && b[2] <= W - 4 && b[1] >= 4 && b[3] <= H - 4
         && !boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
     };
+    const was = corner;
     if (!corner || !fits(corner)) corner = tw ? CORNERS.find(fits) : null;
     if (corner) {
       const [sx, sy] = corner;
-      const x0 = cx + sx * R * Math.SQRT1_2, y0 = cy + sy * R * Math.SQRT1_2;
-      const x1 = x0 + sx * 14, y1 = y0 + sy * 14, x2 = x1 + sx * 20;
-      ctx.strokeStyle = `rgba(110, 113, 121, ${0.9 * A})`;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y1); ctx.stroke();
+      // the leader, in the box's own px (it moves with the box): only rewritten when it changes shape
+      if (corner !== was || R !== cornerR) {
+        cornerR = R;
+        const x0 = S / 2 + sx * R * Math.SQRT1_2, y0 = S / 2 + sy * R * Math.SQRT1_2;
+        leader.setAttribute('d', `M${x0.toFixed(2)} ${y0.toFixed(2)}l${sx * 14} ${sy * 14}h${sx * 20}`);
+      }
+      const x2 = cx + sx * (R * Math.SQRT1_2 + 34), y1 = cy + sy * (R * Math.SQRT1_2 + 14);
       tag.style.transform = `translate(${(x2 + sx * 6).toFixed(1)}px, ${y1.toFixed(1)}px) translate(${sx > 0 ? 0 : -100}%, -50%)`;
       tag.style.opacity = A.toFixed(3);
-    } else tag.style.opacity = '0';
+    } else {
+      if (was) leader.removeAttribute('d');
+      tag.style.opacity = '0';
+    }
   }
 
   // Two small arrowheads just inside the ring, on the side that faces the crest, point the way to it:

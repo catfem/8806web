@@ -97,7 +97,11 @@ page's opt-out (`localStorage` `analytics` = `off` sets `ga-disable-G-…`).
 - defines `loadCJKFont()`.
 
 Every hidden starting state in `motion.css` hangs off `html.mo`. A 3 s backstop removes `mo` unless
-`motion.js` sets `window.__motionReady`.
+`motion.js` sets `window.__motionReady`. If `motion.js` runs later, `lateStart()` adds `mo` back with
+`mo-late`: what has reached the screen gets `.is-in` (and `.is-late`, so its strip doesn't sweep) at once,
+the rest reveals as usual, and the crest's opening plot is skipped. On a 4× slower computer the home page
+used to come close to 3 s, or pass it, and then lost every scroll reveal. The home and shop pages
+`modulepreload` their entry module's imports: keep those lists in step with the imports.
 
 **i18n (`assets/js/i18n.js`).**
 - **Language is the address:** English at the path, Chinese at `/zh/` + the same path (Google wants a
@@ -168,17 +172,25 @@ it unless they are ported.
   - Child angle = k·φ + c, with k_c = −(z_p/z_c)·k_p.
   - c_c = −q·c_p + θ(1+q) + π + π/z_c, where q = z_p/z_c.
   - A compound pinion shares its gear's shaft and k, one plane in front. Gears are drawn back to front.
-- **Performance:**
-  - Each gear size is pre-rendered once into a sprite. A frame only rotates and stamps the sprites
-    (`setTransform` + `drawImage`).
-  - The canvas is only as big as the circle and moves by a CSS transform, snapped to device pixels.
-    `.hero__body` has `overflow: clip`, so the canvas's box can't push the page sideways when the circle
-    is near the right edge or the window is narrow (it did, by up to 191 px, before December 2026).
-  - The radial fade is a `destination-in` gradient.
+- **Performance:** nothing is redrawn while the gears turn (December 2026: the earlier per-frame canvas
+  ran at about 20 fps at 4× CPU; this runs at 60).
+  - Each gear size is pre-rendered once into a sprite (at idle). Each gear is its own `<canvas>` layer
+    (`.hero__gear`, `will-change: transform`) holding a copy, made the first time it shows; its centre mark
+    is a separate, static element. A frame only writes transforms (and opacity, and `--r` while the circle
+    pulses), and only what changed.
+  - `.hero__gears` is a box just big enough for the circle, moved by a CSS transform snapped to device
+    pixels; `.hero__gears-train` moves back by the same amount, so gears keep hero coordinates.
+    `.hero__body` has `overflow: clip`, so the box can't push the page sideways when the circle is near the
+    right edge or the window is narrow (it did, by up to 191 px, before December 2026).
+  - The circle and its radial fade are a CSS `mask-image` on `.hero__gears-win` (radius `--r`); the dashed
+    outline and the leader are an SVG outside the mask. Off gears are `display: none` (not `visibility`,
+    which a child could override while the box is hidden).
   - dpr is capped at 2.
   - The rAF loop runs only while something shows or moves, so an idle page draws 0 frames.
+  - The scroll listener returns before reading `scrollY` while the hero is off screen: reading it forced
+    a style and layout pass in every scroll event (774 ms over a 4× CPU wheel scroll).
 - **Desktop only:** `initHeroGears()` returns at once on `(hover: none)`, so phones and tablets get no
-  canvas and no listeners.
+  gearbox and no listeners.
   - The user asked for this (December 2026): on real phones the earlier touch scroll reveal still
     lagged, even after the sprite and 1.5× dpr work in PR #20.
   - Don't bring gears back to phones.
@@ -331,9 +343,16 @@ it unless they are ported.
     critical CSS (no build step), the plotter's `stroke-dashoffset` draw-in (can't be composited
     without changing the look), and Google's own tag JS.
   - #27 (another session) clips the hero gearbox canvas so it can't widen the page.
-  - Next: SEO, on branch `claude/seo-chinese-pages` (the user asked for a new branch and PR). Real Chinese
-    pages at `/zh/` instead of `?lang=zh` (JS-only Chinese, a JS canonical), static canonical and hreflang,
-    and the team's English and Chinese names in titles, descriptions, footers and structured data.
+  - #28 SEO (branch `claude/seo-chinese-pages`, at the user's request). Real Chinese pages at `/zh/`
+    instead of `?lang=zh` (JS-only Chinese, a JS canonical), static canonical and hreflang, and the team's
+    English and Chinese names in titles, descriptions, footers and structured data.
+  - #29 animation on the computer (December 2026). The user said the gearbox's spinning and the scroll
+    pop-ins were "losing" (lagging, or missing) on the desktop site. The gearbox now turns GPU layers
+    instead of redrawing a canvas, its scroll listener no longer forces layout off the hero, the pop-ins
+    come back when the scripts arrive after the 3 s backstop, and module preloads start motion sooner.
+    The user also said it was not about phones: the gearbox stays desktop only. Also: the shop's product
+    grid no longer widens phone pages by 1px (its overhang is clipped at ≤760 px, where the column has no
+    side rules).
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

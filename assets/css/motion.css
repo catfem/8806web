@@ -110,12 +110,13 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
    the boot (the draw observer's .is-in would only arrive once main.js has run), and the fill-mode keeps
    each piece in its starting state until its turn. */
 @media screen {
-  .mo .hero__mark::before { animation: grow var(--t-draw) var(--ease) both; }
-  .mo .hero__mark .geo-sketch { stroke-dasharray: 1; animation: sketch 1100ms var(--ease) both; }
-  .mo .hero__mark .geo-ring { animation: fade-in var(--t-state) var(--ease) 600ms both; }
-  .mo .hero__mark .geo-cl { transform-box: fill-box; transform-origin: center; animation: stub-in var(--t-state) var(--ease) 600ms both; }
-  .mo .hero__mark .geo-leader { stroke-dasharray: 1; animation: draw-in 300ms var(--ease) 800ms both; }
-  .mo .hero__mark .hero__callout { animation: fade-in 240ms var(--ease) 900ms both; }
+  /* not when motion came back late (html.mo-late, lateStart in motion.js): the crest has long been drawn */
+  .mo:not(.mo-late) .hero__mark::before { animation: grow var(--t-draw) var(--ease) both; }
+  .mo:not(.mo-late) .hero__mark .geo-sketch { stroke-dasharray: 1; animation: sketch 1100ms var(--ease) both; }
+  .mo:not(.mo-late) .hero__mark .geo-ring { animation: fade-in var(--t-state) var(--ease) 600ms both; }
+  .mo:not(.mo-late) .hero__mark .geo-cl { transform-box: fill-box; transform-origin: center; animation: stub-in var(--t-state) var(--ease) 600ms both; }
+  .mo:not(.mo-late) .hero__mark .geo-leader { stroke-dasharray: 1; animation: draw-in 300ms var(--ease) 800ms both; }
+  .mo:not(.mo-late) .hero__mark .hero__callout { animation: fade-in 240ms var(--ease) 900ms both; }
 }
 @keyframes sketch {
   0% { stroke-dashoffset: 1; opacity: 1; }
@@ -138,6 +139,7 @@ html.mo [data-stagger]:not(.is-in) > :focus-within { opacity: 1; transform: none
     background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none;
   }
   .mo .strip.is-in::after { animation: sweep 900ms var(--ease) both; }
+  .mo .strip.is-late::after { animation: none; } /* already on screen when motion came back late */
 }
 @keyframes sweep {
   0% { transform: scaleX(0); opacity: 1; }

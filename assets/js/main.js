@@ -25,13 +25,17 @@ const money = (n) => 'NT$' + Math.round(n).toLocaleString('en-US');
 const moneyShort = (n) => (zh()
   ? 'NT$' + (n / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 1 }) + ' 萬'
   : 'NT$' + (n >= 1e6 ? (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : Math.round(n / 1000) + 'K'));
+// One formatter each, made once (toLocaleString builds a new one on every call, and the page formats
+// dozens of dates while it starts).
+const MON = new Intl.DateTimeFormat('en-US', { month: 'short' });
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long' });
 const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
   if (zh()) return d ? `${y}/${m}/${d}` : `${y}/${m}`;
-  const mon = new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'short' });
+  const mon = MON.format(new Date(y, m - 1, 1));
   return d ? `${mon} ${d}, ${y}` : `${mon} ${y}`;
 };
-const monthName = (m, long) => (zh() ? `${m} 月` : new Date(2000, m - 1, 1).toLocaleString('en-US', { month: long ? 'long' : 'short' }));
+const monthName = (m, long) => (zh() ? `${m} 月` : (long ? MONTH : MON).format(new Date(2000, m - 1, 1)));
 
 const listeners = [];
 const onLang = (fn) => { listeners.push(fn); fn(); };

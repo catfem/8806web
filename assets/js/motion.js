@@ -2,7 +2,8 @@
 // land last, then everything rests: the CSS lives in motion.css, this file only flips state classes.
 // - html.mo ("motion on") is set by the head script unless reduced motion is asked for. Every hidden
 //   starting state in motion.css hangs off it, so without it (reduced motion, print, no JavaScript, or the
-//   head script's 3 s backstop when this file never runs) the page paints its final state.
+//   head script's 3 s backstop when this file never runs) the page paints its final state. When this file
+//   only runs late, lateStart() turns motion back on for the part of the page still below the screen.
 // - .is-in is the one state class, added once by an IntersectionObserver and never taken away.
 // - Desktop wheel scrolling glides (Lenis, loaded on idle); touch and reduced motion keep native scrolling.
 //   Every in-page jump goes through goTo(), which lands under the nav, updates the hash and moves focus.
@@ -23,7 +24,25 @@ export const getLenis = () => lenis;
 
 // ============================================================ reveal, draw, counters
 
+// The head script's backstop took .mo off because this file ran after 3 s (a slow connection or computer),
+// so the page painted its final state. Motion still comes on for what the visitor hasn't reached:
+// whatever has reached the screen keeps its final state (.is-in at once, nothing moves), everything below
+// places, draws and sweeps in on the way down as usual, and the crest's opening plot isn't replayed
+// (html.mo-late, motion.css). For two frames html.is-jumping stops the content below from fading out
+// where nobody can see it.
+function lateStart() {
+  if (motionOn() || window.__motionReady || REDUCED.matches || !root.classList.contains('js')) return;
+  const vh = innerHeight;
+  $$('[data-reveal], [data-stagger], [data-draw], .sec, .gallery, .strip').forEach((el) => {
+    if (el.getBoundingClientRect().top < vh) el.classList.add('is-in', 'is-late');
+  });
+  $$('.map').forEach((el) => { if (el.getBoundingClientRect().top < vh) el.classList.add('is-flown'); });
+  root.classList.add('is-jumping', 'mo-late', 'mo');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-jumping')));
+}
+
 export function initMotion() {
+  lateStart();
   // Staggered groups: the container stays put and its children place one after another (motion.css).
   // Children are re-rendered on a language switch, so the index is rewritten whenever they change.
   $$('[data-stagger]').forEach((box) => {
@@ -87,7 +106,7 @@ export function initMotion() {
     if (box && !box.classList.contains('is-in')) box.classList.add('is-in');
   });
 
-  // The backstop in the head script removes .mo after 3 s unless this ran; it is never added back.
+  // The backstop in the head script removes .mo after 3 s unless this ran (lateStart brings it back).
   window.__motionReady = true;
 
   // Reduced motion switched on while the page is open: final states, native scrolling.

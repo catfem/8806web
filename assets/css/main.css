@@ -416,6 +416,27 @@ html[data-lang="zh-Hant"] .menu a { font-weight: 900; letter-spacing: 0.08em; }
 .hero__gears, .hero__gears-tag {
   position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; visibility: hidden; will-change: transform;
 }
+/* Nothing in the box is repainted while the gears turn: each gear is its own layer, turned by a transform,
+   and the circle with its fade towards the edge is a mask (--r, its radius). gears.js sets the box's size. */
+.hero__gears { contain: strict; }
+.hero__gears-win {
+  position: absolute; inset: 0;
+  -webkit-mask-image: radial-gradient(circle var(--r, 150px) at 50% 50%, rgb(0 0 0 / .58), rgb(0 0 0 / .4) 55%, transparent);
+  mask-image: radial-gradient(circle var(--r, 150px) at 50% 50%, rgb(0 0 0 / .58), rgb(0 0 0 / .4) 55%, transparent);
+}
+.hero__gears-train { position: absolute; left: 0; top: 0; will-change: transform; }
+.hero__gear { display: none; position: absolute; will-change: transform; }
+.hero__gear-mark {
+  display: none; position: absolute;
+  background: linear-gradient(var(--mark), var(--mark)) center / 100% 1px no-repeat,
+              linear-gradient(var(--mark), var(--mark)) center / 1px 100% no-repeat;
+}
+.hero__gears-ring { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke-width: 1px; will-change: opacity; }
+.hero__gears-ring circle { stroke: rgb(134 137 145 / .45); }
+.hero__gears-ring path { stroke: rgb(110 113 121 / .9); }
+/* ?gears=all: the whole train at half strength, no circle */
+.hero__gears.is-all .hero__gears-win { -webkit-mask-image: none; mask-image: none; opacity: .5; }
+.hero__gears.is-all .hero__gears-ring { display: none; }
 .hero__gears-tag {
   visibility: visible; opacity: 0; white-space: nowrap; color: var(--dim);
   font: 500 11px/1 var(--f-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
