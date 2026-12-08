@@ -90,7 +90,7 @@ function render() {
   // Contact: only channels that are set in data.js.
   const site = SITE.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const rows = [
-    [UI('Website', '網站'), `<a href="${esc(SITE.url)}">${esc(site)}</a>`],
+    [UI('Website', '網站'), `<a href="${esc(SITE.url)}${zh() ? 'zh/' : ''}">${esc(site)}</a>`],
     [UI('Instagram', 'Instagram'), `<a href="https://www.instagram.com/${esc(SITE.instagram)}/">@${esc(SITE.instagram)}</a>`],
     SITE.email ? [UI('E-mail', 'E-mail'), `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`] : null,
     [UI('Results', '賽事紀錄'), `<a href="${esc(SITE.tba)}">${esc(SITE.tba.replace(/^https?:\/\/(www\.)?/, ''))}</a>`],
@@ -98,13 +98,13 @@ function render() {
   $('#contact').innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}</span>${v}</li>`).join('');
   $('#thanks').innerHTML = `<b>${UI('Thank you to our partners:', '感謝合作夥伴：')}</b> ${SPONSORS.map((s) => esc(t(s))).join(UI(' · ', '、'))}`;
 
-  const link = `${SITE.url}${zh() ? '?lang=zh' : ''}#sponsor`;
+  const link = `${SITE.url}${zh() ? 'zh/' : ''}#sponsor`;
   $('#qr').innerHTML = qrSVG(link, { quiet: 0, label: UI('QR code for the website', '網站 QR code') });
 }
 
 initLang({
   en: { title: 'Sponsor sheet · FRC Team 8806', desc: 'FRC Team 8806 on one page: results, what sponsors get, where the money goes and how to reach us. Print it or save it as a PDF.' },
-  'zh-Hant': { title: '贊助簡介 · FRC 8806', desc: 'FRC 8806 一頁式贊助簡介：戰績、贊助回饋、經費用途與聯絡方式。可直接列印或存成 PDF。' },
+  'zh-Hant': { title: '贊助簡介 · FRC 8806 崇光機器人隊', desc: 'FRC 8806 一頁式贊助簡介：戰績、贊助回饋、經費用途與聯絡方式。可直接列印或存成 PDF。' },
 });
 onLang(render);
 applyLang();

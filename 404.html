@@ -41,6 +41,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       d.className = d.className.replace('no-js', 'js');
       var q = /[?&]lang=(zh|en)/i.exec(location.search);
       if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      if (!l && /^\/zh(\/|$)/.test(location.pathname)) l = 'zh-Hant';
       if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
       if (!l) l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
       d.setAttribute('data-lang', l);
@@ -117,16 +118,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     import { initLang, applyLang, onLang, zh } from '/assets/js/i18n.js';
     import { animateCat } from '/assets/js/cat.js';
 
+    // One file answers every missing address, so its language switches on the spot (inPlace).
     initLang({
       en: { title: 'Page not found · FRC Team 8806', desc: "This page isn't here. Find FRC Team 8806's results, sponsorship and shop from the home page." },
       'zh-Hant': { title: '找不到頁面 · FRC 8806', desc: '找不到這個頁面。從首頁查看 FRC 8806 的戰績、贊助方案與隊伍商店。' },
-    });
-    // Keep the language in the links home.
+    }, { inPlace: true });
+    // The links home lead to the pages in the same language (the Chinese ones are under /zh/).
     onLang(() => {
-      const q = zh() ? '?lang=zh' : '';
-      document.getElementById('go-home').href = '/' + q;
-      document.getElementById('go-sponsor').href = '/' + q + '#sponsor';
-      document.getElementById('go-shop').href = '/shop/' + q;
+      const z = zh() ? '/zh' : '';
+      document.getElementById('go-home').href = z + '/';
+      document.getElementById('go-sponsor').href = z + '/#sponsor';
+      document.getElementById('go-shop').href = z + '/shop/';
     });
     applyLang();
     let path = location.pathname;

@@ -6,10 +6,13 @@ import { initMotion, initSmoothScroll, goTo, getLenis, REDUCED } from './motion.
 import { initHeroGears, initTapGears } from './gears.js';
 import { HAS_VIDEOS, VIDEO_LIST, videoCard } from './content.js';
 import { initVideos } from './videos.js';
+import { switchLang } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
+// Pictures by their full address, so the Chinese copy of this page (zh/, one folder down) finds them too.
+const IMG = new URL('../img/', import.meta.url).href;
 const reducedMotion = REDUCED.matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -85,6 +88,7 @@ function fillCounts() {
   const year = $('#score-latest-year'), label = $('#score-latest');
   if (year && top) {
     year.textContent = latest.year;
+    label.removeAttribute('data-zh'); // the static Chinese is for zh/index.html; this text is kept current here
     const where = top.at ? (zh() ? top.at.zh : top.at.en) : '';
     label.textContent = zh()
       ? `${where}${where && !where.includes('·') ? '區域賽' : ''}${top.zh}${more > 0 ? `，本季再添 ${more} 座獎項` : ''}`
@@ -96,14 +100,17 @@ function fillCounts() {
 
 // ============================================================ i18n
 
+// The same words as the static <title> and description in index.html (the Chinese ones in data-zh, which
+// tools/seo/build.mjs writes into zh/index.html), with the counts kept current from data.js. They name the
+// team and school the way people search for them: FRC 8806, OLPDL, 崇光機器人隊, 崇光機器人社, 崇光高中 and 崇光女中.
 const META = {
   en: {
-    title: `FRC Team 8806 · ${N.awards} awards in ${N.seasons} seasons · Partner with us`,
-    desc: `45 students from Our Lady of Providence High School, New Taipei City. 2022 Regional Winner, ${N.awards} FRC awards, ${N.regionals} regionals in ${joinList(PLACES_PLAYED, 'en')}. See what sponsors get and where every NT$ goes.`,
+    title: 'FRC Team 8806 · OLPDL robotics team, New Taipei, Taiwan',
+    desc: `FRC Team 8806 (OLPDL) is the robotics team of Our Lady of Providence High School (崇光高中), New Taipei City, Taiwan: 45 students, 2022 Regional Winner, ${N.awards} FRC awards, ${N.regionals} regionals in ${joinList(PLACES_PLAYED, 'en')}. Partner with us.`,
   },
   'zh-Hant': {
-    title: `FRC 8806 崇光高中機器人隊 · ${zhNum(N.seasons)}個賽季、${zhNum(N.awards)}座獎項 · 成為贊助夥伴`,
-    desc: `FRC 第 8806 隊（OLPDL）— 新北市崇光高中 45 位學生。2022 年新秀賽季奪下聯盟冠軍，${zhNum(N.seasons)}個賽季 ${N.awards} 座 FRC 獎項，${N.regionals} 場區域賽，足跡遍及${joinList(PLACES_PLAYED, 'zh')}。看看贊助效益與每一塊錢的去向。`,
+    title: 'FRC 8806 崇光機器人隊 · 新北市崇光高中 OLPDL',
+    desc: `FRC 8806 崇光機器人隊（OLPDL，也稱崇光機器人社），來自新北市天主教崇光高中（崇光女中）。45 位學生，2022 年新秀賽季奪下聯盟冠軍，${zhNum(N.seasons)}個賽季拿下 ${N.awards} 座 FRC 獎項，${N.regionals} 場區域賽足跡遍及${joinList(PLACES_PLAYED, 'zh')}。歡迎成為贊助夥伴。`,
   },
 };
 
@@ -138,11 +145,8 @@ function applyLang() {
   listeners.forEach((fn) => fn());
 }
 
-$('#lang-toggle').addEventListener('click', () => {
-  lang = zh() ? 'en' : 'zh-Hant';
-  try { localStorage.setItem('lang', lang); } catch (e) { /* storage unavailable */ }
-  applyLang();
-});
+// The other language is the other address (/ and /zh/): the toggle remembers the choice and opens it.
+$('#lang-toggle').addEventListener('click', () => switchLang(zh() ? 'en' : 'zh-Hant'));
 
 // ============================================================ nav + rail
 
@@ -288,10 +292,10 @@ function renderSeasons() {
     const latest = i === 0;
     const n = awardsOf(s).length;
     const media = s.img
-      ? `<img class="season__img" src="assets/img/${s.img}" alt="${esc(alt(s))}" loading="lazy" width="640" height="480">`
+      ? `<img class="season__img" src="${IMG}${s.img}" alt="${esc(alt(s))}" loading="lazy" width="640" height="480">`
       : latest
         ? `<div class="season__img season__stat"><span class="season__stat-year">${UI(`${s.year} season`, `${s.year} 賽季`)}</span><span><span class="season__stat-num">${n}</span><span class="season__stat-label">${UI(n === 1 ? 'FRC award' : 'FRC awards', '座 FRC 獎項')}</span><span class="season__stat-sub">${UI(`${s.regionals || 1} regionals`, `${s.regionals || 1} 場區域賽`)}</span></span></div>`
-        : '<div class="season__img season__img--empty" aria-hidden="true"><img src="assets/img/mark-white.webp" alt="" width="512" height="512" loading="lazy"></div>';
+        : `<div class="season__img season__img--empty" aria-hidden="true"><img src="${IMG}mark-white.webp" alt="" width="512" height="512" loading="lazy"></div>`;
     return renderSeason(s, media, latest);
   }).join('');
   renderGoalsAndLinks();
@@ -376,7 +380,7 @@ function renderImpact() {
   // Events the team hosted are told in the #partner callout; this list is press coverage only.
   $('#media-list').innerHTML = MEDIA.filter((m) => !m.hosted).map((m) => `
     <div class="media-item">
-      <img src="assets/img/${m.img}" alt="" loading="lazy" width="112" height="84">
+      <img src="${IMG}${m.img}" alt="" loading="lazy" width="112" height="84">
       <div><time datetime="${m.date}">${fmtDate(m.date)}</time><p>${esc(t(m.t))}</p>${m.note ? `<small>${esc(t(m.note))}</small>` : ''}</div>
     </div>`).join('');
   $('#exchange-log').innerHTML = EXCHANGES.map((x) => `<li><time datetime="${x.date}">${fmtDate(x.date)}</time><span><b>${esc(t(x.teams))}</b> · ${esc(t(x.where))}</span></li>`).join('');
@@ -777,7 +781,7 @@ function renderContact() {
     `<a class="btn btn--ghost" href="${SITE.facebook}" target="_blank" rel="noopener">${ICONS.ext}<span>Facebook</span></a>`,
     SITE.email ? `<a class="btn btn--ghost" href="mailto:${SITE.email}">${ICONS.mail}<span>${UI('E-mail the team', '寄信給我們')}</span></a>` : '',
     SITE.proposalUrl ? `<a class="btn btn--ghost" href="${esc(SITE.proposalUrl)}" target="_blank" rel="noopener" download>${ICONS.file}<span>${UI('Download our sponsorship proposal (PDF)', '下載贊助企劃書（PDF）')}</span></a>` : '',
-    `<a class="btn btn--ghost" href="sponsor/${zh() ? '?lang=zh' : ''}${PREVIEW ? (zh() ? '&' : '?') + 'draft' : ''}">${ICONS.file}<span>${UI('One-page sponsor sheet', '一頁式贊助簡介')}</span></a>`,
+    `<a class="btn btn--ghost" href="sponsor/${PREVIEW ? '?draft' : ''}">${ICONS.file}<span>${UI('One-page sponsor sheet', '一頁式贊助簡介')}</span></a>`,
   ];
   $('#contact-buttons').innerHTML = btns.join('');
   const names = SPONSORS.map((s) => t(s));
@@ -1123,14 +1127,12 @@ function initShowcase() {
 
 // ============================================================ content pages + videos
 
-// Links to results/, outreach/ and videos/ keep the language in the address. The Videos links stay
-// hidden until VIDEOS in data.js has a video.
+// The Videos links stay hidden until VIDEOS in data.js has a video. (The links need no language: on the
+// Chinese copy, zh/, the same relative links lead to the Chinese pages.)
 function renderPageLinks() {
   $$('[data-page-link]').forEach((a) => {
     a.hidden = a.dataset.pageLink === 'videos' && !HAS_VIDEOS;
     if (a.parentElement.tagName === 'LI') a.parentElement.hidden = a.hidden;
-    const [path, hash] = a.getAttribute('href').split('#');
-    a.href = path.split('?')[0] + (zh() ? '?lang=zh' : '') + (hash ? '#' + hash : '');
   });
 }
 

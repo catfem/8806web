@@ -17,12 +17,14 @@ const UI = (en, zh) => (root.getAttribute('data-lang') === 'zh-Hant' ? zh : en);
 const hello = (name) => UI(`${name ? `Hi, I’m ${name}!` : 'Meow!'} Welcome to the secret style: the same site on a computer from 2000. You can switch back any time.`,
   `${name ? `嗨，我是 ${name}！` : '喵！'}歡迎來到隱藏風格：同一個網站，開在 2000 年的電腦上。隨時都可以切換回來。`);
 
-// The same page in the Y2K edition: the query (language, product) and the section come along.
+// The same page in the Y2K edition: the query (product) and the section come along, and the language as
+// ?lang=zh (the Y2K edition has one address for both languages).
 export function y2kUrl() {
-  const file = location.pathname.split('/').pop() || '';
-  const inShop = /\/shop\/[^/]*$/.test(location.pathname);
+  const path = location.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+  const q = location.search.slice(1).split('&').filter((s) => s && !/^lang=/i.test(s));
+  if (root.getAttribute('data-lang') === 'zh-Hant') q.push('lang=zh');
   const hash = location.hash === '#supply' ? '#robot' : location.hash; // the Y2K home has no 06.1 sheet
-  return (inShop ? `../y2k/shop/${file}` : 'y2k/') + location.search + hash;
+  return '/y2k' + path + (q.length ? '?' + q.join('&') : '') + hash;
 }
 
 const CSS = `

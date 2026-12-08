@@ -12,9 +12,10 @@ const UI = (en, zh) => (root.getAttribute('data-lang') === 'zh-Hant' ? zh : en);
 const $ = (s, r = document) => r.querySelector(s);
 
 // The same page in the main style: y2k/ → /, y2k/shop/x → /shop/x, y2k/results/ → /results/ (query and
-// section kept).
+// section kept), or its Chinese copy under /zh/ while the Y2K edition is in Chinese.
 export function mainUrl() {
-  return location.pathname.replace(/\/y2k(\/|$)/, '/') + location.search + location.hash;
+  const path = location.pathname.replace(/^\/y2k(?=\/|$)/, '') || '/';
+  return (root.getAttribute('data-lang') === 'zh-Hant' ? '/zh' : '') + path + location.search + location.hash;
 }
 
 export function switchBack() {

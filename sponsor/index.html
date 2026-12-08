@@ -22,10 +22,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-WQPPKD6N');</script>
   <!-- End Google Tag Manager -->
   <!-- tag:end -->
-  <title>Sponsor sheet · FRC Team 8806</title>
-  <meta name="description" content="FRC Team 8806 on one page: results, what sponsors get, where the money goes and how to reach us. Print it or save it as a PDF.">
+  <title data-zh="贊助簡介 · FRC 8806 崇光機器人隊">Sponsor sheet · FRC Team 8806</title>
+  <meta name="description" content="FRC Team 8806 on one page: results, what sponsors get, where the money goes and how to reach us. Print it or save it as a PDF." data-zh-content="FRC 8806 一頁式贊助簡介：戰績、贊助回饋、經費用途與聯絡方式。可直接列印或存成 PDF。">
   <meta name="theme-color" content="#121316">
   <!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->
+  <link rel="canonical" href="https://8806web.ctze.workers.dev/sponsor/">
+  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/sponsor/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/sponsor/">
+  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/sponsor/">
   <meta property="og:url" content="https://8806web.ctze.workers.dev/sponsor/">
   <meta property="og:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -35,10 +39,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_TW">
   <meta name="twitter:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
-  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/sponsor/">
-  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/sponsor/?lang=zh">
-  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/sponsor/">
-  <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href="https://8806web.ctze.workers.dev/sponsor/"+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>
   <!-- seo:end -->
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon-64.png">
@@ -50,13 +50,25 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="sheet.css">
 
   <script>
-    // Language before the first paint, as on the home page: ?lang=zh|en, then the saved choice, then the browser.
+    // Language before the first paint: the address (this page, or its Chinese copy under /zh/), as on every page.
     (function () {
       var d = document.documentElement, l;
-      var q = /[?&]lang=(zh|en)/i.exec(location.search);
-      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
-      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
-      if (!l) l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      // The language is the address: English here, Chinese in the copy under /zh/ (tools/seo/build.mjs writes
+      // it with lang="zh-Hant"). A ?lang= link, the saved choice or, on an English page, a Chinese browser
+      // opens the other address instead.
+      l = d.lang === 'zh-Hant' ? 'zh-Hant' : 'en';
+      var q = /[?&]lang=(zh|en)/i.exec(location.search), want = null;
+      if (q) want = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      else {
+        try { want = localStorage.getItem('lang'); } catch (e) {}
+        if (!want && l === 'en' && /^zh/i.test(navigator.language || '')) want = 'zh-Hant';
+      }
+      if ((want === 'en' || want === 'zh-Hant') && want !== l) {
+        var p = location.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+        d.style.visibility = 'hidden';
+        location.replace((want === 'en' ? p : '/zh' + p) + location.search + location.hash);
+        return;
+      }
       d.setAttribute('data-lang', l);
       window.loadCJKFont = function () {
         if (document.getElementById('font-tc')) return;
@@ -75,7 +87,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- The bar above the paper: never printed -->
   <div class="bar" role="toolbar" aria-label="Sheet tools" data-zh-aria="簡介工具">
     <a class="bar__back" href="../#sponsor"><span aria-hidden="true">←</span> <span data-zh="回到網站">Back to the website</span></a>
-    <button class="bar__btn" id="lang-toggle" type="button">中文</button>
+    <button class="bar__btn" id="lang-toggle" type="button" data-zh="EN">中文</button>
     <button class="bar__btn bar__btn--main" id="print" type="button" data-zh="列印 / 存成 PDF">Print / Save as PDF</button>
   </div>
   <p class="bar__tip" data-zh="存成 PDF：按「列印」，目的地選「另存為 PDF」，紙張 A4，邊界「無」。">To save a PDF: press Print, choose <b>Save as PDF</b>, paper A4, margins <b>None</b>.</p>

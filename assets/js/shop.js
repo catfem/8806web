@@ -18,7 +18,9 @@ const live = () => root.classList.contains('mo') && !REDUCED.matches;
 
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]));
 const catOf = (id) => CATEGORIES.find((c) => c.id === id);
-const IMG = (src, w) => `../assets/img/shop/${src}-${w}.webp`;
+// By full address, so the Chinese copy of the shop (zh/shop/) finds the pictures too.
+const SHOP_IMG = new URL('../img/shop/', import.meta.url).href;
+const IMG = (src, w) => `${SHOP_IMG}${src}-${w}.webp`;
 const srcset = (src) => `${IMG(src, 600)} 600w, ${IMG(src, 1200)} 1200w`;
 const fitOf = (p) => (p.fit ? SIZE_GUIDE[p.fit] : null);
 const ICON_ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
@@ -132,15 +134,24 @@ function initShop() {
 
 // ============================================================ product page
 
-// For search engines: the product's own address (in the language the address asks for) and its
-// details as structured data, so a search can show the name, picture and price.
+// For search engines: the product's own address (English, or the Chinese copy under zh/), its other
+// language, and its details as structured data, so a search can show the name, picture and price.
 function productSEO(p) {
-  const zhURL = /[?&]lang=zh/i.test(location.search);
-  const url = `${SITE.url}shop/product?item=${encodeURIComponent(p.id)}${zhURL ? '&lang=zh' : ''}`;
-  let link = document.querySelector('link[rel="canonical"]');
-  if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.append(link); }
-  link.href = url;
-  const pick = (o) => (zhURL ? o.zh : o.en);
+  const item = `shop/product?item=${encodeURIComponent(p.id)}`;
+  const en = SITE.url + item;
+  const zhAddr = `${SITE.url}zh/${item}`;
+  const url = zh() ? zhAddr : en;
+  const link = (rel, href, hreflang) => {
+    const sel = `link[rel="${rel}"]${hreflang ? `[hreflang="${hreflang}"]` : ''}`;
+    let l = document.querySelector(sel);
+    if (!l) { l = document.createElement('link'); l.rel = rel; if (hreflang) l.hreflang = hreflang; document.head.append(l); }
+    l.href = href;
+  };
+  link('canonical', url);
+  link('alternate', en, 'en');
+  link('alternate', zhAddr, 'zh-Hant');
+  link('alternate', en, 'x-default');
+  const pick = (o) => (zh() ? o.zh : o.en);
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -390,7 +401,7 @@ function renderFooter() {
 if (PAGE === 'shop') {
   initLang({
     en: { title: '8806 Supply · The FRC Team 8806 shop', desc: 'Tees, a hoodie, a cap, trading pins and more, designed around our robot and our crest. Made to order for FRC Team 8806 from New Taipei City.' },
-    'zh-Hant': { title: '8806 Supply · FRC 8806 隊伍商店', desc: 'T 恤、連帽衫、棒球帽、交換徽章等商品，圍繞著我們的機器人與隊徽設計。FRC 8806 新北市崇光高中，接單後製作。' },
+    'zh-Hant': { title: '8806 Supply · FRC 8806 崇光機器人隊商店', desc: 'T 恤、連帽衫、棒球帽、交換徽章等商品，圍繞著我們的機器人與隊徽設計。FRC 8806 崇光機器人隊（新北市崇光高中）接單後製作。' },
   });
   initShop();
 } else if (PAGE === 'product') initProduct();

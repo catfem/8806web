@@ -22,14 +22,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-WQPPKD6N');</script>
   <!-- End Google Tag Manager -->
   <!-- tag:end -->
-  <title>Privacy &amp; cookies · FRC Team 8806</title>
-  <meta name="description" content="What the FRC Team 8806 website collects (Google Analytics visit statistics), why, how long it's kept, and how to switch it off.">
+  <title data-zh="隱私權與 Cookie · FRC 8806">Privacy &amp; cookies · FRC Team 8806</title>
+  <meta name="description" content="What the FRC Team 8806 website collects (Google Analytics visit statistics), why, how long it's kept, and how to switch it off." data-zh-content="FRC 8806 網站收集哪些資料（Google Analytics 造訪統計）、為什麼收集、保留多久，以及如何關閉。">
   <meta name="theme-color" content="#121316">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Privacy &amp; cookies · FRC Team 8806">
-  <meta property="og:description" content="What the FRC Team 8806 website collects, why, how long it's kept, and how to switch it off.">
+  <meta property="og:title" content="Privacy &amp; cookies · FRC Team 8806" data-zh-content="隱私權與 Cookie · FRC 8806">
+  <meta property="og:description" content="What the FRC Team 8806 website collects, why, how long it's kept, and how to switch it off." data-zh-content="FRC 8806 網站收集哪些資料（Google Analytics 造訪統計）、為什麼收集、保留多久，以及如何關閉。">
   <!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->
+  <link rel="canonical" href="https://8806web.ctze.workers.dev/privacy/">
+  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/privacy/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/privacy/">
+  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/privacy/">
   <meta property="og:url" content="https://8806web.ctze.workers.dev/privacy/">
   <meta property="og:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -39,10 +43,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_TW">
   <meta name="twitter:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
-  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/privacy/">
-  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/privacy/?lang=zh">
-  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/privacy/">
-  <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href="https://8806web.ctze.workers.dev/privacy/"+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>
   <!-- seo:end -->
   <!-- The privacy notice (Taiwan Personal Data Protection Act, Article 8; Google Analytics terms). If the site
        starts collecting something new (a tag added in Tag Manager, a link to Google Ads…), update this page first.
@@ -57,10 +57,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     (function () {
       var d = document.documentElement, l;
       d.className = d.className.replace('no-js', 'js');
-      var q = /[?&]lang=(zh|en)/i.exec(location.search);
-      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
-      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
-      if (!l) l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      // The language is the address: English here, Chinese in the copy under /zh/ (tools/seo/build.mjs writes
+      // it with lang="zh-Hant"). A ?lang= link, the saved choice or, on an English page, a Chinese browser
+      // opens the other address instead.
+      l = d.lang === 'zh-Hant' ? 'zh-Hant' : 'en';
+      var q = /[?&]lang=(zh|en)/i.exec(location.search), want = null;
+      if (q) want = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      else {
+        try { want = localStorage.getItem('lang'); } catch (e) {}
+        if (!want && l === 'en' && /^zh/i.test(navigator.language || '')) want = 'zh-Hant';
+      }
+      if ((want === 'en' || want === 'zh-Hant') && want !== l) {
+        var p = location.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+        d.style.visibility = 'hidden';
+        location.replace((want === 'en' ? p : '/zh' + p) + location.search + location.hash);
+        return;
+      }
       d.setAttribute('data-lang', l);
       window.loadCJKFont = function () {
         if (document.getElementById('font-tc')) return;
@@ -114,7 +126,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <main class="pv">
     <div class="pv__strip">
       <a href="../" id="home"><span aria-hidden="true">←</span> FRC 8806</a>
-      <button class="pv__lang" id="lang-toggle" type="button">中文</button>
+      <button class="pv__lang" id="lang-toggle" type="button" data-zh="EN">中文</button>
     </div>
 
     <h1 class="pv__h" data-zh="隱私權與 Cookie">Privacy &amp; cookies</h1>
@@ -243,7 +255,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const links = [`<a href="https://www.instagram.com/${esc(SITE.instagram)}/" target="_blank" rel="noopener">Instagram @${esc(SITE.instagram)}</a>`];
       if (SITE.email) links.push(`<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`);
       document.getElementById('contact').innerHTML = links.join(UI(' or ', ' 或 ')) + UI('.', '。');
-      document.getElementById('home').href = '../' + (zh() ? '?lang=zh' : '');
       const pay = document.getElementById('pay-sec');
       pay.hidden = !shows(PAYMENT);
       pay.querySelector('.draft-stamp')?.remove();

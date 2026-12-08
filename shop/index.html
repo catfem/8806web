@@ -22,14 +22,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-WQPPKD6N');</script>
   <!-- End Google Tag Manager -->
   <!-- tag:end -->
-  <title>8806 Supply · The FRC Team 8806 shop</title>
-  <meta name="description" content="Tees, a hoodie, a cap, trading pins and more, designed around our robot and our crest. Made to order for FRC Team 8806 from New Taipei City.">
+  <title data-zh="8806 Supply · FRC 8806 崇光機器人隊商店">8806 Supply · The FRC Team 8806 shop</title>
+  <meta name="description" content="Tees, a hoodie, a cap, trading pins and more, designed around our robot and our crest. Made to order for FRC Team 8806 from New Taipei City." data-zh-content="T 恤、連帽衫、棒球帽、交換徽章等商品，圍繞著我們的機器人與隊徽設計。FRC 8806 崇光機器人隊（新北市崇光高中）接單後製作。">
   <meta name="theme-color" content="#121316">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="8806 Supply · The FRC Team 8806 shop">
-  <meta property="og:description" content="Tees, a hoodie, a cap, trading pins and more, designed around our robot and our crest. Made to order for FRC Team 8806 from New Taipei City.">
+  <meta property="og:title" content="8806 Supply · The FRC Team 8806 shop" data-zh-content="8806 Supply · FRC 8806 崇光機器人隊商店">
+  <meta property="og:description" content="Tees, a hoodie, a cap, trading pins and more, designed around our robot and our crest. Made to order for FRC Team 8806 from New Taipei City." data-zh-content="T 恤、連帽衫、棒球帽、交換徽章等商品，圍繞著我們的機器人與隊徽設計。FRC 8806 崇光機器人隊（新北市崇光高中）接單後製作。">
   <!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->
+  <link rel="canonical" href="https://8806web.ctze.workers.dev/shop/">
+  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/shop/">
+  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/shop/">
   <meta property="og:url" content="https://8806web.ctze.workers.dev/shop/">
   <meta property="og:image" content="https://8806web.ctze.workers.dev/assets/img/shop/collection-1000.webp">
   <meta property="og:image:alt" content="The 8806 Supply collection">
@@ -37,10 +41,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_TW">
   <meta name="twitter:image" content="https://8806web.ctze.workers.dev/assets/img/shop/collection-1000.webp">
-  <link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/shop/">
-  <link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/shop/?lang=zh">
-  <link rel="alternate" hreflang="x-default" href="https://8806web.ctze.workers.dev/shop/">
-  <script>(function(){var l=document.createElement('link');l.rel='canonical';l.href="https://8806web.ctze.workers.dev/shop/"+(/[?&]lang=zh/i.test(location.search)?'?lang=zh':'');document.head.appendChild(l);})();</script>
   <!-- seo:end -->
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/img/favicon-64.png">
@@ -65,17 +65,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       try {
         if (localStorage.getItem('style-8806') === 'y2k' && !/[?&]style=main/.test(location.search)) {
           d.style.visibility = 'hidden';
-          location.replace('../y2k/shop/' + (location.pathname.split('/').pop() || '') + location.search + location.hash);
+          location.replace('/y2k' + (location.pathname.replace(/^\/zh(?=\/|$)/, '') || '/') + (d.lang === 'zh-Hant' && !/[?&]lang=/.test(location.search) ? (location.search ? location.search + '&' : '?') + 'lang=zh' : location.search) + (location.hash === '#supply' ? '#robot' : location.hash));
           return;
         }
       } catch (e) {}
       var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       d.className = d.className.replace('no-js', 'js') + (rm ? '' : ' mo');
       if (!rm) setTimeout(function () { if (!window.__motionReady) d.classList.remove('mo'); }, 3000);
-      var q = /[?&]lang=(zh|en)/i.exec(location.search);
-      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
-      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
-      if (!l) l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      // The language is the address: English here, Chinese in the copy under /zh/ (tools/seo/build.mjs writes
+      // it with lang="zh-Hant"). A ?lang= link, the saved choice or, on an English page, a Chinese browser
+      // opens the other address instead.
+      l = d.lang === 'zh-Hant' ? 'zh-Hant' : 'en';
+      var q = /[?&]lang=(zh|en)/i.exec(location.search), want = null;
+      if (q) want = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      else {
+        try { want = localStorage.getItem('lang'); } catch (e) {}
+        if (!want && l === 'en' && /^zh/i.test(navigator.language || '')) want = 'zh-Hant';
+      }
+      if ((want === 'en' || want === 'zh-Hant') && want !== l) {
+        var p = location.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+        d.style.visibility = 'hidden';
+        location.replace((want === 'en' ? p : '/zh' + p) + location.search + location.hash);
+        return;
+      }
       d.setAttribute('data-lang', l);
       window.loadCJKFont = function () {
         if (document.getElementById('font-tc')) return;
@@ -118,7 +130,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
         <span data-zh="選單">Menu</span>
       </button>
-      <button class="nav__cell nav__lang" id="lang-toggle" type="button" aria-label="Switch language">中文</button>
+      <button class="nav__cell nav__lang" id="lang-toggle" type="button" aria-label="Switch language" data-zh="EN">中文</button>
       <a class="nav__cell nav__ig" href="https://www.instagram.com/frc_team_8806/" target="_blank" rel="noopener" aria-label="Instagram @frc_team_8806">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.4"/><circle cx="8" cy="8" r="2.8"/><circle cx="11.6" cy="4.4" r=".5" fill="currentColor" stroke="none"/></svg>
       </a>
@@ -270,7 +282,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <img src="../assets/img/logo-160.webp" width="40" height="40" alt="" loading="lazy">
         <div>
           <b>8806 Supply · FRC Team 8806</b>
-          <span data-zh="天主教崇光高級中學 · 新北市">Our Lady of Providence High School · New Taipei City, Taiwan</span>
+          <span data-zh="崇光機器人社 · 天主教崇光高級中學（崇光女中）· 新北市">Our Lady of Providence High School · New Taipei City, Taiwan</span>
         </div>
       </div>
       <!-- The shop's drawing title block (no rail here, so it stays at every width) -->
