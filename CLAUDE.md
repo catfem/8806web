@@ -346,11 +346,13 @@ it unless they are ported.
   - #28 SEO (branch `claude/seo-chinese-pages`, at the user's request). Real Chinese pages at `/zh/`
     instead of `?lang=zh` (JS-only Chinese, a JS canonical), static canonical and hreflang, and the team's
     English and Chinese names in titles, descriptions, footers and structured data.
-  - Next: animation on the computer (December 2026). The user said the gearbox's spinning and the scroll
+  - #29 animation on the computer (December 2026). The user said the gearbox's spinning and the scroll
     pop-ins were "losing" (lagging, or missing) on the desktop site. The gearbox now turns GPU layers
     instead of redrawing a canvas, its scroll listener no longer forces layout off the hero, the pop-ins
     come back when the scripts arrive after the 3 s backstop, and module preloads start motion sooner.
-    The user also said it was not about phones: the gearbox stays desktop only.
+    The user also said it was not about phones: the gearbox stays desktop only. Also: the shop's product
+    grid no longer widens phone pages by 1px (its overhang is clipped at ≤760 px, where the column has no
+    side rules).
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

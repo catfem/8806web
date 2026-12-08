@@ -97,6 +97,8 @@ html[data-lang="zh-Hant"] .shophero__title { font-size: clamp(38px, 5cqi, 64px);
 @media (max-width: 1099px) { .products { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1099px) { .products--row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .products { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* On phones the column has no side rules, so the overhang would only push the page 1px sideways: clip it. */
+@media (max-width: 760px) { .sec:has(> .products) { overflow-x: clip; } }
 
 .product__link { display: flex; flex-direction: column; height: 100%; padding-bottom: 20px; transition: background-color .2s; }
 .product__link:hover { background: var(--bg-2); }
