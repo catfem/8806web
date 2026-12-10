@@ -6,11 +6,11 @@ The official website of FRC Team 8806, OLPDL (Our Lady of Providence High School
 - **Repo:** `catfem/8806web`.
 - **Live:** https://8806web.ctze.workers.dev/, a Cloudflare Worker named `8806web`. It became the team's
   official site in December 2026.
-- **Stack:** static and bilingual (English / Traditional Chinese). There is **no build step, no
-  package.json, no server and no test suite**: plain HTML, CSS and browser ES modules, with vendored
-  three.js r169, Lenis 1.3.26 and qrcode-generator.
+- **Stack:** static and bilingual (English / Traditional Chinese), plus one small Worker (`worker/`)
+  for team sign-in. There is **no build step, no package.json and no test suite**: plain HTML, CSS
+  and browser ES modules, with vendored three.js r169, Lenis 1.3.26 and qrcode-generator.
 - **Docs:** `README.md` describes every feature's behaviour in detail. `docs/MARKETING.md` is the guide
-  for the non-coding marketing team. `docs/ROADMAP.md` covers what waits for a future back system.
+  for the non-coding marketing team. `docs/ROADMAP.md` covers what is built of the shared back system and what still waits.
 - **Credit:** every footer credits the site to *cat & Claude*.
 
 ## Commands
@@ -19,6 +19,8 @@ The official website of FRC Team 8806, OLPDL (Our Lady of Providence High School
 python3 -m http.server 8000          # serve the repo root; ES modules don't work from file://
 npx wrangler dev                     # serve as Cloudflare does (404.html handling, .html-less URLs), :8787
 npx wrangler deploy --dry-run        # check wrangler.jsonc without publishing
+# Team sign-in locally: put WORKSHOP_KEY=<key> in .dev.vars (gitignored), run `npx wrangler dev`, and
+# point a local FCguestsys server's System → Team website at http://127.0.0.1:8787 with the same key.
 node tools/seo/build.mjs             # rewrite sitemap.xml, robots.txt and the generated <head> blocks
 node tools/merch/render.cjs          # re-render shop product images (needs the server on :8806 + Playwright)
 python3 tools/merch/production/make.py && node tools/merch/production/export.cjs   # merch/ machine files
@@ -33,6 +35,8 @@ There is no linter or test runner; checking is done in a real browser (see *Veri
 - `.assetsignore` keeps config files off the site.
 - Cloudflare drops `.html` from addresses.
 - Builds of other branches always fail. That is known and needs no fix.
+- The secret `WORKSHOP_KEY` is set in Cloudflare (Settings → Variables and Secrets), never in the repo;
+  it is the key shown in the workshop's admin panel (System → Team website).
 
 ## Architecture
 
@@ -46,6 +50,7 @@ script and one entry module:
 | `sponsor/index.html` (printable A4 sheet) | `sponsor/sheet.js`, `sheet.css` |
 | `results/`, `outreach/`, `videos/` (content pages) | `assets/js/page.js` (+ `content.js`, `videos.js`, `page.css`) |
 | `privacy/index.html`, `404.html` | inline `<script type="module">` |
+| `account/index.html` (team sign-in, no analytics) | `account/account.js`, `account.css` |
 | `m/` (member cards, unlisted, no analytics) | `m/js/page.js`, `m/js/make.js` (see `m/README.md`) |
 | `zh/` (Chinese copies, generated) | the same entries as their English pages |
 | `y2k/` (alternate edition) | `y2k/assets/js/main.js` (home), `shop.js`, `page.js` (`y2k/results/`, `outreach/`, `videos/`) |
@@ -67,6 +72,20 @@ script and one entry module:
 - Counts in the copy are computed from these files. The static `<title>` and meta description in
   `index.html` (and their `data-zh` / `data-zh-content`) are the exception: edit them by hand, matching
   `META` in `main.js`.
+
+**Team sign-in (`worker/`, `account/`).** Accounts live on the workshop's check-in server
+(catfem/FCguestsys), never here. `worker/index.js` sends `/api/*` to one Durable Object, the hub
+(`worker/hub.js`, SQLite storage); every other address is a static file. The workshop server dials
+`wss://<site>/api/hub/link` and keeps it open, signed with an HMAC of the time made with
+`WORKSHOP_KEY` (each signature works once, `seen`). The hub relays the page's calls over that link
+(login, me, calendar, visits, password, username, absence, card, messages) and keeps only: session
+hashes (`__Host-session` holds a random token; the hub stores its SHA-256, the account number and
+`session_version`, 30 days), wrong-password counts per hashed address (10 minutes), and the opt-in
+member-card statuses (`/api/status?u=<id>`, deleted whenever the link drops). With no link, every
+call answers 503 `workshop_offline` and `account/` says sign-in isn't available right now (there is
+no Cloudflare 530: the Worker itself is always up). `account/account.js` shows what the app's student
+mode shows (home, hours, calendar with *I can't come*, messages) plus *Account* (username, password,
+member card).
 
 **Generated blocks: don't hand-edit.** `tools/seo/build.mjs` overwrites:
 - the `<!-- seo:start -->`…`<!-- seo:end -->` block in page heads;
@@ -231,12 +250,14 @@ it unless they are ported.
   - A new `localStorage` key goes in its *Kept in your browser only* list.
   - The page promises at most 14 months of data retention. Its *Google signals* row says signals is on;
     remove the row if signals is turned off.
-- **Static only:** no login, accounts or backend. Shop orders and pledges are sent by copying text into
+- **No personal data on the site:** sign-in is relayed to the workshop server (see *Team sign-in*); the
+  hub keeps no names, hours, messages or passwords. Anything new it keeps needs the privacy page first.
+  The shop and pledges still have no backend: orders and pledges are sent by copying text into
   an Instagram chat. Payments can only be a link to a payment service's own page or bank details
   (`PAYMENT`, a draft placeholder); Stripe doesn't open accounts in Taiwan. `docs/ROADMAP.md` records the planned shared back system with the team's other
   app (a separate repo).
-- **Member cards (`m/`):** nothing on the site links to them; no nav item or button. They carry no
-  analytics.
+- **Member cards (`m/`):** no nav item or button leads to them (only a member's own account page links
+  to their own card). They carry no analytics, and neither does `account/`.
 - **No merch drops** for now.
 - **Accessibility and motion:**
   - Text contrast is ≥ 4.5:1 on every surface, and no text is under 11 px.
@@ -353,6 +374,10 @@ it unless they are ported.
     The user also said it was not about phones: the gearbox stays desktop only. Also: the shop's product
     grid no longer widens phone pages by 1px (its overhang is clipped at ≤760 px, where the column has no
     side rules).
+  - #30 team sign-in (December 2026, with catfem/FCguestsys#38). The user asked for the account plan
+    built with both systems combined: one account, usernames and passwords people choose, a personal page
+    showing what the app shows, and a page saying sign-in isn't available when the workshop is off. Built
+    as `worker/` + `account/` (see *Team sign-in*); member cards got their workshop status.
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

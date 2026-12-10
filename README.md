@@ -2,7 +2,7 @@
 
 example for dropshipping to FRC 8806 marketing deparatment. ( yes is mocking but for educational purpose)
 
-The official website of **FRC Team 8806 — Our Lady of Providence Dream League (OLPDL)**, first built from the team's 2025 sponsorship proposal. It's a static site with no build step: open it, edit it, and host it anywhere. It runs on Cloudflare Workers at **https://8806web.ctze.workers.dev/**.
+The official website of **FRC Team 8806 — Our Lady of Providence Dream League (OLPDL)**, first built from the team's 2025 sponsorship proposal. It's a static site with no build step, plus one small Worker for team sign-in. It runs on Cloudflare Workers at **https://8806web.ctze.workers.dev/**.
 
 **Keeping it up to date?** Start with [`docs/MARKETING.md`](docs/MARKETING.md), the guide for the marketing team: editing on GitHub without code, drafts, the facts still to confirm, the monthly routine, the sponsor sheet, getting found on Google and visitor numbers.
 
@@ -59,7 +59,33 @@ To try it exactly as Cloudflare serves it (the 404 page included): `npx wrangler
 http://localhost:8787. `npx wrangler deploy --dry-run` checks the config without publishing.
 
 The site also works on any static host (GitHub Pages: **Settings → Pages**, branch `main`, folder `/`),
-but without the 404 handling above.
+but without the 404 handling above and without team sign-in.
+
+## Team sign-in
+
+[`account/`](account/) (and `zh/account/`) is where team members sign in with their account from the
+workshop's check-in system ([catfem/FCguestsys](https://github.com/catfem/FCguestsys)), the same
+username and password as the team app. Signed in, they see what the app's student mode shows: in or
+out, hours, visits, points, classes, the calendar with *I can't come*, announcements and messages with
+the mentors; under *Account* they change their username or password and choose whether their member
+card shows that they are in the workshop.
+
+Accounts and records stay on the workshop server. That server opens a WebSocket to this site
+(`/api/hub/link`, handled by [`worker/hub.js`](worker/hub.js)) and answers each request through it, so
+the workshop needs no open port. The site keeps only hashed session tokens, hashed addresses of wrong
+passwords for 10 minutes and the opt-in card statuses (see the privacy page). When the workshop server
+is off, the page says sign-in isn't available right now and checks again every 30 seconds.
+
+Setting it up, once:
+
+1. In the workshop's admin panel: **System → Team website**, copy the key.
+2. In Cloudflare: the `8806web` Worker → **Settings → Variables and Secrets** → add a **secret** named
+   `WORKSHOP_KEY` with that key.
+3. Back in the admin panel, turn the link on. `https://8806web.ctze.workers.dev/api/hub` then says
+   `"online": true`.
+
+Locally: put `WORKSHOP_KEY=<key>` in `.dev.vars` (ignored by git and never published), run
+`npx wrangler dev`, and point a local workshop server at `http://127.0.0.1:8787` with the same key.
 
 ## Search engines and link previews
 
@@ -222,15 +248,16 @@ to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confir
 | `videos/` | **Videos**: every entry in `VIDEOS`, newest first. Hidden from search engines and from the site's links until there is a video. |
 | `sponsor/` | **The one-page sponsor sheet**: results, benefits, levels, budget, contact and a QR code on one A4 page, built from `data.js`, bilingual, with a *Print / Save as PDF* button. Linked from the contact block. |
 | `404.html` | **Page not found**, with the black cat waving, for any broken link (served by Cloudflare, see *Deploy*). |
+| `account/`, `worker/` | **Team sign-in** and the Worker behind `/api/` (see *Team sign-in*). Linked from the footers of the home and content pages. |
 | `privacy/` | **Privacy & cookies**: what the site collects, why, for how long, the visitor's rights, and a switch that turns Google Analytics off in their browser. Linked from every footer. |
 | `docs/MARKETING.md` | **The marketing team's guide** to running the site without code. |
 | `tools/seo/` | The sitemap, `robots.txt` and head-tag generator (see *Search engines and link previews*). |
 | `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |
 | `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home, shop, Results, Outreach and Videos) as a pastel desktop of windows, with a black cat as its pixel helper (`assets/js/cat.js`). It is the site's style easter egg, see below. |
-| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (later) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker. Unlisted: nothing on the site links there. See [`m/README.md`](m/README.md). |
+| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (if they turn it on) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker. Unlisted: only the member's own account page links there. See [`m/README.md`](m/README.md). |
 | `merch/` | **Production files** for the team's machines: vinyl cutter (HTV and decals), heat-transfer paper sheets, laser DXFs and a CNC sign. See [`merch/README.md`](merch/README.md). |
 | `tools/merch/` | The shop's product mockups and the generator of the production files. |
-| `docs/ROADMAP.md` | What waits for the shared back system: orders without copy and paste, the workshop status feed, member cards from a server, one login. |
+| `docs/ROADMAP.md` | The shared back system: what is built (one login, the workshop status feed) and what waits (orders without copy and paste, member cards from a server). |
 
 ### The Y2K easter egg
 
