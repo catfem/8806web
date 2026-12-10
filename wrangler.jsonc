@@ -4,13 +4,24 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "8806web",
+  // The only server code: everything under /api/ (signing in, the account page's data, member card
+  // status). Files are served without running it.
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
     // Any address that doesn't exist gets 404.html (the black cat) instead of an empty page.
     "not_found_handling": "404-page"
-  }
+  },
+  // The hub (worker/hub.js): one Durable Object for the whole site, with its own SQLite storage (free
+  // plan). It holds the workshop server's link, the visitors' sessions and the member cards' status.
+  // Its secret WORKSHOP_KEY is set in Cloudflare (Settings → Variables and Secrets), never in this file.
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "Hub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
 }

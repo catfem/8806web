@@ -6,3 +6,6 @@ wrangler.jsonc
 .wrangler
 node_modules
 CLAUDE.md
+# The Worker's own code (wrangler.jsonc "main") and local secrets for `wrangler dev`.
+worker
+.dev.vars*
