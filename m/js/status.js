@@ -1,15 +1,17 @@
-// The workshop status on a member card: a placeholder until the team's check-in system is connected.
+// The workshop status on a member card, from the team's check-in system (catfem/FCguestsys).
 //
-// When it is, set STATUS_API to its address. The card asks  GET {STATUS_API}?u=<member id>  and expects
-// JSON like
+// The check-in server keeps a link open to this site (worker/hub.js) and sends the status of members who
+// turned "show on my member card" on in their account (account/). The card asks
+// GET {STATUS_API}?u=<member id>  and gets JSON like
 //   { "state": "in" | "out",          // in the workshop now, or not
 //     "since": "2026-12-04T16:40:00+08:00",   // when that state began (checked in / checked out)
 //     "lastIn": "2026-12-03T16:35:00+08:00",  // optional: the last check-in, shown while "out"
 //     "hours": 128,                   // optional: hours this season
 //     "task": "Intake rollers" }      // optional: what they are working on (shown as plain text)
-// Anything else (no answer within 4 s, an error, another shape) shows the placeholder again. The record is
-// read-only here; checking in and out happens in the check-in system, behind its own login.
-export const STATUS_API = '';
+// A member who didn't turn it on gets 404, and every card gets 503 while the check-in server is offline.
+// Anything but a status (no answer within 4 s, an error, another shape) shows "not shown right now". The
+// record is read-only here; checking in and out happens at the workshop's kiosk.
+export const STATUS_API = '/api/status';
 
 const ISO = (s) => typeof s === 'string' && !Number.isNaN(Date.parse(s));
 

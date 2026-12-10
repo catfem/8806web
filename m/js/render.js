@@ -219,7 +219,7 @@ function statusBlock(s, lang) {
     out: T(lang, 'Not in the workshop', '不在工作室'),
   }[state];
   const sub = {
-    soon: T(lang, 'Live check-ins are coming soon.', '即時打卡狀態即將推出。'),
+    soon: T(lang, 'Not shown right now.', '目前不顯示。'),
     in: when && T(lang, `Since ${when}`, `${when} 起`),
     out: when && T(lang, `Last seen ${when}`, `上次在 ${when}`),
   }[state];
