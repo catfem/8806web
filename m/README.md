@@ -2,13 +2,14 @@
 
 Every team member can have a **pin card**: an NFC tag (in a badge, a keyring or a printed card) and a
 QR code that open the member's page, `m/?u=<id>`. The page shows their nickname, name, role, a short
-bio, their socials (Instagram, LINE, Discord and more) and, later, whether they are in the workshop.
+bio, their socials (Instagram, LINE, Discord and more) and, if they turn it on, whether they are in the
+workshop.
 People who tap the card can open each link, copy a handle, **save the member as a contact** (vCard),
 share the page or show its QR code.
 
-The pages are **unlisted**: nothing on the site links to them and they carry `noindex`. There are no
-accounts and no login yet. The team will add one shared login later, for this site and the other one
-(see [`docs/ROADMAP.md`](../docs/ROADMAP.md)).
+The pages are **unlisted**: only a member's own account page (`account/`) links to their card, and
+they carry `noindex`. Cards are still edited by hand in `members.js` (see
+[`docs/ROADMAP.md`](../docs/ROADMAP.md)).
 
 | File | What it is |
 |---|---|
@@ -16,7 +17,7 @@ accounts and no login yet. The team will add one shared login later, for this si
 | `make.html` | The **card maker**: a form with a live preview that writes everything below |
 | `members.js` | The cards: one entry per member, plus `CARD_BASE` |
 | `js/render.js` | The card markup, the styles list, the link types, the vCard |
-| `js/status.js` | The workshop status: a placeholder until the check-in system is connected |
+| `js/status.js` | The workshop status, from the check-in system through `/api/status` |
 | `js/qr.js` | QR codes (uses the vendored `assets/vendor/qrcode`, MIT) |
 | `js/files.js` | Print and cut files: card face SVG, 58 mm pin SVG, laser DXF, QR SVG |
 | `css/card.css` | The five card styles |
@@ -113,17 +114,21 @@ Link types: `instagram`, `threads`, `line`, `discord`, `github`, `x`, `facebook`
 
 ## Workshop status
 
-The card has a *Workshop status* panel. Until the check-in system exists it says that live check-ins
-are coming soon. To connect it, set `STATUS_API` in `js/status.js`; the card then asks
-`GET {STATUS_API}?u=<id>` and expects:
+The card has a *Workshop status* panel: whether the member is in the workshop now, since when, and their
+hours this season. It comes from the team's check-in system (catfem/FCguestsys), whose server keeps a
+link open to this site (`worker/hub.js`). It is off for everyone until the member turns it on in their
+account (`account/`, *Account → Your member card*); a mentor first gives them a card ID in the check-in
+system (the same `<id>` as `m/?u=<id>`). The card asks `GET /api/status?u=<id>` (`STATUS_API` in
+`js/status.js`) and gets:
 
 ```json
-{ "state": "in", "since": "2026-12-04T16:40:00+08:00", "lastIn": "2026-12-03T16:35:00+08:00", "hours": 128, "task": "Intake rollers" }
+{ "state": "in", "since": "2026-12-04T16:40:00+08:00", "lastIn": "2026-12-03T16:35:00+08:00", "hours": 128 }
 ```
 
-`state` is `in` or `out`; `since` is when that state began; `lastIn`, `hours` and `task` are optional.
-Anything else (an error, no answer in 4 s, another shape) shows the placeholder. The maker previews all
-three states (*Status: soon / In / Out*).
+`state` is `in` or `out`; `since` is when that state began; `lastIn`, `hours` and `task` are optional (the
+check-in system doesn't send `task`). A member who didn't turn it on gets 404, and every card gets 503
+while the check-in server is offline; then, as for any error or no answer in 4 s, the panel says "Not
+shown right now". The maker previews all three states (*Status: hidden / In / Out*).
 
 ## Print and cut files
 

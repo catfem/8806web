@@ -1,12 +1,17 @@
-# Roadmap: what waits for the back system
+# Roadmap: the back system
 
-This site is static: plain HTML, CSS and JavaScript, no server and no build step. A few things need a
+**Built (December 2026):** one login and the workshop status feed (§2 and §4). They are not a separate
+back system: accounts stay on the workshop's check-in server (catfem/FCguestsys), which keeps a
+WebSocket open to this site's Worker (`worker/hub.js`); see README *Team sign-in*. §1 and §3 still wait.
+
+The rest of this site is static: plain HTML, CSS and JavaScript, no build step. A few things need a
 server, and they are **not built yet on purpose**. The plan is one **back system shared by this site and
 the team's other site** (a second repository), built together, with **one login** for both. This page
 records what that system has to do for this site, and where this site will plug into it, so whoever
 builds it (people or an agent working across both repositories) can start from here.
 
-Until then, nothing on this site asks anyone to log in or make an account.
+The only sign-in is team members' (`account/`), with their workshop account; nobody makes an account on
+this site.
 
 ## 1. Orders without copy and paste (the Instagram problem)
 
@@ -40,7 +45,11 @@ on the site in this plan; that would be a separate decision.
 `y2k/assets/js/shop.js`, the Y2K edition); the catalog is in `assets/js/shop-data.js`; the Instagram
 handle is `SITE.instagram` in `assets/js/data.js`.
 
-## 2. Workshop status on the member cards
+## 2. Workshop status on the member cards (built)
+
+**Built.** `STATUS_API` is `/api/status`. The workshop sends the status of members who turned it on in
+their account; everyone else gets 404, and every card gets 503 while the workshop is offline. The
+original plan follows.
 
 **Today.** Each member card (`m/?u=<id>`) has a *Workshop status* panel that says live check-ins are
 coming soon. The contract is already written, in `m/js/status.js` and `m/README.md`:
@@ -73,7 +82,11 @@ paste:
 * **The card links must not change.** Tags already written hold `…/m/?u=<id>` (or `CARD_BASE` +
   `?u=<id>`, see `m/members.js`), and a locked tag can never be rewritten. Keep that address working.
 
-## 4. One login, later
+## 4. One login (built)
+
+**Built,** differently from the plan below: the login is the workshop server's, relayed by this site's
+Worker (no separate back system and no hosted services). The sign-in page is in this repository
+(`account/`); the site keeps only hashed session tokens. The original plan follows.
 
 One login for this site and the team's other site, run by the back system. Not yet: no accounts, no
 passwords and no sign-up form on this site until then.
@@ -91,7 +104,7 @@ passwords and no sign-up form on this site until then.
 
 | Setting | File | Today |
 |---|---|---|
-| `STATUS_API` | `m/js/status.js` | empty: the status panel shows *coming soon* |
+| `STATUS_API` | `m/js/status.js` | `/api/status` (the hub) |
 | `CARD_BASE` | `m/members.js` | empty: the card link is wherever `m/` is served |
 | `MEMBERS` | `m/members.js` | five demo cards |
 | `SITE.instagram`, `SITE.email` | `assets/js/data.js` | order hand-off and contact links |

@@ -76,6 +76,9 @@ const PAGES = [
     data: ['assets/js/data.js', 'assets/js/content.js'] },
   { file: 'privacy/index.html', path: 'privacy/', image: 'assets/img/og-image.jpg', w: 1200, h: 630, pri: '0.3',
     alt: 'FRC Team 8806 members with their robot and the OLPDL banner', data: [] },
+  // Team members' own sign-in (worker/hub.js asks the workshop's check-in server): nothing for search
+  // engines, and no Google Analytics (it is not in TAG_PAGES).
+  { file: 'account/index.html', noindex: true, image: 'assets/img/og-image.jpg' },
 ];
 
 // ------------------------------------------------------------------ structured data (home page)

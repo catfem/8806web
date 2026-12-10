@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-zh="隊員登入 · FRC 8806">Team sign-in · FRC Team 8806</title>
+  <meta name="description" content="Team members sign in here to see their own workshop hours, visits, points and classes." data-zh-content="隊員在這裡登入，查看自己在工作室的時數、到訪紀錄、積分和課程。">
+  <meta name="theme-color" content="#121316">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="same-origin">
+  <!-- seo:start (written by tools/seo/build.mjs: edit data.js, then run it) -->
+  <meta name="robots" content="noindex, follow">
+  <meta property="og:image" content="https://8806web.ctze.workers.dev/assets/img/og-image.jpg">
+  <!-- seo:end -->
+  <!-- The team's own page: no Google Analytics here, as on the member cards. Accounts are on the workshop's
+       check-in server (catfem/FCguestsys); /api/ is worker/hub.js. Before collecting anything new, update the
+       privacy page. -->
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="account.css">
+  <script>
+    (function () {
+      var d = document.documentElement, l;
+      d.className = d.className.replace('no-js', 'js');
+      // The language is the address: English here, Chinese in the copy under /zh/ (tools/seo/build.mjs writes
+      // it with lang="zh-Hant"). A ?lang= link, the saved choice or, on an English page, a Chinese browser
+      // opens the other address instead.
+      l = d.lang === 'zh-Hant' ? 'zh-Hant' : 'en';
+      var q = /[?&]lang=(zh|en)/i.exec(location.search), want = null;
+      if (q) want = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      else {
+        try { want = localStorage.getItem('lang'); } catch (e) {}
+        if (!want && l === 'en' && /^zh/i.test(navigator.language || '')) want = 'zh-Hant';
+      }
+      if ((want === 'en' || want === 'zh-Hant') && want !== l) {
+        var p = location.pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+        d.style.visibility = 'hidden';
+        location.replace((want === 'en' ? p : '/zh' + p) + location.search + location.hash);
+        return;
+      }
+      d.setAttribute('data-lang', l);
+      window.loadCJKFont = function () {
+        if (document.getElementById('font-tc')) return;
+        var f = document.createElement('link');
+        f.id = 'font-tc'; f.rel = 'stylesheet';
+        f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&display=swap';
+        document.head.appendChild(f);
+      };
+      if (l === 'zh-Hant') window.loadCJKFont();
+    })();
+  </script>
+</head>
+<body>
+  <main class="ac">
+    <div class="ac__strip">
+      <a href="../" id="home"><span aria-hidden="true">←</span> FRC 8806</a>
+      <span class="ac__where" data-zh="隊員">Team</span>
+      <button class="ac__lang" id="lang-toggle" type="button" data-zh="EN">中文</button>
+    </div>
+    <div id="view" class="ac__view">
+      <h1 class="ac__h" data-zh="隊員登入">Team sign-in</h1>
+      <p class="ac__lede" data-zh="正在檢查……">Checking…</p>
+      <noscript><p class="ac__lede">This page needs JavaScript. 這個頁面需要 JavaScript。</p></noscript>
+    </div>
+    <p class="ac__foot"><span data-zh="帳號與紀錄存放在工作室的簽到伺服器上，本站不保存任何人的時數或密碼。">Accounts and records stay on the workshop's check-in server; this site keeps nobody's hours or passwords.</span> <a href="../privacy/#signing-in" data-zh="隱私權與 Cookie">Privacy &amp; cookies</a></p>
+  </main>
+  <script type="module" src="account.js"></script>
+</body>
+</html>
