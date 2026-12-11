@@ -78,15 +78,20 @@ script and one entry module:
 (`worker/hub.js`, SQLite storage); every other address is a static file. The workshop server dials
 `wss://<site>/api/hub/link` and keeps it open, signed with an HMAC of the time made with
 `WORKSHOP_KEY` (each signature works once, `seen`). The hub relays the page's calls over that link
-(login, me, calendar, visits, password, username, absence, card, messages) and keeps only: session
+(login, me, calendar, visits, password, username, absence, card, messages, mycard) and keeps only: session
 hashes (`__Host-session` holds a random token; the hub stores its SHA-256, the account number and
 `session_version`, 30 days), wrong-password counts per hashed address (10 minutes), and the opt-in
-member-card statuses (`/api/status?u=<id>`, deleted whenever the link drops). With no link, every
+member-card statuses (`/api/status?u=<id>`, deleted whenever the link drops), and a copy of the published
+member cards (`profiles`) and their photos (`photos`, by hash), which the workshop server sends over the
+link and which stay while it is down (`/api/card?u=<id>`, `/api/card/photo?h=<hash>`). With no link, every
 call answers 503 `workshop_offline` and `account/` says sign-in isn't available right now (there is
 no Cloudflare 530: the Worker itself is always up). `account/account.js` shows what the app's student
 mode shows (home, hours, calendar with *I can't come*, messages) plus *Account* (username, password,
-member card). A **Team sign-in** button sits right after the brand in every top bar (`.nav__signin`,
-`.pg-top__signin`; the icon alone on phones). The Y2K edition's `y2k/account/` runs the same
+member card: make or edit it, a physical card and its fee, delete it). Members make their card in
+`m/make.html` while signed in (*Save my card*, `POST /api/mycard`, live at once; mentors can take it down
+in the check-in system); `m/?u=<id>` reads `m/members.js` first, then the hub. A **Team sign-in**
+button sits right after the brand in every top bar (`.nav__signin`, `.pg-top__signin`; the icon alone
+on phones). The Y2K edition's `y2k/account/` runs the same
 `account.js` (`<html data-edition="y2k">`: the language switches on the spot and the view is drawn
 again, *home* is `/y2k/`) with `account.css` under its own layer, `y2k/assets/css/account.css`.
 
@@ -254,7 +259,8 @@ it unless they are ported.
   - The page promises at most 14 months of data retention. Its *Google signals* row says signals is on;
     remove the row if signals is turned off.
 - **No personal data on the site:** sign-in is relayed to the workshop server (see *Team sign-in*); the
-  hub keeps no names, hours, messages or passwords. Anything new it keeps needs the privacy page first.
+  hub keeps no hours, messages or passwords, and no names apart from the member cards people publish
+  themselves. Anything new it keeps needs the privacy page first.
   The shop and pledges still have no backend: orders and pledges are sent by copying text into
   an Instagram chat. Payments can only be a link to a payment service's own page or bank details
   (`PAYMENT`, a draft placeholder); Stripe doesn't open accounts in Taiwan. `docs/ROADMAP.md` records the planned shared back system with the team's other
@@ -385,6 +391,10 @@ it unless they are ported.
     have "its own section", a button on the left of the top bar).
   - #32 "Sync Y2K": the team sign-in ported to the Y2K edition (`y2k/account/`, the menu bar button,
     the footers, the main sign-in page's Y2K redirect). No analytics on either sign-in page.
+  - Member cards people make themselves (December 2026, with catfem/FCguestsys). The user asked for
+    cards students make and put in the system themselves, and for the admin panel to list who needs a
+    physical card, which has a fee. Their choices: live straight away (mentors can take one down),
+    several kinds each with its own fee, no payment tracking, photo uploads allowed.
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

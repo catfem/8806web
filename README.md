@@ -67,13 +67,15 @@ but without the 404 handling above and without team sign-in.
 workshop's check-in system ([catfem/FCguestsys](https://github.com/catfem/FCguestsys)), the same
 username and password as the team app. Signed in, they see what the app's student mode shows: in or
 out, hours, visits, points, classes, the calendar with *I can't come*, announcements and messages with
-the mentors; under *Account* they change their username or password and choose whether their member
-card shows that they are in the workshop.
+the mentors; under *Account* they change their username or password, make or edit their member card
+(it goes live at once; see [`m/README.md`](m/README.md)), ask for a physical card or pin (each kind has a
+fee the mentors set), and choose whether their card shows that they are in the workshop.
 
 Accounts and records stay on the workshop server. That server opens a WebSocket to this site
 (`/api/hub/link`, handled by [`worker/hub.js`](worker/hub.js)) and answers each request through it, so
 the workshop needs no open port. The site keeps only hashed session tokens, hashed addresses of wrong
-passwords for 10 minutes and the opt-in card statuses (see the privacy page). When the workshop server
+passwords for 10 minutes, the opt-in card statuses, and a copy of the published member cards and their
+photos, so cards still open while the workshop is off (see the privacy page). When the workshop server
 is off, the page says sign-in isn't available right now and checks again every 30 seconds.
 
 Setting it up, once:
@@ -254,10 +256,10 @@ to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confir
 | `tools/seo/` | The sitemap, `robots.txt` and head-tag generator (see *Search engines and link previews*). |
 | `shop/` | **8806 Supply**, the team shop: catalog, product pages and a bag. There is no payment: *Send order* copies the order and opens an Instagram chat with the team. Products are in `assets/js/shop-data.js`, the product images are drawn by `tools/merch/`. Linked from the home page's sponsor section (*06.1 Supply*). |
 | `y2k/` | **The Y2K edition**, a complete restyle of the same pages (home, shop, Results, Outreach and Videos) as a pastel desktop of windows, with a black cat as its pixel helper (`assets/js/cat.js`). It is the site's style easter egg, see below. |
-| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (if they turn it on) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker. Unlisted: only the member's own account page links there. See [`m/README.md`](m/README.md). |
+| `m/` | **Member cards** for NFC pin cards and QR codes: `m/?u=<id>` shows a member's nickname, role, socials and (if they turn it on) workshop status, in one of five styles, with a button back to the main site; `m/make.html` is the card maker, where a signed-in member saves their own card. Unlisted: only the member's own account page links there. See [`m/README.md`](m/README.md). |
 | `merch/` | **Production files** for the team's machines: vinyl cutter (HTV and decals), heat-transfer paper sheets, laser DXFs and a CNC sign. See [`merch/README.md`](merch/README.md). |
 | `tools/merch/` | The shop's product mockups and the generator of the production files. |
-| `docs/ROADMAP.md` | The shared back system: what is built (one login, the workshop status feed) and what waits (orders without copy and paste, member cards from a server). |
+| `docs/ROADMAP.md` | The shared back system: what is built (one login, the workshop status feed, member cards people make themselves) and what waits (orders without copy and paste). |
 
 ### The Y2K easter egg
 

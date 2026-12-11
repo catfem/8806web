@@ -1,11 +1,13 @@
 // The card maker (m/make.html): a form with a live preview that writes
-//   1. the member's entry for m/members.js (an admin publishes it: there are no accounts yet),
+//   0. signed in with a team account: the member's own card, saved on the site at once (Save my card goes
+//      through the hub to the workshop's check-in server, which keeps it; worker/hub.js),
+//   1. signed out: the member's entry for m/members.js (an admin publishes it),
 //   2. the card link and its QR code (SVG, PNG),
 //   3. the NFC tag (Web NFC on Android Chrome; NFC Tools elsewhere),
 //   4. print and cut files (card face SVG, 58 mm pin SVG, laser DXF).
-// The draft stays on this device (localStorage). Nothing is sent anywhere.
+// The draft stays on this device (localStorage). Nothing is sent anywhere unless you press Save my card.
 import { MEMBERS, CARD_BASE } from '../members.js';
-import { renderCard, STYLES, LINKS, ID_RE, parseLink, pick, esc, cardUrl, copyText } from './render.js';
+import { renderCard, STYLES, LINKS, ID_RE, parseLink, pick, esc, cardUrl, copyText, photoUrl } from './render.js';
 import { sampleStatus } from './status.js';
 import { qrSVG, qrPNG } from './qr.js';
 import { cardFaceSVG, pinFaceSVG, laserDXF, qrFileSVG } from './files.js';
@@ -73,6 +75,179 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(KEY + '-editing', editing); } catch (e) { /* not kept */ }
 }
 
+// ------------------------------------------------------------------ your own card (signed in)
+
+// state: 'checking' | 'on' (signed in) | 'signed-out' | 'offline' | 'none' (no hub here: a preview, a file)
+const mine = { state: 'checking', id: '', photo: '', hidden: false, saved: false };
+let pendingPhoto; // undefined: no change; null: remove it; a base64 JPEG: upload it with the next Save
+let pendingSrc = '';
+const own = () => mine.state === 'on';
+const shownPhoto = () => (pendingPhoto === null ? '' : pendingSrc || photoUrl(mine.photo));
+
+async function hub(path, body) {
+  const opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
+  if (body !== undefined) Object.assign(opts, { method: 'POST', body: JSON.stringify(body), headers: { ...opts.headers, 'Content-Type': 'application/json' } });
+  const r = await fetch(path, opts);
+  let data = null;
+  try { data = await r.json(); } catch (e) { /* not JSON: no hub here */ }
+  return { status: r.status, ok: r.ok, data };
+}
+
+function errorText(res) {
+  const code = res?.data?.code;
+  const params = res?.data?.params || {};
+  const known = {
+    card_id_taken: T(`The link name “${params.card_id || entry.id}” is taken. Pick another (01).`, `連結名稱「${params.card_id || entry.id}」已經有人用了，請換一個（01）。`),
+    card_invalid: T('Some of the card’s details are too long or not allowed.', '卡片上有些內容太長或不允許。'),
+    card_photo_invalid: T('That photo can’t be used. Try another one.', '這張照片無法使用，請換一張。'),
+    image_too_large: T('That photo is too large. Try another one.', '這張照片太大了，請換一張。'),
+    no_workshop_record: T('Your login has no workshop record, so it can’t have a card. Ask a mentor.', '你的帳號沒有對應的工作室紀錄，所以無法製作卡片。請找導師。'),
+    workshop_offline: T('The workshop server is offline, so saving isn’t possible right now. Your draft stays on this device.', '工作室伺服器目前離線，現在無法儲存。草稿會留在這台裝置上。'),
+    workshop_timeout: T('The workshop server didn’t answer in time. Try again.', '工作室伺服器沒有及時回應，請再試一次。'),
+    signed_out: T('You were signed out. Sign in again, then save.', '你已經登出了。請重新登入再儲存。'),
+    session_ended: T('You were signed out. Sign in again, then save.', '你已經登出了。請重新登入再儲存。'),
+  };
+  return known[code] || T('Couldn’t save the card. Try again.', '無法儲存卡片，請再試一次。');
+}
+
+function applyMine(data) {
+  mine.id = data.id || '';
+  mine.photo = data.photo || '';
+  mine.hidden = Boolean(data.hidden);
+  mine.saved = Boolean(data.card);
+}
+
+async function loadMine() {
+  let res;
+  try { res = await hub('/api/mycard'); } catch (e) { res = null; }
+  if (res?.ok && res.data) {
+    mine.state = 'on';
+    applyMine(res.data);
+    if (res.data.card) {
+      d = fromMember({ ...res.data.card, id: mine.id });
+      if (res.data.card.avatar === 'photo') d.avatar = 'photo';
+    } else if (mine.id) {
+      d.id = mine.id;
+    }
+    editing = '';
+  } else if (res?.status === 401) mine.state = 'signed-out';
+  else if (res?.status === 503 || res?.status === 504) mine.state = 'offline';
+  else mine.state = 'none';
+  fill();
+  update();
+}
+
+function paintMine() {
+  const box = $('#mine');
+  const account = '<a href="../account/">' + T('Team sign-in', '隊員登入') + '</a>';
+  const text = {
+    on: T('You are signed in: <b>Save my card</b> (06) puts this card on the site straight away.', '你已登入：按「儲存我的卡片」（06）就會直接把這張卡放到網站上。')
+      + (mine.hidden ? `<br><span class="is-err">${T('A mentor took your card down, so it doesn’t open right now. Ask them why.', '導師已將你的卡片下架，目前打不開。請詢問導師原因。')}</span>` : ''),
+    'signed-out': T(`Have a team account? ${account} first, then come back to save your card straight to the site.`, `有隊員帳號嗎？先${account}，再回來就能直接把卡片存到網站上。`),
+    offline: T('The workshop server is offline, so cards can’t be saved right now. Your draft stays on this device.', '工作室伺服器目前離線，現在無法儲存卡片。草稿會留在這台裝置上。'),
+  }[mine.state];
+  box.hidden = !text;
+  box.innerHTML = text || '';
+  const on = own();
+  $('#load-f').hidden = on;
+  $('#no-f').hidden = on;
+  $('#entry-block').hidden = on;
+  $('#save-block').hidden = !on;
+  const id = $('input[name="id"]');
+  id.readOnly = on && Boolean(mine.id);
+  $('#id-hint').textContent = on && mine.id
+    ? T('Your card’s link. Ask a mentor if it has to change (a tag may already open it).', '你卡片的連結。如果一定要改，請找導師（可能已經有標籤指向它）。')
+    : T('Lower-case letters, digits and -, 2–32 long. Your link: m/?u=name', '小寫英文、數字和 -，2–32 字。會變成 m/?u=你的名稱');
+  const img = $('#photo-img');
+  const src = shownPhoto();
+  img.hidden = !src;
+  if (src) img.src = src; else img.removeAttribute('src');
+  $('#photo-remove').hidden = !src;
+}
+
+// A photo from the phone or computer: the middle cut square, at most 512 px, as a JPEG.
+async function readPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    if (side < 64) throw new Error('small');
+    const out = Math.min(512, side);
+    const canvas = document.createElement('canvas');
+    canvas.width = out;
+    canvas.height = out;
+    canvas.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+    return canvas.toDataURL('image/jpeg', 0.86);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+$('#photo-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const dataUrl = await readPhoto(file);
+    pendingSrc = dataUrl;
+    pendingPhoto = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    d.avatar = 'photo';
+    fill();
+    update();
+  } catch (err) {
+    toast(T('That photo can’t be used. Try another one (at least 64 × 64).', '這張照片無法使用，請換一張（至少 64 × 64）。'), 5000);
+  }
+});
+$('#photo-remove').addEventListener('click', () => {
+  pendingPhoto = null;
+  pendingSrc = '';
+  if (d.avatar === 'photo') d.avatar = 'monogram';
+  fill();
+  update();
+});
+
+// What goes to the site: the entry without its link name, number or photo file name.
+function ownCard() {
+  const e = { ...entry };
+  delete e.id;
+  delete e.no;
+  if (d.avatar === 'photo') e.avatar = 'photo';
+  return e;
+}
+
+$('#save-mine').addEventListener('click', async () => {
+  const btn = $('#save-mine');
+  const state = $('#save-state');
+  btn.disabled = true;
+  state.textContent = T('Saving…', '儲存中…');
+  try {
+    let res = await hub('/api/mycard', { card_id: entry.id, card: ownCard() });
+    if (res.ok && pendingPhoto !== undefined) {
+      applyMine(res.data);
+      res = await hub('/api/mycard/photo', { photo: pendingPhoto });
+      if (res.ok) { pendingPhoto = undefined; pendingSrc = ''; }
+    }
+    if (!res.ok) {
+      state.textContent = errorText(res);
+      if (res.status === 401) { mine.state = 'signed-out'; update(); }
+      return;
+    }
+    applyMine(res.data);
+    d.id = mine.id;
+    update();
+    state.innerHTML = mine.hidden
+      ? esc(T('Saved. Your card is taken down, so it won’t open until a mentor puts it back.', '已儲存。你的卡片目前已下架，導師重新上架前打不開。'))
+      : `${esc(T('Saved. Your card is live:', '已儲存，你的卡片已上線：'))} <a href="${esc(url())}" target="_blank" rel="noopener">${esc(T('open it', '開啟'))}</a>`;
+  } catch (e) {
+    state.textContent = T('Couldn’t reach the site. Check your connection and try again.', '連不上網站，請檢查網路後再試一次。');
+  } finally {
+    btn.disabled = false;
+    update();
+  }
+});
+
 // The clean entry for members.js: empty fields left out, one-language text as a plain string.
 function toEntry() {
   const txt = (p) => { const en = p.en.trim(), zh = p.zh.trim(); return en && zh ? { en, zh } : en || zh || undefined; };
@@ -87,7 +262,8 @@ function toEntry() {
   const bio = txt(d.bio); if (bio) e.bio = bio;
   e.style = d.style;
   const photo = d.photo.trim().toLowerCase().replace(/^avatars\//, '');
-  e.avatar = d.avatar === 'photo' ? (PHOTO_RE.test(photo) ? `avatars/${photo}` : 'monogram') : d.avatar;
+  if (own()) e.avatar = d.avatar; // an uploaded photo: kept on the site, not in m/avatars/
+  else e.avatar = d.avatar === 'photo' ? (PHOTO_RE.test(photo) ? `avatars/${photo}` : 'monogram') : d.avatar;
   const links = d.links.filter((l) => l.value.trim() && parseLink(l)).map((l) => {
     const o = { type: l.type, value: l.value.trim() };
     if (l.type === 'web' && l.label.trim()) o.label = l.label.trim();
@@ -258,7 +434,7 @@ let entry = toEntry();
 function renderPreview() {
   const shown = { ...entry, nickname: entry.nickname || T('Nickname', '暱稱'), demo: false };
   preview.dataset.style = entry.style;
-  preview.innerHTML = renderCard(shown, { lang: pv.lang, status: sampleStatus(pv.status), preview: true });
+  preview.innerHTML = renderCard(shown, { lang: pv.lang, status: sampleStatus(pv.status), preview: true, photo: own() ? shownPhoto() : '' });
 }
 preview.addEventListener('click', (e) => {
   const c = e.target.closest('[data-copy]');
@@ -274,14 +450,23 @@ function problems() {
   const id = entry.id;
   if (!id) out.push(['err', T('Pick a link name (01).', '請填寫連結名稱（01）。')]);
   else if (!ID_RE.test(id)) out.push(['err', T('The link name can only use a–z, 0–9 and -, 2–32 long, not starting or ending with -.', '連結名稱只能用 a–z、0–9 和 -，長度 2–32，開頭和結尾不能是 -。')]);
-  else {
+  else if (own() && MEMBERS.some((m) => m.id === id)) {
+    out.push(['err', T(`“${id}” is one of the site’s own cards. Pick another name (01).`, `「${id}」是網站自己的卡片，請換一個名稱（01）。`)]);
+  } else if (own() && /^demo(-|$)/.test(id)) {
+    out.push(['err', T('Names starting with “demo” are for the site’s demo cards (01).', '以「demo」開頭的名稱保留給網站的示範卡（01）。')]);
+  } else if (!own()) {
     const taken = MEMBERS.find((m) => m.id === id);
     if (taken && taken.id !== editing) out.push(['warn', T(`“${id}” is already ${taken.nickname}’s card. Pick another name unless you are updating that card.`, `「${id}」已經是 ${taken.nickname} 的卡片。除非你要更新那張卡，否則請換一個名稱。`)]);
   }
   if (!entry.nickname) out.push(['err', T('Add a nickname (02).', '請填寫暱稱（02）。')]);
   d.links.forEach((l, i) => { if (l.value.trim() && !parseLink(l)) out.push(['err', T(`Link ${i + 1} (${pick(LINKS[l.type], 'en')}) needs fixing (04).`, `連結 ${i + 1}（${pick(LINKS[l.type], 'zh')}）需要修正（04）。`)]); });
-  if (d.avatar === 'photo' && !PHOTO_RE.test(d.photo.trim().toLowerCase().replace(/^avatars\//, ''))) out.push(['err', T('Add the photo’s file name, like bolt.webp (03).', '請填寫照片檔名，例如 bolt.webp（03）。')]);
-  if (!out.some(([k]) => k === 'err')) out.push(['ok', T('Ready. Send the entry to an admin to publish; the link starts working once it is live.', '可以了。把成員資料交給管理員發布，發布後連結就會生效。')]);
+  if (own() && d.avatar === 'photo' && !shownPhoto()) out.push(['warn', T('Choose a photo (03); until then the card shows your initial.', '請選擇照片（03）；在那之前卡片會顯示你的名字首字。')]);
+  if (!own() && d.avatar === 'photo' && !PHOTO_RE.test(d.photo.trim().toLowerCase().replace(/^avatars\//, ''))) out.push(['err', T('Add the photo’s file name, like bolt.webp (03).', '請填寫照片檔名，例如 bolt.webp（03）。')]);
+  if (!out.some(([k]) => k === 'err')) {
+    out.push(['ok', own()
+      ? T('Ready. Save my card puts it on the site; the link works straight away.', '可以了。按「儲存我的卡片」就會放到網站上，連結立刻生效。')
+      : T('Ready. Send the entry to an admin to publish; the link starts working once it is live.', '可以了。把成員資料交給管理員發布，發布後連結就會生效。')]);
+  }
   return out;
 }
 
@@ -308,7 +493,9 @@ function update() {
   }
   clearTimeout(qrT);
   qrT = setTimeout(() => { $('#qr').innerHTML = u ? qrSVG(u, { label: T('QR code for the card link', '卡片連結的 QR 碼') }) : ''; }, 120);
-  $('#photo-f').hidden = d.avatar !== 'photo';
+  $('#photo-f').hidden = d.avatar !== 'photo' || own();
+  $('#photo-up').hidden = d.avatar !== 'photo' || !own();
+  paintMine();
 }
 
 // ------------------------------------------------------------------ actions
@@ -379,6 +566,7 @@ $('#lang').addEventListener('click', () => {
   buildStyles();
   buildRows();
   update();
+  if ($('#save-state').textContent) $('#save-state').textContent = '';
 });
 
 buildStatic();
@@ -386,3 +574,4 @@ translate();
 $(`#pv-lang input[value="${pv.lang}"]`).checked = true;
 fill();
 update();
+loadMine();

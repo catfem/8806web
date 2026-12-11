@@ -82,7 +82,9 @@ const ERRORS = {
   invalid_username: ['Usernames are 2–40 lowercase letters, digits, dots, dashes or underscores, starting with a letter or digit.', '帳號須為 2–40 個小寫英文字母、數字、點、連字號或底線，並以字母或數字開頭。'],
   username_taken: ['The username {username} is taken.', '帳號 {username} 已有人使用。'],
   no_workshop_record: ['This login has no workshop record.', '這個帳號沒有對應的工作室紀錄。'],
-  no_member_card: ['No member card is set up for you yet. Ask a mentor.', '你還沒有隊員名片，請詢問指導老師。'],
+  no_member_card: ['You have no member card yet. Make one first.', '你還沒有隊員名片，請先製作一張。'],
+  card_kind_unknown: ['That kind of card is not offered any more. Reload the page.', '這種名片已經不再提供，請重新整理頁面。'],
+  card_already_made: ['Your physical card is already made. Ask a mentor to change it.', '你的實體名片已經做好了。要更改請找指導老師。'],
   absence_day: ['Choose today or a day in the next {days} days.', '請選擇今天或接下來 {days} 天內的日期。'],
   absence_past: ['That day has passed.', '那一天已經過了。'],
   absence_not_found: ["That day isn't on your list any more.", '這一天已經不在你的清單上。'],
@@ -878,12 +880,72 @@ async function messagesTab(panel) {
   });
 }
 
+// ------------------------------------------------------------------ member card
+// card: what /api/me says (id, show, made, nickname, hidden, physical, kinds); made in the card maker.
+const fee = (amount) => `NT$ ${Number(amount || 0).toLocaleString()}`;
+const kindName = (kind) => (zh() ? kind.name.zh || kind.name.en : kind.name.en || kind.name.zh);
+const kindNote = (kind) => (zh() ? kind.note?.zh || kind.note?.en : kind.note?.en || kind.note?.zh) || '';
+
+/** The answer of a card call (the hub's myCard) into the page's copy of /api/me. */
+function ownCard(d) {
+  state.me.person.card = {
+    ...state.me.person.card, id: d.id, show: d.show, made: Boolean(d.card), nickname: d.card?.nickname ?? null,
+    hidden: d.hidden, physical: d.physical, kinds: d.kinds,
+  };
+}
+
+function cardSection(card, href) {
+  const maker = '/m/make.html' + (zh() ? '?lang=zh' : '');
+  const link = card.id ? `<code>m/?u=${esc(card.id)}</code>` : '';
+  const out = [];
+  if (card.made) {
+    out.push(`<p class="ac-note">${UI(`Your card, ${esc(card.nickname || '')}, is on the site at ${link}. Anyone with the link, or who taps your pin, can see it.`, `你的名片「${esc(card.nickname || '')}」在網站上的 ${link}。拿到連結或嗶到你徽章的人都看得到。`)}</p>`);
+    if (card.hidden) out.push(`<div class="ac-error ac-gap-s" role="status">${UI('A mentor took your card down, so it doesn’t open right now. Ask them why; you can still edit it.', '指導老師已將你的名片下架，目前打不開。請詢問原因；你仍然可以編輯它。')}</div>`);
+    out.push(`<div class="ac-row ac-gap-s"><a class="btn btn--primary" href="${esc(maker)}">${UI('Edit my card', '編輯我的名片')}</a>${card.hidden ? '' : `<a class="btn btn--ghost" href="${esc(href)}">${UI('Open my card', '打開我的名片')}</a>`}</div>`);
+  } else {
+    out.push(`<p class="ac-note">${UI('Make your own member card: the page your NFC pin or QR code opens, with your nickname, a photo if you like, and your socials. It goes on the site as soon as you save it.', '自己做一張隊員名片：就是你的 NFC 徽章或 QR 碼會打開的頁面，上面有你的暱稱、（可選的）照片和社群帳號。儲存後就會立刻放到網站上。')}</p>`);
+    if (card.id) out.push(`<p class="ac-note">${UI(`Your card’s link: ${link}.`, `你名片的連結：${link}。`)}</p>`);
+    out.push(`<div class="ac-row ac-gap-s"><a class="btn btn--primary" href="${esc(maker)}">${UI('Make my member card', '製作我的名片')}</a>${card.id ? `<a class="btn btn--ghost" href="${esc(href)}">${UI('Open my card', '打開我的名片')}</a>` : ''}</div>`);
+  }
+
+  if (card.id) {
+    out.push(`<p class="ac-note">${UI('Your member card can also show whether you are in the workshop now, and your hours this season. Only if you turn it on; anyone with the card’s link can see it.', '你的隊員名片也可以顯示你現在是否在工作室，以及本賽季的時數。只有你開啟時才會顯示；拿到名片連結的人都看得到。')}</p>
+      <label class="ac-switch"><input type="checkbox" id="card-show" ${card.show ? 'checked' : ''}> <span>${UI('Show whether I am in the workshop on my member card', '在我的隊員名片上顯示我是否在工作室')}</span></label>
+      <div class="ac-error" role="alert" hidden id="card-error"></div>`);
+  }
+
+  const kinds = card.kinds || [];
+  const physical = card.physical;
+  if (card.made && physical && physical.state !== 'wanted') {
+    const done = physical.state === 'handed_over';
+    out.push(`<h3 class="ac-sub">${UI('Physical card', '實體名片')}</h3>
+      <p class="ac-note">${done
+        ? UI(`Your ${esc(kindName(physical.kind))} has been handed to you.`, `你的${esc(kindName(physical.kind))}已經交給你了。`)
+        : UI(`Your ${esc(kindName(physical.kind))} is made (${fee(physical.kind.fee)}). A mentor will hand it to you.`, `你的${esc(kindName(physical.kind))}已經做好了（${fee(physical.kind.fee)}），指導老師會交給你。`)}
+      ${UI('To change it, ask a mentor.', '要更改請找指導老師。')}</p>`);
+  } else if (card.made && (kinds.length || physical)) {
+    const chosen = physical?.kind?.id ?? null;
+    const options = [...kinds];
+    if (physical && !options.some((k) => k.id === chosen)) options.push(physical.kind); // no longer offered, still theirs
+    out.push(`<h3 class="ac-sub">${UI('Physical card', '實體名片')}</h3>
+      <p class="ac-note">${UI('Would you like a physical card or pin with your card’s link on it? The team makes it; each kind has its fee, which a mentor collects.', '想要一張印有名片連結的實體卡片或徽章嗎？由隊伍製作，每種都有費用，由指導老師收取。')}</p>
+      <fieldset class="ac-choices"><legend class="ac-sr">${UI('Physical card', '實體名片')}</legend>
+        <label class="ac-switch"><input type="radio" name="physical" value="" ${chosen == null ? 'checked' : ''}> <span>${UI('I don’t need one', '我不需要')}</span></label>
+        ${options.map((k) => `<label class="ac-switch"><input type="radio" name="physical" value="${k.id}" ${k.id === chosen ? 'checked' : ''}> <span><b>${esc(kindName(k))}</b> · ${fee(k.fee)}${kindNote(k) ? `<small class="ac-kind-note">${esc(kindNote(k))}</small>` : ''}</span></label>`).join('')}
+      </fieldset>
+      ${physical ? `<p class="ac-note">${UI('On the list. A mentor will tell you when it is ready.', '已列入清單，做好時指導老師會通知你。')}</p>` : ''}`);
+  }
+  out.push('<div class="ac-error" role="alert" hidden id="physical-error"></div>');
+  if (card.made) out.push(`<div class="ac-row ac-gap-s"><button class="btn btn--ghost" type="button" id="card-delete">${UI('Delete my card', '刪除我的名片')}</button></div>`);
+  return out.join('\n');
+}
+
 // ------------------------------------------------------------------ account
 function accountTab(panel, flash) {
   const { me } = state;
   const account = me.account;
   const card = me.person?.card;
-  const cardHref = card ? `/m/?u=${encodeURIComponent(card.id)}${zh() ? '&lang=zh' : ''}` : '';
+  const cardHref = card?.id ? `/m/?u=${encodeURIComponent(card.id)}${zh() ? '&lang=zh' : ''}` : '';
   const team = me.person ? null : me.team;
   panel.innerHTML = `
     ${flashBox(flash)}
@@ -913,12 +975,7 @@ function accountTab(panel, flash) {
       <div class="ac-error" role="alert" hidden></div>
       <button class="btn btn--primary" type="submit">${UI('Change the password', '更改密碼')}</button>
     </form>`)}
-    ${me.person ? section(UI('Your member card', '你的隊員名片'), card
-      ? `<p class="ac-note">${UI('Your member card can show whether you are in the workshop now, and your hours this season. Only if you turn it on; anyone with the card’s link can see it.', '你的隊員名片可以顯示你現在是否在工作室，以及本賽季的時數。只有你開啟時才會顯示；拿到名片連結的人都看得到。')}</p>
-         <label class="ac-switch"><input type="checkbox" id="card-show" ${card.show ? 'checked' : ''}> <span>${UI('Show whether I am in the workshop on my member card', '在我的隊員名片上顯示我是否在工作室')}</span></label>
-         <div class="ac-error" role="alert" hidden id="card-error"></div>
-         <p class="ac-gap-s"><a href="${esc(cardHref)}">${UI('Open my member card', '打開我的隊員名片')}</a></p>`
-      : `<p class="ac-note">${UI('No member card is set up for you yet. Ask a mentor if you would like one.', '你還沒有隊員名片。想要的話，請詢問指導老師。')}</p>`) : ''}
+    ${me.person ? section(UI('Your member card', '你的隊員名片'), cardSection(card || {}, cardHref)) : ''}
     ${section(UI('Sign out', '登出'), `<p class="ac-note">${UI('Signing out here doesn’t sign out the team app.', '在這裡登出不會登出隊伍 App。')}</p>
       <div class="ac-row ac-gap-s"><button class="btn btn--ghost" type="button" id="signout">${UI('Sign out', '登出')}</button></div>`)}`;
 
@@ -956,13 +1013,43 @@ function accountTab(panel, flash) {
     });
   });
 
+  // The physical card: a kind (with its fee) or "I don't need one".
+  const radios = [...panel.querySelectorAll('input[name="physical"]')];
+  for (const radio of radios) {
+    radio.addEventListener('change', () => {
+      const error = $('#physical-error', panel);
+      hideError(error);
+      const kind = radio.value ? Number(radio.value) : null;
+      for (const r of radios) r.disabled = true;
+      api('mycard/physical', { kind })
+        .then((done) => {
+          ownCard(done);
+          showPage({ note: kind ? UI('Your physical card is on the list. A mentor will tell you when it is ready.', '你的實體名片已列入清單。做好時指導老師會通知你。') : UI('Noted: you don’t need a physical card.', '已記下：你不需要實體名片。') });
+        })
+        .catch(async (err) => {
+          for (const r of radios) { r.disabled = false; r.checked = r.defaultChecked; }
+          await failed(err, error);
+        });
+    });
+  }
+
+  $('#card-delete', panel)?.addEventListener('click', (e) => {
+    if (!confirm(UI('Delete your member card? It stops opening straight away. Its link stays yours, so you can make a new card later.', '要刪除你的隊員名片嗎？名片會立刻打不開。連結仍然屬於你，之後可以再做一張。'))) return;
+    busy(e.currentTarget, async () => {
+      try {
+        ownCard(await api('mycard/delete', {}));
+        showPage({ note: UI('Your member card is deleted.', '你的隊員名片已刪除。') });
+      } catch (err) { await failed(err, $('#physical-error', panel)); }
+    });
+  });
+
   $('#card-show', panel)?.addEventListener('change', (event) => {
     const box = event.currentTarget;
     const error = $('#card-error', panel);
     hideError(error);
     box.disabled = true;
     api('card', { show: box.checked })
-      .then((done) => { state.me.person.card = done.card; box.checked = done.card.show; })
+      .then((done) => { state.me.person.card = { ...state.me.person.card, ...done.card }; box.checked = done.card.show; })
       .catch(async (err) => { box.checked = !box.checked; await failed(err, error); })
       .finally(() => { if (box.isConnected) box.disabled = false; });
   });

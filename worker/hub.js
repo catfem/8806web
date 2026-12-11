@@ -13,11 +13,17 @@
 //   session (a random token in an HttpOnly cookie, stored here only as its SHA-256) with the account's
 //   number and session version. Each page request asks the workshop again, which ends the session when
 //   the password changed or the account was turned off. Passwords are never stored here.
-// * Member cards. The workshop sends the in/out status of members who turned it on (m/?u=<id>).
+//                      {"type": "profiles", "profiles": {"<card id>": {…}}, "all": […]}  (the last part has "all")
+//                      {"type": "photo", "hash": "…", "data": "<base64 JPEG>"}
+//     hub → workshop   {"type": "need_photos", "hashes": ["…"]}
+// * Member cards. The workshop sends the in/out status of members who turned it on (m/?u=<id>), and
+//   the cards members made themselves in the card maker (m/make.html, signed in), with their photos.
+//   Those cards are public pages, kept here so they open while the workshop is off.
 //
 // Nobody's hours, visits or messages are kept here: with the workshop server off, the account page
 // says that signing in is not available right now (and that a signed-in visitor's page can't be shown).
 import { DurableObject } from 'cloudflare:workers';
+import { MEMBERS } from '../m/members.js';
 
 const DAY = 86400e3;
 const SESSION_DAYS = 30;
@@ -29,6 +35,12 @@ const TRIES = { max: 30, window: 10 * 60e3 };
 const CLEAN_EVERY = 6 * 3600e3;
 const CARD_ID = /^[a-z0-9-]{2,32}$/;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+const PHOTO_HASH = /^[0-9a-f]{16,64}$/;
+const PROFILE_MAX = 12000; // characters of one card's JSON
+const PHOTO_MAX = 700000; // characters of base64: the maker sends a JPEG of about 100 kB
+const PHOTOS_PER_ASK = 50;
+// The cards in m/members.js are the site's own: nobody else can take their names.
+const STATIC_IDS = new Set(MEMBERS.map((m) => m && m.id).filter(Boolean));
 
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -53,9 +65,9 @@ const fail = (status, code, detail, headers) => json(status, { code, detail }, h
 class BadRequest extends Error {}
 
 /** A JSON object from the request (small), or BadRequest. */
-async function readBody(request) {
+async function readBody(request, max = 4096) {
   const text = await request.text();
-  if (text.length > 4096) throw new BadRequest('too long');
+  if (text.length > max) throw new BadRequest('too long');
   let body;
   try { body = JSON.parse(text || '{}'); } catch { throw new BadRequest('not JSON'); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequest('not an object');
@@ -76,6 +88,12 @@ function readCookie(request, name) {
 const cookie = (url, value, maxAge) => `${cookieName(url)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`
   + (url.protocol === 'https:' ? '; Secure' : '');
 
+// The member's own card, as the maker and the account page use it.
+const myCard = (d) => ({
+  id: d.id ?? null, show: Boolean(d.show), card: d.card ?? null, photo: d.photo ?? null, hidden: Boolean(d.hidden),
+  physical: d.physical ?? null, kinds: Array.isArray(d.kinds) ? d.kinds : [],
+});
+
 // What the page may know about the account: not its number or session version.
 const publicAccount = (a) => ({
   username: a.username, display_name: a.display_name, role: a.role, must_change_password: Boolean(a.must_change_password),
@@ -91,6 +109,8 @@ export class Hub extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, body TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS seen (sig TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS tries (who TEXT PRIMARY KEY, count INTEGER NOT NULL, reset INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS profiles (id TEXT PRIMARY KEY, body TEXT NOT NULL, photo TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS photos (hash TEXT PRIMARY KEY, data BLOB NOT NULL)');
   }
 
   async fetch(request) {
@@ -103,6 +123,27 @@ export class Hub extends DurableObject {
       switch (`${request.method} ${url.pathname}`) {
         case 'GET /api/hub': return this.hubState();
         case 'GET /api/status': return this.cardStatus(url);
+        case 'GET /api/card': return this.profile(url);
+        case 'GET /api/card/photo': return this.photo(url);
+        case 'GET /api/mycard': return await this.relay(request, url, 'card_mine', {}, myCard);
+        case 'POST /api/mycard': {
+          const body = await readBody(request, 16000);
+          const id = text(body.card_id, 40).trim().toLowerCase();
+          if (STATIC_IDS.has(id)) return fail(409, 'card_id_taken', 'That card name is taken.');
+          if (!body.card || typeof body.card !== 'object' || Array.isArray(body.card)) throw new BadRequest('card');
+          return await this.relayCard(request, url, 'card_save', { card_id: id, card: body.card });
+        }
+        case 'POST /api/mycard/photo': {
+          const body = await readBody(request, PHOTO_MAX + 200);
+          if (body.photo !== null && !(typeof body.photo === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(body.photo))) throw new BadRequest('photo');
+          return await this.relayCard(request, url, 'card_photo', { photo: body.photo });
+        }
+        case 'POST /api/mycard/delete': return await this.relayCard(request, url, 'card_delete', {});
+        case 'POST /api/mycard/physical': {
+          const body = await readBody(request);
+          if (body.kind !== null && !Number.isInteger(body.kind)) throw new BadRequest('kind');
+          return await this.relayCard(request, url, 'card_physical', { kind: body.kind });
+        }
         case 'POST /api/login': return await this.login(request, url);
         case 'POST /api/logout': return await this.logout(request, url);
         case 'GET /api/me':
@@ -235,6 +276,11 @@ export class Hub extends DurableObject {
       waiting.resolve(msg);
     } else if (msg?.type === 'cards') {
       this.saveCards(msg.cards);
+    } else if (msg?.type === 'profiles') {
+      this.saveProfiles(msg.profiles, msg.all);
+      this.askForPhotos(ws);
+    } else if (msg?.type === 'photo') {
+      this.savePhoto(msg.hash, msg.data);
     } else if (msg?.type === 'hello') {
       ws.serializeAttachment({ ...(ws.deserializeAttachment() || {}), version: text(msg.version, 40) });
     }
@@ -292,6 +338,106 @@ export class Hub extends DurableObject {
     const row = this.sql.exec('SELECT body FROM cards WHERE id = ?', id).toArray()[0];
     if (!row) return fail(404, 'not_found', 'This card does not show its status.');
     return json(200, JSON.parse(row.body));
+  }
+
+  // ------------------------------------------------------------------ cards members made
+  /** One card from the workshop, checked, or null. */
+  static cleanProfile(id, card) {
+    if (!CARD_ID.test(id) || STATIC_IDS.has(id) || !card || typeof card !== 'object' || Array.isArray(card)) return null;
+    if (typeof card.nickname !== 'string' || !card.nickname) return null;
+    const photo = typeof card.photo === 'string' && PHOTO_HASH.test(card.photo) ? card.photo : null;
+    const body = { ...card };
+    delete body.photo;
+    delete body.id;
+    delete body.no;
+    delete body.demo;
+    const json = JSON.stringify(body);
+    return json.length > PROFILE_MAX ? null : { body: json, photo };
+  }
+
+  putProfile(id, card) {
+    const clean = Hub.cleanProfile(id, card);
+    if (!clean) return;
+    this.sql.exec('INSERT INTO profiles (id, body, photo) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET body = excluded.body, photo = excluded.photo',
+      id, clean.body, clean.photo);
+  }
+
+  saveProfiles(profiles, all) {
+    if (!profiles || typeof profiles !== 'object' || Array.isArray(profiles)) return;
+    this.ctx.storage.transactionSync(() => {
+      for (const [id, card] of Object.entries(profiles).slice(0, 2000)) this.putProfile(id, card);
+      if (Array.isArray(all)) {
+        // The last part lists every published card: the others were deleted or taken down.
+        const keep = new Set(all.filter((id) => typeof id === 'string'));
+        for (const { id } of this.sql.exec('SELECT id FROM profiles').toArray()) {
+          if (!keep.has(id)) this.sql.exec('DELETE FROM profiles WHERE id = ?', id);
+        }
+      }
+      this.dropUnusedPhotos();
+    });
+  }
+
+  dropUnusedPhotos() {
+    this.sql.exec('DELETE FROM photos WHERE hash NOT IN (SELECT photo FROM profiles WHERE photo IS NOT NULL)');
+  }
+
+  /** Ask the workshop for the photos of cards that have none here yet. */
+  askForPhotos(ws = this.link()) {
+    if (!ws) return;
+    const missing = this.sql.exec('SELECT DISTINCT photo FROM profiles WHERE photo IS NOT NULL AND photo NOT IN (SELECT hash FROM photos) LIMIT ?', PHOTOS_PER_ASK)
+      .toArray().map((r) => r.photo);
+    if (!missing.length) return;
+    try { ws.send(JSON.stringify({ type: 'need_photos', hashes: missing })); } catch { /* the link dropped: asked again when it is back */ }
+  }
+
+  savePhoto(hash, data) {
+    if (typeof hash !== 'string' || !PHOTO_HASH.test(hash) || typeof data !== 'string' || data.length > PHOTO_MAX) return;
+    if (!this.sql.exec('SELECT 1 FROM profiles WHERE photo = ?', hash).toArray().length) return; // not asked for
+    let bytes;
+    try { bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); } catch { return; }
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return; // JPEG only
+    this.sql.exec('INSERT OR REPLACE INTO photos (hash, data) VALUES (?, ?)', hash, bytes.buffer);
+  }
+
+  // GET /api/card?u=<id>: a card a member made (m/js/page.js asks when the id is not in members.js).
+  profile(url) {
+    const id = url.searchParams.get('u') || '';
+    if (!CARD_ID.test(id)) return fail(404, 'not_found', 'No such card.');
+    const row = this.sql.exec('SELECT body, photo FROM profiles WHERE id = ?', id).toArray()[0];
+    if (!row) return fail(404, 'not_found', 'No such card.');
+    const card = { id, ...JSON.parse(row.body) };
+    if (row.photo && this.sql.exec('SELECT 1 FROM photos WHERE hash = ?', row.photo).toArray().length) card.photo = row.photo;
+    return json(200, card, { 'Cache-Control': 'public, max-age=30' });
+  }
+
+  // GET /api/card/photo?h=<hash>: a card's photo. Its address changes with the photo, so it can be kept.
+  photo(url) {
+    const hash = url.searchParams.get('h') || '';
+    if (!PHOTO_HASH.test(hash)) return fail(404, 'not_found', 'No such photo.');
+    const row = this.sql.exec('SELECT data FROM photos WHERE hash = ?', hash).toArray()[0];
+    if (!row) return fail(404, 'not_found', 'No such photo.');
+    return new Response(row.data, {
+      headers: {
+        'Content-Type': 'image/jpeg',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'",
+      },
+    });
+  }
+
+  /** A call that changes the member's own card: the hub's copy follows the workshop's answer at once. */
+  async relayCard(request, url, method, params) {
+    const session = await this.session(request, url);
+    if (!session) return this.signedOut(url);
+    const result = await this.call(method, { account: session.account, version: session.version, ...params });
+    if (result.ok && result.data && CARD_ID.test(result.data.id || '')) {
+      if (result.data.published) this.putProfile(result.data.id, result.data.published);
+      else this.sql.exec('DELETE FROM profiles WHERE id = ?', result.data.id);
+      this.dropUnusedPhotos();
+      this.askForPhotos();
+    }
+    return this.answer(result, session, url, myCard);
   }
 
   // ------------------------------------------------------------------ sessions

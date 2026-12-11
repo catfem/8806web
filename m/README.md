@@ -8,14 +8,14 @@ People who tap the card can open each link, copy a handle, **save the member as 
 share the page or show its QR code.
 
 The pages are **unlisted**: only a member's own account page (`account/`) links to their card, and
-they carry `noindex`. Cards are still edited by hand in `members.js` (see
-[`docs/ROADMAP.md`](../docs/ROADMAP.md)).
+they carry `noindex`. Members make their own cards while signed in (see [Making a card](#making-a-card));
+`members.js` holds cards made by hand and the demo cards.
 
 | File | What it is |
 |---|---|
 | `index.html` | The card page: `m/?u=<id>` (`?lang=zh` or `?lang=en` to force a language) |
 | `make.html` | The **card maker**: a form with a live preview that writes everything below |
-| `members.js` | The cards: one entry per member, plus `CARD_BASE` |
+| `members.js` | Cards made by hand and the demo cards, plus `CARD_BASE` |
 | `js/render.js` | The card markup, the styles list, the link types, the vCard |
 | `js/status.js` | The workshop status, from the check-in system through `/api/status` |
 | `js/qr.js` | QR codes (uses the vendored `assets/vendor/qrcode`, MIT) |
@@ -39,6 +39,22 @@ The five demo cards show one style each: `m/?u=demo`, `demo-y2k`, `demo-blueprin
 `demo-card`. Their links go to the team's own accounts. Delete them once real cards are in.
 
 ## Making a card
+
+**Signed in (the usual way).** A member signs in on the team sign-in page (`account/`), opens
+*Account → Your member card → Make my member card*, fills in the maker and presses **Save my card**
+(section 06). The card is live at once at `m/?u=<id>`; there is no review, but a mentor can take a card
+down in the check-in system's admin panel (*Member cards*). The ID is chosen once and never changes,
+because tags hold it. IDs already in `members.js` and IDs starting with `demo` are refused. A photo can
+be uploaded with it: the maker cuts it square to 512 px as a JPEG, and the server checks and re-encodes
+it. The card is stored on the workshop server; this site's hub (`worker/hub.js`) keeps a copy of every
+published card and photo, so cards still open while the workshop server is off. `m/?u=<id>` reads
+`members.js` first, then `GET /api/card?u=<id>` (the photo from `/api/card/photo?h=<hash>`).
+
+In the same place the member can ask for a **physical card**: one of the kinds the mentors offer (each
+with its fee, set in the admin panel), or *I don't need one*. Mentors see the list in the admin panel
+and mark each card made, then handed over. Fees are only shown; payments are not recorded.
+
+**By hand (no account).**
 
 1. **The member** opens `m/make.html` (on a phone or a computer), fills in the form and checks the
    preview. The draft stays on that device. Under *Publish and make*, they copy or download the
@@ -110,15 +126,18 @@ Link types: `instagram`, `threads`, `line`, `discord`, `github`, `x`, `facebook`
   add a phone number, a home address or their school class.
 * The page never puts a member's text into the page as HTML, and every link is rebuilt from a checked
   handle or a parsed `http(s)` address, so an entry cannot inject markup or a `javascript:` link.
-* The card maker sends nothing anywhere. The draft is kept in that browser's local storage only.
+* The card maker sends nothing anywhere unless the member is signed in and presses *Save my card*.
+  The draft is kept in that browser's local storage.
+* A self-made card is public too, and the hub keeps a copy until the member deletes it, a mentor takes
+  it down or the account is turned off (see the privacy page).
 
 ## Workshop status
 
 The card has a *Workshop status* panel: whether the member is in the workshop now, since when, and their
 hours this season. It comes from the team's check-in system (catfem/FCguestsys), whose server keeps a
 link open to this site (`worker/hub.js`). It is off for everyone until the member turns it on in their
-account (`account/`, *Account → Your member card*); a mentor first gives them a card ID in the check-in
-system (the same `<id>` as `m/?u=<id>`). The card asks `GET /api/status?u=<id>` (`STATUS_API` in
+account (`account/`, *Account → Your member card*), once they have a card ID (chosen when they make
+their card, or given by a mentor in the check-in system; the same `<id>` as `m/?u=<id>`). The card asks `GET /api/status?u=<id>` (`STATUS_API` in
 `js/status.js`) and gets:
 
 ```json
