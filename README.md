@@ -63,7 +63,7 @@ but without the 404 handling above and without team sign-in.
 
 ## Team sign-in
 
-[`account/`](account/) (and `zh/account/`) is where team members sign in with their account from the
+[`account/`](account/) (and `zh/account/`), opened by the **Team sign-in** button at the top left of the top bar, is where team members sign in with their account from the
 workshop's check-in system ([catfem/FCguestsys](https://github.com/catfem/FCguestsys)), the same
 username and password as the team app. Signed in, they see what the app's student mode shows: in or
 out, hours, visits, points, classes, the calendar with *I can't come*, announcements and messages with
@@ -248,7 +248,7 @@ to fix each one, is in [`docs/MARKETING.md`](docs/MARKETING.md#5-facts-to-confir
 | `videos/` | **Videos**: every entry in `VIDEOS`, newest first. Hidden from search engines and from the site's links until there is a video. |
 | `sponsor/` | **The one-page sponsor sheet**: results, benefits, levels, budget, contact and a QR code on one A4 page, built from `data.js`, bilingual, with a *Print / Save as PDF* button. Linked from the contact block. |
 | `404.html` | **Page not found**, with the black cat waving, for any broken link (served by Cloudflare, see *Deploy*). |
-| `account/`, `worker/` | **Team sign-in** and the Worker behind `/api/` (see *Team sign-in*). Linked from the footers of the home and content pages. |
+| `account/`, `worker/` | **Team sign-in** and the Worker behind `/api/` (see *Team sign-in*). A **Team sign-in** button at the top left of every top bar (home, shop, content pages; the icon alone on phones) and the footers lead there. |
 | `privacy/` | **Privacy & cookies**: what the site collects, why, for how long, the visitor's rights, and a switch that turns Google Analytics off in their browser. Linked from every footer. |
 | `docs/MARKETING.md` | **The marketing team's guide** to running the site without code. |
 | `tools/seo/` | The sitemap, `robots.txt` and head-tag generator (see *Search engines and link previews*). |

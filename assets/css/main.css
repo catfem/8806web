@@ -155,7 +155,7 @@ html[data-lang="zh-Hant"] .h4 { letter-spacing: 0.02em; }
 .lead strong { color: var(--text); }
 
 /* uppercase mono: labels, captions, strips, buttons, table numbers */
-.label, .caption, .strip, .btn, .more, .cells > *, .nav__links a, .nav__text, .nav__tag, .nav__cta, .nav__lang {
+.label, .caption, .strip, .btn, .more, .cells > *, .nav__links a, .nav__text, .nav__tag, .nav__cta, .nav__lang, .nav__signin {
   font-family: var(--f-mono);
   letter-spacing: var(--ls-mono);
   text-transform: uppercase;
@@ -245,6 +245,17 @@ button[aria-selected="true"] .cells__n { color: var(--accent-text); }
 
 .nav__brand { flex: none; width: 64px; display: grid; place-items: center; border-right: 1px solid var(--rule); }
 .nav__brand img { width: 32px; height: 32px; }
+/* Team sign-in (account/), top left beside the crest */
+.nav__signin {
+  flex: none; display: flex; align-items: center; gap: 9px; padding: 0 18px;
+  border-right: 1px solid var(--rule); color: var(--muted);
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+  transition: color .2s, background-color .2s;
+}
+.nav__signin:hover, .nav__signin:focus-visible { color: var(--text); background: var(--bg-2); }
+.nav__signin svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+/* just wide enough for the section links: the English bar is 16px short */
+@media (min-width: 1181px) and (max-width: 1260px) { .nav__signin { padding: 0 10px; gap: 7px; } }
 .nav__links { display: flex; align-items: stretch; padding: 0 10px; }
 .nav__links a, .nav__text {
   display: flex; align-items: center; padding: 0 15px;
@@ -284,13 +295,17 @@ button[aria-selected="true"] .cells__n { color: var(--accent-text); }
 
 @media (max-width: 1180px) {
   .nav__links, .nav__text { display: none; }
-  .nav__tagcell { border-left: 0; } /* the brand cell's rule is right beside it */
+  .nav__tagcell { border-left: 0; } /* the sign-in cell's rule is right beside it */
   .js .nav__menu { display: flex; }
+}
+@media (max-width: 420px) { /* the icon alone; its name stays for screen readers */
+  .nav__signin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 @media (max-width: 760px) {
   .nav__brand { width: 52px; }
   .nav__brand img { width: 28px; height: 28px; }
   .nav__tagcell, .nav__ig { display: none; }
+  .nav__signin { padding: 0 14px; }
   .nav__menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .nav__menu { padding: 0 16px; }
   .nav__lang { min-width: 56px; }
