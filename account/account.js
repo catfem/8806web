@@ -4,13 +4,19 @@
 // and can change their username, password and member card. Everything comes from /api/ (worker/hub.js),
 // which asks the workshop server over its link and keeps none of it. While the workshop server is off,
 // the page says that sign-in isn't available right now, and checks again by itself.
-import { initLang, applyLang, zh, UI, esc } from '../assets/js/i18n.js';
+//
+// The Y2K edition (y2k/account/, <html data-edition="y2k">) runs this same script in its own dress. It
+// has one address for both languages, so there the toggle switches on the spot and the view is drawn
+// again, and "home" is the Y2K home.
+import { initLang, applyLang, onLang, zh, UI, esc } from '../assets/js/i18n.js';
 import { animateCat } from '../assets/js/cat.js';
+
+const Y2K = document.documentElement.dataset.edition === 'y2k';
 
 initLang({
   en: { title: 'Team sign-in · FRC Team 8806', desc: 'Team members sign in here to see their own workshop hours, visits, points and classes.' },
   'zh-Hant': { title: '隊員登入 · FRC 8806', desc: '隊員在這裡登入，查看自己在工作室的時數、到訪紀錄、積分和課程。' },
-});
+}, { inPlace: Y2K });
 applyLang();
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -210,7 +216,7 @@ function stopCat() { cat?.stop(); cat = null; }
 
 function showOffline(signedIn) {
   setPhase('offline');
-  const home = zh() ? '/zh/' : '/';
+  const home = Y2K ? '/y2k/' : zh() ? '/zh/' : '/';
   view.innerHTML = `
     <h1 class="ac__h" tabindex="-1">${UI('Team sign-in', '隊員登入')}</h1>
     <section class="ac-down" aria-labelledby="down-h">
@@ -972,5 +978,18 @@ document.addEventListener('visibilitychange', () => {
 });
 // Something typed and not sent yet: a reload would lose it.
 const typing = () => $$('input:not([type=checkbox]), textarea', view).some((el) => el.value && el.value !== el.defaultValue);
+
+// Y2K: the language switched on this address. Draw the view again in it (a signed-in page from what it
+// already has; anything else asks again).
+if (Y2K) {
+  let first = true;
+  onLang(() => {
+    if (first) { first = false; return; }
+    if (state.phase === 'page' && state.me) showPage();
+    else if (state.phase === 'signin') showSignIn();
+    else if (state.phase === 'first') showFirst();
+    else start();
+  });
+}
 
 start();

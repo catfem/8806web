@@ -1417,6 +1417,18 @@ html[data-lang="zh-Hant"] .helper__btns .btn { font: 700 13px/1 var(--f-body); l
 .nav__exit { font: 400 10px/1 var(--f-pixel); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
 html[data-lang="zh-Hant"] .nav__exit { font: 700 13px/1 var(--f-body); letter-spacing: 0.06em; }
 @media (max-width: 760px) { .nav__exit { display: none; } }
+/* Team sign-in, next to the brand: the team's own page (y2k/account/, account/account.js) */
+.nav__signin { flex: none; gap: 7px; font: 400 10px/1 var(--f-pixel); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+.nav__signin svg { width: 15px; height: 15px; }
+html[data-lang="zh-Hant"] .nav__signin { font: 700 13px/1 var(--f-body); letter-spacing: 0.06em; }
+.nav__signin[aria-current="page"] { background: var(--well); color: var(--pink); box-shadow: inset 0 -2px 0 var(--pink); }
+/* phones: the icon alone (its name stays for screen readers) */
+@media (max-width: 760px) {
+  .nav__signin { min-width: 40px; padding: 0 8px; }
+  .nav__signin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+/* the narrowest phones: the logo alone, so the sign-in icon fits */
+@media (max-width: 380px) { .nav__brand::after { display: none; } }
 
 /* the credit line under the legal notes */
 .footer__credit { margin-top: 6px; color: var(--muted); }

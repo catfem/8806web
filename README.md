@@ -63,7 +63,7 @@ but without the 404 handling above and without team sign-in.
 
 ## Team sign-in
 
-[`account/`](account/) (and `zh/account/`), opened by the **Team sign-in** button at the top left of the top bar, is where team members sign in with their account from the
+[`account/`](account/) (and `zh/account/`, and [`y2k/account/`](y2k/account/) in the Y2K edition), opened by the **Team sign-in** button at the top left of the top bar, is where team members sign in with their account from the
 workshop's check-in system ([catfem/FCguestsys](https://github.com/catfem/FCguestsys)), the same
 username and password as the team app. Signed in, they see what the app's student mode shows: in or
 out, hours, visits, points, classes, the calendar with *I can't come*, announcements and messages with
@@ -266,8 +266,8 @@ people click a logo like that, and on desktop the two arrowheads on the circle a
 the way to it: one click re-plots it (the callout reads *Easter egg*) and a short boot
 screen with a black cat says *You found the easter egg!* before it opens the Y2K edition (*Cancel* stays
 on the main site). Keyboards also have the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) on every
-main page. The choice is remembered (localStorage `style-8806`): the home page, the shop and the Results,
-Outreach and Videos pages then open their Y2K versions, keeping the address's `#…` (from a Chinese page,
+main page. The choice is remembered (localStorage `style-8806`): the home page, the shop, the Results,
+Outreach and Videos pages and the team sign-in then open their Y2K versions, keeping the address's `#…` (from a Chinese page,
 in Chinese: the Y2K edition has one address for both languages and takes `?lang=zh`). The cat's
 window or *Exit Y2K* in the menu bar switch back to the same page on the main site, in the language the Y2K
 edition is showing (`/zh/…` for Chinese), and `?style=main`
@@ -288,6 +288,9 @@ edition) and the right-hand rail (the desktop has no rail):
   and the video cards for both the Y2K home (`main.js`) and `y2k/results/`, `y2k/outreach/` and
   `y2k/videos/` (`page.js`). Like the rest of the edition, these pages are `noindex` and out of the
   sitemap. They carry the Google tag, so visits to them are counted.
+- **Team sign-in:** `y2k/account/` is the main sign-in page's script (`account/account.js`) in a Y2K
+  window, with a **Team sign-in** button in the menu bar of every Y2K page. Like `account/`, it has no
+  Google tag.
 
 The footer of every page credits the site to *cat & Claude*.
 

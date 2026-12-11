@@ -53,7 +53,7 @@ script and one entry module:
 | `account/index.html` (team sign-in, no analytics) | `account/account.js`, `account.css` |
 | `m/` (member cards, unlisted, no analytics) | `m/js/page.js`, `m/js/make.js` (see `m/README.md`) |
 | `zh/` (Chinese copies, generated) | the same entries as their English pages |
-| `y2k/` (alternate edition) | `y2k/assets/js/main.js` (home), `shop.js`, `page.js` (`y2k/results/`, `outreach/`, `videos/`) |
+| `y2k/` (alternate edition) | `y2k/assets/js/main.js` (home), `shop.js`, `page.js` (`y2k/results/`, `outreach/`, `videos/`), `account-page.js` (`y2k/account/`, which runs `account/account.js`) |
 
 **Content → derived → pages.**
 - `assets/js/data.js` holds all team content: `SITE`, `SEASONS`, `BUDGET`, `PARTS`, `LEVELS`,
@@ -85,7 +85,10 @@ member-card statuses (`/api/status?u=<id>`, deleted whenever the link drops). Wi
 call answers 503 `workshop_offline` and `account/` says sign-in isn't available right now (there is
 no Cloudflare 530: the Worker itself is always up). `account/account.js` shows what the app's student
 mode shows (home, hours, calendar with *I can't come*, messages) plus *Account* (username, password,
-member card).
+member card). A **Team sign-in** button sits right after the brand in every top bar (`.nav__signin`,
+`.pg-top__signin`; the icon alone on phones). The Y2K edition's `y2k/account/` runs the same
+`account.js` (`<html data-edition="y2k">`: the language switches on the spot and the view is drawn
+again, *home* is `/y2k/`) with `account.css` under its own layer, `y2k/assets/css/account.css`.
 
 **Generated blocks: don't hand-edit.** `tools/seo/build.mjs` overwrites:
 - the `<!-- seo:start -->`…`<!-- seo:end -->` block in page heads;
@@ -171,7 +174,7 @@ it unless they are ported.
 - **`y2k/assets/js/content.js`** draws the season windows, logs and video cards for both the Y2K home and
   `page.js`. Re-render in `onLang` with `t()` / `UI()`, not `data-zh`: `applyLang` swaps `data-zh` before
   the listeners run.
-- **Redirects:** the main home, shop and content pages send `style-8806=y2k` visitors to the Y2K version;
+- **Redirects:** the main home, shop, content and sign-in pages send `style-8806=y2k` visitors to the Y2K version;
   `helper.js` `mainUrl()` maps any `y2k/…` path back for *Exit Y2K* (under `/zh` while Y2K shows Chinese).
 - **Not ported on purpose:** the hero gearbox (drawing-set only; its arrows point at the Y2K door) and
   the right rail.
@@ -378,6 +381,10 @@ it unless they are ported.
     built with both systems combined: one account, usernames and passwords people choose, a personal page
     showing what the app shows, and a page saying sign-in isn't available when the workshop is off. Built
     as `worker/` + `account/` (see *Team sign-in*); member cards got their workshop status.
+  - #31 a **Team sign-in** button at the top left of every top bar (the user asked for the sign-in to
+    have "its own section", a button on the left of the top bar).
+  - #32 "Sync Y2K": the team sign-in ported to the Y2K edition (`y2k/account/`, the menu bar button,
+    the footers, the main sign-in page's Y2K redirect). No analytics on either sign-in page.
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

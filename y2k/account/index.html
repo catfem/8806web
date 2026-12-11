@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" class="no-js" data-edition="y2k">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The Y2K edition's team sign-in: the main sign-in page's script (account/account.js) in this edition's
+       dress. Like account/, no Google Analytics: it is not in TAG_PAGES (tools/seo/build.mjs). Accounts
+       live on the workshop's check-in server (catfem/FCguestsys); /api/ is worker/hub.js. -->
+  <title>Team sign-in · FRC Team 8806</title>
+  <meta name="description" content="Team members sign in here to see their own workshop hours, visits, points and classes.">
+  <meta name="theme-color" content="#0f1127">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../../assets/img/favicon-64.png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Web fonts never block the first paint; Noto Sans TC loads only for Chinese (as on the home page). -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Syne:wght@600..800&amp;family=VT323&amp;display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Syne:wght@600..800&amp;family=VT323&amp;display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../../account/account.css">
+  <link rel="stylesheet" href="../assets/css/account.css">
+  <script>
+    // Language before first paint, as on the home page (index.html explains each line). No motion here.
+    (function () {
+      var d = document.documentElement, l;
+      d.className = d.className.replace('no-js', 'js');
+      var q = /[?&]lang=(zh|en)/i.exec(location.search);
+      if (q) l = q[1].toLowerCase() === 'zh' ? 'zh-Hant' : 'en';
+      if (!l) try { l = localStorage.getItem('lang'); } catch (e) {}
+      if (!l) l = /^zh/i.test(navigator.language || '') ? 'zh-Hant' : 'en';
+      d.setAttribute('data-lang', l);
+      window.loadCJKFont = function () {
+        if (document.getElementById('font-tc')) return;
+        var f = document.createElement('link');
+        f.id = 'font-tc'; f.rel = 'stylesheet'; f.media = 'print';
+        f.onload = function () { this.media = 'all'; };
+        f.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&display=swap';
+        document.head.appendChild(f);
+      };
+      if (l === 'zh-Hant') window.loadCJKFont();
+    })();
+  </script>
+  <script type="module" src="../assets/js/account-page.js"></script>
+  <script type="module" src="../assets/js/helper.js"></script>
+</head>
+<body data-page="account">
+  <a class="skip" href="#main" data-zh="跳至主要內容">Skip to content</a>
+
+  <!-- ============================== MENU BAR ============================== -->
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="../" aria-label="FRC 8806 home" data-zh-aria="FRC 8806 首頁">
+      <img src="../../assets/img/logo-160.webp" width="26" height="26" alt="">
+    </a>
+    <a class="nav__cell nav__signin" href="./" data-page-link="account" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M2.8 13.6c.7-2.7 2.7-4.1 5.2-4.1s4.5 1.4 5.2 4.1"/></svg><span data-zh="隊員登入">Team sign-in</span></a>
+    <nav class="nav__links" aria-label="Site" data-zh-aria="網站">
+      <a href="../results/" data-page-link="results" data-zh="戰績">Results</a>
+      <a href="../outreach/" data-page-link="outreach" data-zh="推廣">Outreach</a>
+      <a href="../videos/" data-page-link="videos" data-zh="影片">Videos</a>
+      <a href="../#team" data-zh="團隊">Team</a>
+      <a href="../#robot" data-zh="機器人">Robot</a>
+      <a href="../shop/" data-zh="商店">Shop</a>
+    </nav>
+    <div class="nav__end">
+      <button class="nav__cell nav__menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
+        <span data-zh="選單">Menu</span>
+      </button>
+      <button class="nav__cell nav__exit" id="style-exit" type="button" data-zh="離開 Y2K">Exit Y2K</button>
+      <button class="nav__cell nav__lang" id="lang-toggle" type="button" aria-label="Switch language">中文</button>
+      <a class="nav__cell nav__ig" href="https://www.instagram.com/frc_team_8806/" target="_blank" rel="noopener" aria-label="Instagram @frc_team_8806">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.4"/><circle cx="8" cy="8" r="2.8"/><circle cx="11.6" cy="4.4" r=".5" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="nav__cta" href="../#sponsor" data-zh="贊助我們">Sponsor us</a>
+    </div>
+    <i class="nav__progress" aria-hidden="true"></i>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Site" data-zh-aria="網站" data-lenis-prevent hidden>
+    <ol>
+      <li><a href="../"><span class="menu__n">01</span><span data-zh="首頁">Start</span></a></li>
+      <li><a href="../#results"><span class="menu__n">02</span><span data-zh="戰績">Results</span></a></li>
+      <li><a href="../results/" data-page-link="results"><span class="menu__n">02.1</span><span data-zh="歷年成績">Season by season</span></a></li>
+      <li><a href="../#partner"><span class="menu__n">03</span><span data-zh="贊助回饋">Perks</span></a></li>
+      <li><a href="../#impact"><span class="menu__n">04</span><span data-zh="影響力">Impact</span></a></li>
+      <li><a href="../outreach/" data-page-link="outreach"><span class="menu__n">04.1</span><span data-zh="推廣與交流">Outreach &amp; exchanges</span></a></li>
+      <li><a href="../videos/" data-page-link="videos"><span class="menu__n">04.2</span><span data-zh="影片">Videos</span></a></li>
+      <li><a href="../#team"><span class="menu__n">05</span><span data-zh="團隊">Team</span></a></li>
+      <li><a href="../#robot"><span class="menu__n">06</span><span data-zh="機器人">Robot</span></a></li>
+      <li><a href="../#sponsor"><span class="menu__n">07</span><span data-zh="贊助我們">Sponsor</span></a></li>
+      <li><a href="../shop/"><span class="menu__n">08</span><span data-zh="商店">Shop</span></a></li>
+    </ol>
+  </nav>
+
+  <div class="frame">
+  <main id="main">
+
+    <!-- ============================== SIGN-IN ============================== -->
+    <!-- account/account.js draws #view: signing in, the first password, the personal page, or "sign-in
+         isn't available" while the workshop's server is off. -->
+    <section class="sec" aria-label="Team sign-in" data-zh-aria="隊員登入">
+      <div class="win">
+        <div class="win__bar">
+          <svg class="px" aria-hidden="true"><use href="../assets/img/pixel-icons.svg#px-people"/></svg>
+          <p class="win__title" data-zh="隊員登入.EXE">TEAM_SIGN-IN.EXE</p>
+          <p class="win__meta" data-zh="工作室簽到">Workshop check-in</p>
+          <span class="win__ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+        </div>
+        <div class="win__body ac">
+          <div id="view" class="ac__view">
+            <h1 class="ac__h" data-zh="隊員登入">Team sign-in</h1>
+            <p class="ac__lede" data-zh="正在檢查……">Checking…</p>
+            <noscript><p class="ac__lede">This page needs JavaScript. 這個頁面需要 JavaScript。</p></noscript>
+          </div>
+          <p class="ac__foot"><span data-zh="帳號與紀錄存放在工作室的簽到伺服器上，本站不保存任何人的時數或密碼。">Accounts and records stay on the workshop's check-in server; this site keeps nobody's hours or passwords.</span> <a href="../../privacy/#signing-in" data-zh="隱私權與 Cookie">Privacy &amp; cookies</a></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src="../../assets/img/logo-160.webp" width="40" height="40" alt="" loading="lazy">
+        <div>
+          <b>FRC Team 8806 · OLPDL</b>
+          <span data-zh="天主教崇光高級中學 · 新北市">Our Lady of Providence High School · New Taipei City, Taiwan</span>
+        </div>
+      </div>
+      <ul class="cells footer__links" id="footer-links"></ul>
+    </div>
+    <ul class="badges" aria-hidden="true">
+      <li class="badge88 badge88--pink"><b>FRC</b>8806</li>
+      <li class="badge88 badge88--mint"><b>BUILT</b>BY STUDENTS</li>
+      <li class="badge88 badge88--sky"><b>MADE IN</b>NEW TAIPEI</li>
+      <li class="badge88"><b>OLPDL</b>EST. 2022</li>
+    </ul>
+    <p class="footer__mark" aria-hidden="true">8806</p>
+    <div class="footer__legal">
+      <p class="footer__pages"><a href="../results/" data-page-link="results" data-zh="比賽成績">Results</a><a href="../outreach/" data-page-link="outreach" data-zh="推廣與交流">Outreach</a><a href="../videos/" data-page-link="videos" data-zh="影片">Videos</a><a href="../shop/" data-zh="商店">Shop</a><a href="../../sponsor/" data-zh="一頁式贊助簡介">Sponsor sheet</a><a href="./" data-page-link="account" aria-current="page" data-zh="隊員登入">Team sign-in</a></p>
+      <p data-zh="FIRST® 與 FIRST® Robotics Competition 為 FIRST® 之註冊商標。本網站與 FIRST® 無隸屬關係。">FIRST® and FIRST® Robotics Competition are registered trademarks of FIRST®, which is not affiliated with this site.</p>
+      <p><span data-zh="這個頁面不使用 Google Analytics，也不統計造訪。">This page has no Google Analytics and counts no visits.</span> <a class="footer__privacy" href="../../privacy/#signing-in" data-zh="隱私權與 Cookie">Privacy &amp; cookies</a></p>
+      <p class="footer__credit" data-zh="網站設計與製作：cat 與 Claude">Site by cat &amp; Claude</p>
+    </div>
+  </footer>
+  </div>
+</body>
+</html>
