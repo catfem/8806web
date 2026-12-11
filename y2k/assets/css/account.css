@@ -1,0 +1,110 @@
+/* The Y2K edition's team sign-in (y2k/account/): account/account.css (loaded first) dressed as this
+   edition. The page is one window on the desktop; inputs are sunken wells, panels bevel in, tabs are a
+   toolbar of cells, labels are pixel type. Tokens come from y2k/assets/css/main.css. */
+
+/* account.css paints the body plain: put the desktop wallpaper back (main.css explains it). */
+body {
+  color: var(--muted);
+  background-color: var(--desk);
+  background-image:
+    url("../img/grid-8806.svg"),
+    radial-gradient(90% 60% at 50% 0%, rgba(127, 159, 255, 0.14), transparent 70%);
+  background-size: 192px 192px, 100% 1400px;
+  background-position: 50% calc(var(--nav-h) - 96px), 0 0;
+  background-repeat: repeat, no-repeat;
+}
+
+/* The window holds the page: no width or padding of its own. */
+.win__body.ac { width: auto; margin: 3px 0 0; padding: clamp(20px, 3vw, 40px); }
+.ac__view { max-width: 940px; }
+.ac__h { margin-top: 0; color: var(--text); font: 800 clamp(30px, 5cqi, 52px)/1.02 var(--f-display); letter-spacing: -0.02em; }
+html[data-lang="zh-Hant"] .ac__h { font-weight: 900; letter-spacing: 0.02em; line-height: 1.25; }
+.ac__lede { color: var(--muted); font-size: 16px; }
+.ac__foot { margin-top: 40px; border-top: 0; padding-top: 14px; box-shadow: inset 0 1px 0 var(--face-lo), inset 0 2px 0 var(--face-mid); }
+.ac a:not(.btn) { color: var(--accent-text); }
+.ac a:not(.btn):hover { color: var(--text); }
+
+/* ------------------------------------------------------------ forms */
+.ac-field > span, .ac-who__meta, .ac-facts dt, .ac-sec > h2, .ac-stat span, .ac-down__strip, .ac-pill, .ac-tag, .ac-updated {
+  font-family: var(--f-pixel); font-weight: 400; font-size: 9px; line-height: 1.6; letter-spacing: 0.04em;
+}
+html[data-lang="zh-Hant"] :is(.ac-field > span, .ac-who__meta, .ac-facts dt, .ac-sec > h2, .ac-stat span, .ac-down__strip, .ac-pill, .ac-tag, .ac-updated) {
+  font: 700 13px/1.5 var(--f-body); letter-spacing: 0.06em;
+}
+.ac-field :is(input, textarea) {
+  height: 48px; border: 0; background: var(--well); color: var(--text); box-shadow: var(--bevel-in);
+  font: 700 17px/1 var(--f-body);
+}
+.ac-field textarea { height: auto; }
+.ac-field :is(input, textarea)::placeholder { color: #8f85ab; font-weight: 400; }
+.ac-field :is(input, textarea):focus { outline: 2px dotted var(--sky); outline-offset: 2px; box-shadow: var(--bevel-in); }
+.ac-error { border: 0; background: #2a1426; color: #ffc6dc; box-shadow: var(--bevel-in), inset 4px 0 0 var(--pink); padding-left: 18px; }
+.ac-ok { border: 0; background: var(--well); color: var(--text); box-shadow: var(--bevel-in), inset 4px 0 0 var(--mint); padding-left: 18px; }
+.ac-link { color: var(--accent-text); }
+.ac-switch input { accent-color: var(--pink); }
+
+/* ------------------------------------------------------------ not available: a dialog inside the window */
+.ac-down { border: 0; background: var(--bg-3); box-shadow: var(--bevel-in); }
+.ac-down__strip { border-bottom: 0; background: var(--face); color: var(--on-face); box-shadow: var(--bevel-out); }
+.ac-down__strip b { color: var(--pink); font-weight: 400; }
+.ac-down__say { border: 0; background: var(--butter); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); font: 400 16px/1.2 var(--f-lcd); }
+.ac-down__say::before { background: var(--butter); border-color: var(--ink); }
+.ac-down .ac-down__code { color: var(--mint); font: 400 clamp(64px, 9cqi, 112px)/0.85 var(--f-lcd); letter-spacing: 0.02em; }
+.ac-down__code span { color: var(--pink); }
+.ac-down h2 { color: var(--text); }
+
+/* ------------------------------------------------------------ the personal page */
+.ac-who { margin-top: 0; }
+.ac-pill { border: 0; background: var(--well); box-shadow: var(--bevel-in); color: var(--muted); }
+.ac-pill.is-in { color: var(--mint); }
+.ac-pill.is-in::before { background: var(--mint); }
+
+/* Tabs: a toolbar of cells; the open one sinks in and lights up. */
+.ac-tabs { gap: 4px; border-bottom: 0; padding-bottom: 2px; }
+.ac-tabs button {
+  min-height: 42px; padding: 0 14px; margin: 0; border: 0;
+  background: var(--face); color: var(--on-face); box-shadow: var(--bevel-out);
+  font: 400 9.5px/1 var(--f-pixel); letter-spacing: 0.03em;
+}
+html[data-lang="zh-Hant"] .ac-tabs button { font: 700 14px/1 var(--f-body); letter-spacing: 0.06em; }
+.ac-tabs button:hover { background: var(--face-hover); color: var(--on-face); }
+.ac-tabs button[aria-selected="true"] { background: var(--well); color: var(--mint); box-shadow: var(--bevel-in); }
+.ac-tabs button:focus-visible { outline: 1px dotted currentColor; outline-offset: -6px; }
+.ac-badge { background: var(--pink); color: var(--ink); font: 400 8px/1.6 var(--f-pixel); }
+
+.ac-sec > h2 { border-bottom: 0; padding: 6px 10px; background: var(--face); color: var(--on-face); box-shadow: var(--bevel-out); }
+.ac-stats { gap: 4px; border-left: 0; }
+.ac-stat { border: 0; background: var(--well); box-shadow: var(--bevel-in); }
+.ac-stat b { color: var(--mint); font: 400 44px/0.9 var(--f-lcd); letter-spacing: 0.02em; }
+.ac-stat b small { color: var(--dim); }
+.ac-list > li, .ac-empty, .ac-list > li.ac-empty-li, .ac-thread > li.ac-empty-li, .ac-facts, .ac-facts :is(dt, dd), .ac-cant { border-color: var(--rule-2); }
+.ac-list__main b, .ac-facts dd { color: var(--text); }
+.ac-thread > li:not(.ac-empty-li) { border: 0; background: var(--bg-2); box-shadow: var(--bevel-out); }
+.ac-thread > li.is-me { background: #2c2142; box-shadow: var(--bevel-out), inset 0 -3px 0 var(--pink); }
+.ac-body { color: var(--text); }
+.ac-tag { border: 0; background: var(--well); box-shadow: var(--sunken); }
+.ac-tag.is-good { color: var(--mint); }
+.ac-tag.is-bad { color: var(--pink); }
+
+.ac-weeks { padding: 12px 8px 0; background: var(--lcd-bg); box-shadow: var(--bevel-in); border-bottom: 0; }
+.ac-weeks i { background: var(--mint); }
+.ac-weeks i.is-zero { background: var(--face-mid); }
+.ac-weeks__axis { font: 400 16px/1 var(--f-lcd); }
+
+.ac-month b { color: var(--text); }
+.ac-cal { gap: 2px; border: 0; padding: 2px; background: var(--well); box-shadow: var(--bevel-in); }
+.ac-cal__dow, .ac-cal__pad { border: 0; font: 400 8px/1 var(--f-pixel); }
+html[data-lang="zh-Hant"] .ac-cal__dow { font: 700 12px/1 var(--f-body); }
+.ac-cal button { border: 0; background: var(--bg-2); box-shadow: var(--sunken); }
+.ac-cal button:hover { background: var(--face-hover); }
+.ac-cal button[aria-pressed="true"] { background: var(--face); box-shadow: inset 0 0 0 2px var(--pink); }
+.ac-cal button.is-today .ac-cal__n { color: var(--pink); }
+.ac-cal__marks i.m-in, .ac-key.m-in { background: var(--mint); }
+.ac-cal__marks i.m-class, .ac-key.m-class { border-color: var(--sky); }
+.ac-cal__marks i.m-off, .ac-key.m-off { border-color: var(--pink); }
+.ac-cal__h { color: var(--sky); }
+
+@media (max-width: 640px) {
+  .win__body.ac { padding: 18px 14px 22px; }
+  .ac-down__body { padding: 22px 14px; }
+}

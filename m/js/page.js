@@ -1,6 +1,6 @@
 // The member card page (m/?u=<id>): what an NFC pin card or its QR code opens.
 import { MEMBERS, CARD_BASE } from '../members.js';
-import { renderCard, STYLES, styleOf, ID_RE, pick, vcard, esc, icon, TEAM, cardUrl, copyText } from './render.js';
+import { renderCard, STYLES, styleOf, ID_RE, pick, vcard, esc, icon, TEAM, cardUrl, copyText, photoUrl } from './render.js';
 import { getStatus } from './status.js';
 import { qrSVG } from './qr.js';
 import { artCredit } from '../../assets/js/cat.js';
@@ -13,8 +13,25 @@ const lang = () => (root.getAttribute('data-lang') === 'zh-Hant' ? 'zh' : 'en');
 const T = (en, zh) => (lang() === 'zh' ? zh : en);
 
 const id = (new URLSearchParams(location.search).get('u') || '').trim().toLowerCase();
-const member = ID_RE.test(id) ? MEMBERS.find((m) => m && m.id === id) : null;
+// The cards in members.js, then the cards members made themselves (kept by the site's hub).
+let member = ID_RE.test(id) ? MEMBERS.find((m) => m && m.id === id) : null;
+let photo = '';
+let looking = Boolean(!member && ID_RE.test(id));
 let status = null;
+
+async function ownCard() {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(`/api/card?u=${encodeURIComponent(id)}`, { signal: ctl.signal, headers: { Accept: 'application/json' } });
+    const card = r.ok ? await r.json() : null;
+    return card && card.id === id && typeof card.nickname === 'string' ? card : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 const link = () => cardUrl(member.id, CARD_BASE);
 
@@ -130,6 +147,13 @@ function render() {
   const art = ['cat', 'hex'].includes(member?.avatar) ? artCredit(l === 'zh') : ''; // swapped-in pixel art names its artist
   document.getElementById('credit').textContent = T('Member cards by cat & Claude', '成員卡設計與製作：cat 與 Claude') + (art ? ` · ${art}` : '');
 
+  if (!member && looking) {
+    page.dataset.style = 'drawing';
+    document.title = T('Member card · FRC 8806', '成員卡 · FRC 8806');
+    mount.innerHTML = `<article class="mc mc--empty" aria-busy="true"><div class="mc__body"><p>${T('Opening the card…', '正在開啟卡片…')}</p></div></article>`;
+    loadFonts('drawing');
+    return;
+  }
   if (!member) {
     page.dataset.style = 'drawing';
     document.title = T('Member card · FRC 8806', '成員卡 · FRC 8806');
@@ -152,7 +176,7 @@ function render() {
   page.dataset.style = style;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', STYLES[style].theme);
   document.title = `${member.nickname} · ${T('FRC 8806 member card', 'FRC 8806 成員卡')}`;
-  mount.innerHTML = renderCard(member, { lang: l, status });
+  mount.innerHTML = renderCard(member, { lang: l, status, photo });
   loadFonts(style);
   inAppNote();
 }
@@ -164,5 +188,21 @@ document.getElementById('lang').addEventListener('click', () => {
   render();
 });
 
-render();
-if (member) getStatus(member.id).then((s) => { if (s) { status = s; render(); } });
+function start() {
+  render();
+  if (member) getStatus(member.id).then((s) => { if (s) { status = s; render(); } });
+}
+
+if (looking) {
+  render();
+  ownCard().then((card) => {
+    looking = false;
+    if (card) {
+      member = { ...card, demo: false, no: undefined };
+      photo = photoUrl(card.photo);
+    }
+    start();
+  });
+} else {
+  start();
+}

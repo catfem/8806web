@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Member card maker · FRC 8806</title>
-  <!-- Unlisted: not linked from the site, not indexed. No accounts yet: the maker writes an entry for
-       m/members.js, and someone with access to the repository publishes it (see m/README.md). -->
+  <!-- Unlisted, not indexed. Signed in with a team account, Save puts the card on the site at once
+       (through the workshop's check-in server); signed out, the maker writes an entry for m/members.js
+       that someone with access to the repository publishes (see m/README.md). -->
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#121316">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
@@ -41,18 +42,19 @@
         <h1 data-zh="做一張可以嗶的成員卡">Make a card people can tap</h1>
         <p data-zh="填好下面的資料，右邊會即時預覽。完成後把「成員資料」交給管理員發布，再用同一個連結寫入 NFC 徽章或印出 QR 碼。">Fill in the form and watch the preview. When it looks right, send the entry to an admin to publish, then write the same link to your NFC pin and print the QR code.</p>
         <p class="mk__warn" data-zh="卡片上的所有內容都是公開的：任何嗶到或掃到卡的人都看得到。只放你願意公開的資訊。">Everything on a card is public: anyone who taps or scans it can see it. Only add what you are happy to share.</p>
+        <div class="mk__mine" id="mine" aria-live="polite" hidden></div>
       </div>
 
       <fieldset class="mk__set">
         <legend><b>01</b> <span data-zh="卡片">Card</span></legend>
-        <label class="mk__f mk__f--wide"><span data-zh="編輯已發布的卡片（可選）">Edit a published card (optional)</span>
+        <label class="mk__f mk__f--wide" id="load-f"><span data-zh="編輯已發布的卡片（可選）">Edit a published card (optional)</span>
           <select id="load"><option value="" data-zh="— 新卡片 —">— New card —</option></select>
         </label>
         <label class="mk__f"><span data-zh="連結名稱 *">Link name *</span>
           <input name="id" maxlength="32" inputmode="url" spellcheck="false" placeholder="bolt" aria-describedby="id-hint">
           <small id="id-hint" data-zh="小寫英文、數字和 -，2–32 字。會變成 m/?u=你的名稱">Lower-case letters, digits and -, 2–32 long. Your link: m/?u=name</small>
         </label>
-        <label class="mk__f"><span data-zh="卡號（管理員填）">Card number (admin)</span>
+        <label class="mk__f" id="no-f"><span data-zh="卡號（管理員填）">Card number (admin)</span>
           <input name="no" type="number" min="1" max="99999" inputmode="numeric" placeholder="12">
           <small data-zh="顯示為 M-012">Shown as M-012</small>
         </label>
@@ -90,6 +92,15 @@
           <input name="photo" maxlength="64" spellcheck="false" placeholder="bolt.webp">
           <small data-zh="把方形照片（至少 400 × 400）交給管理員，放在 m/avatars/ 資料夾。">Send a square photo (at least 400 × 400) to an admin; it goes in the m/avatars/ folder.</small>
         </label>
+        <div class="mk__f mk__f--wide" id="photo-up" hidden>
+          <span id="photo-up-l" data-zh="你的照片">Your photo</span>
+          <div class="mk__photo">
+            <img id="photo-img" alt="" width="64" height="64" hidden>
+            <label class="mk__btn mk__btn--ghost mk__file"><input type="file" id="photo-file" accept="image/*" aria-labelledby="photo-up-l"><span data-zh="選擇照片">Choose a photo</span></label>
+            <button class="mk__btn mk__btn--text" type="button" id="photo-remove" data-zh="移除照片" hidden>Remove the photo</button>
+          </div>
+          <small data-zh="照片會裁成正方形（中間部分），縮小後存到網站上，並移除拍攝地點等資訊。按「儲存我的卡片」後才會上傳。">The middle of the photo is cut square, made smaller and kept on the site, without details such as where it was taken. It uploads when you press Save my card.</small>
+        </div>
       </fieldset>
 
       <fieldset class="mk__set">
@@ -128,6 +139,12 @@
         <h2 class="mk__oh" id="out-h"><b>06</b> <span data-zh="發布與製作">Publish and make</span></h2>
         <ul class="mk__problems" id="problems" aria-live="polite"></ul>
 
+        <div class="mk__block" id="save-block" hidden>
+          <p class="mk__label" data-zh="儲存到網站">Save to the site</p>
+          <p class="mk__btns"><button class="mk__btn" type="button" data-need="ok" id="save-mine" data-zh="儲存我的卡片">Save my card</button><a class="mk__btn mk__btn--ghost" href="../account/" data-zh="我的帳號">My account</a></p>
+          <p class="mk__note" id="save-state" aria-live="polite"></p>
+        </div>
+
         <div class="mk__block">
           <p class="mk__label" data-zh="你的卡片連結">Your card link</p>
           <p class="mk__link"><code id="url">—</code></p>
@@ -135,7 +152,7 @@
           <p class="mk__note" id="base-note" hidden></p>
         </div>
 
-        <div class="mk__block">
+        <div class="mk__block" id="entry-block">
           <p class="mk__label" data-zh="1 · 成員資料（交給管理員）">1 · Entry for members.js (send to an admin)</p>
           <pre class="mk__code" id="entry"></pre>
           <p class="mk__btns"><button class="mk__btn" type="button" data-need="ok" id="copy-entry" data-zh="複製資料">Copy entry</button><button class="mk__btn mk__btn--ghost" type="button" data-need="ok" id="dl-entry" data-zh="下載">Download</button></p>

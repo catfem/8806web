@@ -1,10 +1,13 @@
 // Member cards: one entry per team member. A tap on a member's NFC pin card (or a scan of its QR code)
 // opens m/?u=<id>, which shows the entry below in the style the member picked.
 //
-// How a card is made (no accounts and no login yet; see m/README.md):
+// Most cards are no longer here: members make their own in m/make.html while signed in, and the card
+// lives on the workshop server (the page asks /api/card?u=<id>; see m/README.md). This list is for cards
+// made by hand, and the demo cards:
 //   1. The member fills in m/make.html (not linked from the site) and copies the entry it writes.
 //   2. Someone with access to this repository pastes the entry into MEMBERS below and publishes.
 //   3. The card maker writes the link to the NFC tag and exports the QR code and the print/laser files.
+// An ID used here can't be taken by a self-made card.
 //
 // Everything here is public (it ships with the site). Only add what a member is happy to show anyone who
 // taps their card. Text can be one string, or { en, zh } for the two languages.

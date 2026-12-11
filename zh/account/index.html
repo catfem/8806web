@@ -25,6 +25,15 @@
   <script>
     (function () {
       var d = document.documentElement, l;
+      // The Y2K edition (assets/js/egg.js) has its own sign-in page, y2k/account/, with the same script:
+      // once Y2K is switched on, this page opens there. ?style=main skips it for one visit.
+      try {
+        if (localStorage.getItem('style-8806') === 'y2k' && !/[?&]style=main/.test(location.search)) {
+          d.style.visibility = 'hidden';
+          location.replace('/y2k/account/' + (d.lang === 'zh-Hant' && !/[?&]lang=/.test(location.search) ? (location.search ? location.search + '&' : '?') + 'lang=zh' : location.search) + location.hash);
+          return;
+        }
+      } catch (e) {}
       d.className = d.className.replace('no-js', 'js');
       // The language is the address: English here, Chinese in the copy under /zh/ (tools/seo/build.mjs writes
       // it with lang="zh-Hant"). A ?lang= link, the saved choice or, on an English page, a Chinese browser

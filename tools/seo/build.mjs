@@ -184,8 +184,8 @@ function block(page, zh = false) {
 // Google's standard snippets, unchanged, in the HTML itself (not added by a script), because Search
 // Console reads the page's HTML: its "Google Analytics" verification looks for the Google tag in the
 // head, and its "Google Tag Manager" verification wants Tag Manager's <noscript> part immediately after
-// <body>, with nothing in between. The member cards (m/) are left out on purpose: they are the
-// students' own pages.
+// <body>, with nothing in between. The member cards (m/) and the team sign-in pages (account/,
+// y2k/account/) are left out on purpose: they are the students' own pages.
 const TAG_PAGES = ['index.html', 'shop/index.html', 'shop/product.html', 'shop/bag.html', 'sponsor/index.html', '404.html',
   'privacy/index.html', 'results/index.html', 'outreach/index.html', 'videos/index.html', 'y2k/index.html', 'y2k/shop/index.html', 'y2k/shop/product.html', 'y2k/shop/bag.html',
   'y2k/results/index.html', 'y2k/outreach/index.html', 'y2k/videos/index.html'];

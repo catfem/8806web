@@ -1,8 +1,9 @@
 # Roadmap: the back system
 
-**Built (December 2026):** one login and the workshop status feed (§2 and §4). They are not a separate
+**Built (December 2026):** one login, the workshop status feed and member cards people make
+themselves (§2, §3 and §4). They are not a separate
 back system: accounts stay on the workshop's check-in server (catfem/FCguestsys), which keeps a
-WebSocket open to this site's Worker (`worker/hub.js`); see README *Team sign-in*. §1 and §3 still wait.
+WebSocket open to this site's Worker (`worker/hub.js`); see README *Team sign-in*. §1 still waits.
 
 The rest of this site is static: plain HTML, CSS and JavaScript, no build step. A few things need a
 server, and they are **not built yet on purpose**. The plan is one **back system shared by this site and
@@ -67,9 +68,14 @@ The status endpoint should return only what a stranger who taps a badge may see:
 and the optional total hours and current task. It should be **opt-in per member**, show nothing for a
 member who hasn't opted in, and never return check-in history or location.
 
-## 3. Member cards from the back system
+## 3. Member cards from the back system (built)
 
-**Today.** Cards are entries in `m/members.js`. A member fills in the card maker (`m/make.html`), copies
+**Built,** with two changes the user asked for: cards go live without approval (a mentor can take one
+down), and members can ask for a physical card of a kind the mentors offer, each with its fee (shown
+only, payments are not recorded). The workshop server keeps the cards; the hub keeps a copy of the
+published ones and their photos (`GET /api/card?u=<id>`). See `m/README.md`. The original plan follows.
+
+**Before.** Cards are entries in `m/members.js`. A member fills in the card maker (`m/make.html`), copies
 the entry and sends it to an admin, who pastes it into `members.js` and publishes the site.
 
 **Later.** With the shared login, a member edits their own card and an admin approves it, with no copy and

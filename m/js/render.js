@@ -187,8 +187,16 @@ export const icon = (name, cls = 'ico') =>
 const AVATAR_RE = /^avatars\/[a-z0-9][a-z0-9._-]{0,60}\.(?:webp|png|jpe?g)$/;
 const asset = (p) => new URL(p, import.meta.url).href;
 
-function avatar(m, lang) {
+// A card made in the maker while signed in keeps its photo on the hub (worker/hub.js), by hash.
+export const PHOTO_HASH = /^[0-9a-f]{16,64}$/;
+export const photoUrl = (hash) => (PHOTO_HASH.test(hash || '') ? new URL(`/api/card/photo?h=${hash}`, location.href).href : '');
+
+// photo: the address of the member's own photo (an uploaded card's, or the maker's preview), or ''.
+function avatar(m, lang, photo = '') {
   const a = m.avatar === 'hex' ? 'cat' : m.avatar || 'monogram'; // 'hex' was the old pixel helper
+  if (a === 'photo' && photo) {
+    return `<div class="mc__avatar mc__avatar--photo"><img src="${esc(photo)}" alt="${esc(T(lang, `Photo of ${m.nickname}`, `${m.nickname} 的照片`))}" loading="lazy"></div>`;
+  }
   if (a === 'cat') return `<div class="mc__avatar mc__avatar--cat">${catSVG('idle', { cls: 'mc__cat' })}</div>`;
   if (a === 'crest') return '<div class="mc__avatar mc__avatar--crest" aria-hidden="true"><span class="mc__crest"></span></div>'; // the image is set per style in card.css
   if (typeof a === 'string' && AVATAR_RE.test(a)) {
@@ -241,8 +249,8 @@ function statusBlock(s, lang) {
 // ------------------------------------------------------------------ the card
 
 // m: a member entry. opts: lang ('en' | 'zh'), status (null or the check-in record), preview (the maker:
-// no IDs that could clash with the page).
-export function renderCard(m, { lang = 'en', status = null, preview = false } = {}) {
+// no IDs that could clash with the page), photo (the address of an uploaded photo, for avatar 'photo').
+export function renderCard(m, { lang = 'en', status = null, preview = false, photo = '' } = {}) {
   const no = cardNo(m);
   const name = pick(m.name, lang);
   const role = pick(m.role, lang);
@@ -273,7 +281,7 @@ export function renderCard(m, { lang = 'en', status = null, preview = false } = 
     </header>
     <div class="mc__body">
       <div class="mc__id">
-        ${avatar(m, lang)}
+        ${avatar(m, lang, photo)}
         <div class="mc__who">
           <h1 class="mc__nick"${hid}>${esc(m.nickname || '')}</h1>
           ${name ? `<p class="mc__name">${esc(name)}${m.pronouns ? ` <span class="mc__pron">${esc(m.pronouns)}</span>` : ''}</p>` : ''}
