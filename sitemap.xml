@@ -3,7 +3,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://8806web.ctze.workers.dev/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/"/>
@@ -11,7 +11,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/zh/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/"/>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/results/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/results/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/results/"/>
@@ -59,7 +59,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/zh/results/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/results/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/results/"/>
@@ -67,7 +67,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/outreach/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/outreach/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/outreach/"/>
@@ -75,7 +75,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/zh/outreach/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/outreach/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/outreach/"/>
@@ -83,7 +83,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/videos/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/videos/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/videos/"/>
@@ -91,7 +91,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/zh/videos/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/videos/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/videos/"/>
@@ -99,7 +99,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/privacy/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/privacy/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/privacy/"/>
@@ -107,7 +107,7 @@
   </url>
   <url>
     <loc>https://8806web.ctze.workers.dev/zh/privacy/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.3</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://8806web.ctze.workers.dev/privacy/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://8806web.ctze.workers.dev/zh/privacy/"/>
