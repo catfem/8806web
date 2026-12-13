@@ -111,11 +111,14 @@ const team = {
     /facebook\.com\/search/.test(SITE.facebook || '') ? '' : SITE.facebook, // a search link is not the team's page
   ].filter(Boolean),
 };
+// The site name Google shows above each result. When it can't settle on one of these, it falls back to the
+// parent domain's name, and the parent of a workers.dev address is Cloudflare's. Google's site-name guide
+// says to list the site's own address last as the backup, so the fallback is the team's address instead.
 const website = {
   '@type': 'WebSite',
   '@id': abs('#website'),
   name: 'FRC Team 8806',
-  alternateName: ['FRC 8806', 'OLPDL', 'FRC 8806 崇光機器人隊'],
+  alternateName: ['FRC 8806', 'OLPDL', 'FRC 8806 崇光機器人隊', new URL(BASE).host],
   url: BASE,
   inLanguage: ['en', 'zh-Hant'],
   publisher: { '@id': abs('#team') },
