@@ -120,6 +120,15 @@ as Our Lady of Providence High School, 天主教崇光高級中學, 崇光高中
 `SportsTeam`, its school and `WebSite`). Add a new name to those lists, not to a keywords tag: Google
 ignores keyword meta.
 
+**The name and icon above a search result** come from the home page. The name is the `WebSite` `name`
+(*FRC Team 8806*), backed by `og:site_name` and the title. When Google isn't sure of it, it falls back to
+the parent domain's name. For a `workers.dev` address that parent is Cloudflare's, so the site's own
+address is the last `alternateName`: Google's guide says to list it there as the backup. The icon is the
+crest: `assets/img/favicon-32.png`, `-64` and `-192` (linked from every page), `apple-touch-icon.png`
+(180 px) and `favicon.ico` (16, 32 and 48 px) at the root, where browsers and crawlers look when a page
+names no icon. All of them are made from `assets/img/logo-640.webp`. Google takes days to weeks to show a
+change; requesting indexing of the home page in Search Console starts it.
+
 **Content pages:** `results/`, `outreach/` and `videos/` are drawn from `data.js` by
 `assets/js/content.js`, which has no DOM. The script runs it in Node and writes the result between
 `<!-- content:start -->` and `<!-- content:end -->`, so the text, links and pictures are in the HTML that

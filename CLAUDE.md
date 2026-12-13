@@ -291,6 +291,11 @@ it unless they are ported.
   block), not only JS. The user follows Google's Search Central guides (no llms.txt, no keyword meta).
   The names people search for (FRC 8806, OLPDL, 崇光機器人隊, 崇光機器人社, 8806機器人, 崇光高中, 崇光女中) go in
   titles, descriptions, footers and `alternateName` in `build.mjs`; the user confirmed them (December 2026).
+- **Search icon and site name:** Google reads both from the home page only.
+  - The site name is the `WebSite` `name`. The host stays the last `alternateName`, so Google's fallback is
+    the address, not the parent domain's name: for `workers.dev`, that name is "Cloudflare".
+  - Every page links `favicon-32` (and `-64`), `-192` and `apple-touch-icon`. `favicon.ico` (16/32/48) sits
+    at the root. All are made from `logo-640.webp`. Keep their addresses stable.
 
 ## Workflow with this user
 
@@ -395,6 +400,11 @@ it unless they are ported.
     cards students make and put in the system themselves, and for the admin panel to list who needs a
     physical card, which has a fee. Their choices: live straight away (mentors can take one down),
     several kinds each with its own fee, no payment tracking, photo uploads allowed.
+  - #33 search icon and site name (December 2026). The user said Google showed "Cloudflare" and no icon
+    above the site's results. The markup was already right (since 4 December); Google hadn't taken it up,
+    and its favicon service held nothing for the host (it holds Cloudflare's logo for `workers.dev`).
+    Added `favicon.ico` (it was the 404 page), a 192 px icon and the host as the last `alternateName`. The
+    lasting fix is a domain of the team's own (`docs/MARKETING.md` §8).
 - **Analytics:**
   - The IDs are GA4 `G-W8XPVTTJ2S` and GTM `GTM-WQPPKD6N`. The user said to keep this container, not
     `GTM-NDW5M25J`. The container holds only the GA tag.

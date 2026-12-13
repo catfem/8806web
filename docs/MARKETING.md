@@ -224,6 +224,13 @@ every page at
    appear for "FRC 8806" or "崇光機器人隊". To check, search `site:8806web.ctze.workers.dev` on Google. Search Console's
    *Performance* page then shows what people searched for to find the site.
 
+**The name and icon above the result.** Google shows a site name and a small icon above each result.
+The site tells Google both: the name *FRC Team 8806* and the team's crest. Until Google picks them up, it
+may show *Cloudflare* and a plain globe instead, because the address ends in `workers.dev`, which belongs
+to Cloudflare. To hurry it along, inspect the home page in Search Console (step 6) and press **Request
+indexing**. It can still take a few weeks. If Google still can't settle on the name, it shows the site's
+address instead of *Cloudflare*. A domain of the team's own (below) ends the problem for good.
+
 **What helps most is real content and real links.** The Results and Outreach pages put every season,
 award, outreach event and exchange in plain text, with links to the official records. Keep them complete
 and correct, add photos with the season, add videos, and link to the pages (not only the home page) when
