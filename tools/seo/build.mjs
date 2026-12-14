@@ -87,7 +87,8 @@ const team = {
   '@id': abs('#team'),
   name: 'FRC Team 8806',
   // The names people search for, in English and Chinese (confirmed by the team, December 2026).
-  alternateName: ['FRC 8806', 'Team 8806', 'OLPDL', 'Our Lady of Providence Dream League', 'FRC 8806 崇光機器人隊',
+  // 'FRC8806' (no space) is how people searched for the team in Search Console (December 2026).
+  alternateName: ['FRC 8806', 'FRC8806', 'Team 8806', 'OLPDL', 'Our Lady of Providence Dream League', 'FRC 8806 崇光機器人隊',
     '崇光機器人隊', '崇光高中機器人隊', '崇光機器人社', '8806機器人'],
   url: BASE,
   logo: abs('assets/img/logo-640.webp'),
@@ -173,6 +174,8 @@ function block(page, zh = false) {
       `  <meta property="og:locale" content="${locale}">`,
       `  <meta property="og:locale:alternate" content="${other}">`,
       `  <meta name="twitter:image" content="${x(abs(page.image))}">`,
+      // The large picture in previews on X; the home page has its own line, above this block.
+      ...(page.home ? [] : ['  <meta name="twitter:card" content="summary_large_image">']),
     );
     if (page.home) L.push('  <script type="application/ld+json">', jsonLd([team, website]), '  </script>');
     if (page.crumb) {
@@ -248,6 +251,14 @@ for (const f of files) {
   const page = PAGES.find((p) => p.file === f);
   if (page) out = fill(out, 'seo', block(page), f);
   if (page?.content) out = fill(out, 'content', CONTENT[page.content]('../').replace(/^\n+|\s+$/g, ''), f);
+  // The sponsor sheet's headline, with the counts in the HTML for search engines and link previews
+  // (sponsor/sheet.js draws the same words in the browser).
+  if (f === 'sponsor/index.html') {
+    const H1 = /(<h1 class="intro__title" id="title")[^>]*>[\s\S]*?<\/h1>/;
+    if (!H1.test(out)) throw new Error('sponsor/index.html has no <h1 class="intro__title" id="title">');
+    const zhTitle = `${COUNTS.seasons} 個賽季、${COUNTS.awards} 座獎項，<em>由 ${SITE.students} 位學生親手打造。</em>`;
+    out = out.replace(H1, (m, open) => `${open} data-zh="${zhTitle}">${COUNTS.awards} awards. ${COUNTS.seasons} seasons. <em>Built by ${SITE.students} students.</em></h1>`);
+  }
   if (TAG_PAGES.includes(f)) {
     out = fill(out, 'tag', tagHead, f);
     if (!BODY.test(out)) throw new Error(`${f} has no <body> tag`);
