@@ -102,6 +102,7 @@ again, *home* is `/y2k/`) with `account.css` under its own layer, `y2k/assets/cs
 - the Tag Manager `<noscript>` right after `<body>`;
 - the `<!-- content:start -->`…`<!-- content:end -->` block on the content pages, plus their
   `BreadcrumbList` (and `VideoObject`s) JSON-LD;
+- the sponsor sheet's headline (`<h1 id="title">` in `sponsor/index.html`), from the counts in `data.js`;
 - `sitemap.xml` and `robots.txt`;
 - **the whole `zh/` folder**: a Chinese copy of every page in `PAGES` (`tools/seo/zh.mjs`: `data-zh`
   swapped into the markup, `lang="zh-Hant"`, its own seo block, relative addresses moved one folder down;
