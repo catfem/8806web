@@ -27,6 +27,9 @@ const MIN_PASSWORD = 10; // as on the workshop server
 const ABSENCE_DAYS = 90; // "I can't come": today up to this many days ahead
 const RETRY = 30e3; // while sign-in isn't available, check again this often
 const STALE = 120e3; // back on this tab after this long: load the page again
+// ?next=card (from the card maker and the team app): once signed in, go on to the card maker.
+const TO_CARD = new URLSearchParams(location.search).get('next') === 'card';
+const makerUrl = () => `/m/make.html?lang=${zh() ? 'zh' : 'en'}`;
 
 // ------------------------------------------------------------------ the website's /api/
 class ApiError extends Error {
@@ -181,10 +184,19 @@ const hideError = (box) => { if (box) { box.hidden = true; box.textContent = '';
 async function start() {
   try {
     adopt(await api('me'));
+    if (goToCard()) return;
     showPage();
   } catch (err) {
     await notShown(err);
   }
+}
+
+// Replaces this address, so Back from the maker doesn't land here and get sent on again. A login with
+// no workshop record can't have a card: it gets its page as usual.
+function goToCard() {
+  if (!TO_CARD || !state.me.person) return false;
+  location.replace(makerUrl());
+  return true;
 }
 
 function adopt(me) {
@@ -383,6 +395,7 @@ function showFirst() {
         try { state.account = (await api('username', { username: wanted, password: next })).account; } catch (err) { usernameError = err; }
       }
       try { adopt(await api('me')); } catch (err) { await notShown(err); return; }
+      if (!usernameError && goToCard()) return;
       setHash(usernameError ? 'account' : '');
       showPage(usernameError
         ? { where: 'username', error: `${UI('Your password is saved, but that username didn’t work:', '你的密碼已儲存，但那個帳號名稱無法使用：')} ${errorText(usernameError)}` }
@@ -895,7 +908,7 @@ function ownCard(d) {
 }
 
 function cardSection(card, href) {
-  const maker = '/m/make.html' + (zh() ? '?lang=zh' : '');
+  const maker = makerUrl();
   const link = card.id ? `<code>m/?u=${esc(card.id)}</code>` : '';
   const out = [];
   if (card.made) {
