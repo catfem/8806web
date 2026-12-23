@@ -101,7 +101,7 @@ function errorText(res) {
     card_invalid: T('Some of the card’s details are too long or not allowed.', '卡片上有些內容太長或不允許。'),
     card_photo_invalid: T('That photo can’t be used. Try another one.', '這張照片無法使用，請換一張。'),
     image_too_large: T('That photo is too large. Try another one.', '這張照片太大了，請換一張。'),
-    no_workshop_record: T('Your login has no workshop record, so it can’t have a card. Ask a mentor.', '你的帳號沒有對應的工作室紀錄，所以無法製作卡片。請找導師。'),
+    no_workshop_record: T('Your login has no workshop record, so it can’t have a card. Ask a mentor.', '你的帳號沒有對應的工作室紀錄，所以無法製作卡片。請找指導老師。'),
     workshop_offline: T('The workshop server is offline, so saving isn’t possible right now. Your draft stays on this device.', '工作室伺服器目前離線，現在無法儲存。草稿會留在這台裝置上。'),
     workshop_timeout: T('The workshop server didn’t answer in time. Try again.', '工作室伺服器沒有及時回應，請再試一次。'),
     signed_out: T('You were signed out. Sign in again, then save.', '你已經登出了。請重新登入再儲存。'),
@@ -139,11 +139,11 @@ async function loadMine() {
 
 function paintMine() {
   const box = $('#mine');
-  const account = '<a href="../account/">' + T('Team sign-in', '隊員登入') + '</a>';
+  const account = `<a href="../account/?next=card&amp;lang=${T('en', 'zh')}">${T('Team sign-in', '隊員登入')}</a>`;
   const text = {
     on: T('You are signed in: <b>Save my card</b> (06) puts this card on the site straight away.', '你已登入：按「儲存我的卡片」（06）就會直接把這張卡放到網站上。')
-      + (mine.hidden ? `<br><span class="is-err">${T('A mentor took your card down, so it doesn’t open right now. Ask them why.', '導師已將你的卡片下架，目前打不開。請詢問導師原因。')}</span>` : ''),
-    'signed-out': T(`Have a team account? ${account} first, then come back to save your card straight to the site.`, `有隊員帳號嗎？先${account}，再回來就能直接把卡片存到網站上。`),
+      + (mine.hidden ? `<br><span class="is-err">${T('A mentor took your card down, so it doesn’t open right now. Ask them why.', '指導老師已將你的卡片下架，目前打不開。請詢問指導老師原因。')}</span>` : ''),
+    'signed-out': T(`Have a team account? ${account} first: you come back here, and can save your card straight to the site.`, `有隊員帳號嗎？先${account}：登入後會回到這裡，就能直接把卡片存到網站上。`),
     offline: T('The workshop server is offline, so cards can’t be saved right now. Your draft stays on this device.', '工作室伺服器目前離線，現在無法儲存卡片。草稿會留在這台裝置上。'),
   }[mine.state];
   box.hidden = !text;
@@ -156,7 +156,7 @@ function paintMine() {
   const id = $('input[name="id"]');
   id.readOnly = on && Boolean(mine.id);
   $('#id-hint').textContent = on && mine.id
-    ? T('Your card’s link. Ask a mentor if it has to change (a tag may already open it).', '你卡片的連結。如果一定要改，請找導師（可能已經有標籤指向它）。')
+    ? T('Your card’s link. Ask a mentor if it has to change (a tag may already open it).', '你卡片的連結。如果一定要改，請找指導老師（可能已經有標籤指向它）。')
     : T('Lower-case letters, digits and -, 2–32 long. Your link: m/?u=name', '小寫英文、數字和 -，2–32 字。會變成 m/?u=你的名稱');
   const img = $('#photo-img');
   const src = shownPhoto();
@@ -238,7 +238,7 @@ $('#save-mine').addEventListener('click', async () => {
     d.id = mine.id;
     update();
     state.innerHTML = mine.hidden
-      ? esc(T('Saved. Your card is taken down, so it won’t open until a mentor puts it back.', '已儲存。你的卡片目前已下架，導師重新上架前打不開。'))
+      ? esc(T('Saved. Your card is taken down, so it won’t open until a mentor puts it back.', '已儲存。你的卡片目前已下架，指導老師重新上架前打不開。'))
       : `${esc(T('Saved. Your card is live:', '已儲存，你的卡片已上線：'))} <a href="${esc(url())}" target="_blank" rel="noopener">${esc(T('open it', '開啟'))}</a>`;
   } catch (e) {
     state.textContent = T('Couldn’t reach the site. Check your connection and try again.', '連不上網站，請檢查網路後再試一次。');

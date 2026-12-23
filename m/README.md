@@ -42,7 +42,8 @@ The five demo cards show one style each: `m/?u=demo`, `demo-y2k`, `demo-blueprin
 
 **Signed in (the usual way).** A member signs in on the team sign-in page (`account/`), opens
 *Account → Your member card → Make my member card*, fills in the maker and presses **Save my card**
-(section 06). The card is live at once at `m/?u=<id>`; there is no review, but a mentor can take a card
+(section 06). Signed out, the maker links to `account/?next=card`, which comes back to the maker after
+signing in; the team app's *Make my card* opens the same address. The card is live at once at `m/?u=<id>`; there is no review, but a mentor can take a card
 down in the check-in system's admin panel (*Member cards*). The ID is chosen once and never changes,
 because tags hold it. IDs already in `members.js` and IDs starting with `demo` are refused. A photo can
 be uploaded with it: the maker cuts it square to 512 px as a JPEG, and the server checks and re-encodes

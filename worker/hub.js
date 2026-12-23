@@ -381,13 +381,16 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM photos WHERE hash NOT IN (SELECT photo FROM profiles WHERE photo IS NOT NULL)');
   }
 
-  /** Ask the workshop for the photos of cards that have none here yet. */
+  /** Ask the workshop for the photos of cards that have none here yet, PHOTOS_PER_ASK at a time. */
   askForPhotos(ws = this.link()) {
     if (!ws) return;
     const missing = this.sql.exec('SELECT DISTINCT photo FROM profiles WHERE photo IS NOT NULL AND photo NOT IN (SELECT hash FROM photos) LIMIT ?', PHOTOS_PER_ASK)
       .toArray().map((r) => r.photo);
     if (!missing.length) return;
-    try { ws.send(JSON.stringify({ type: 'need_photos', hashes: missing })); } catch { /* the link dropped: asked again when it is back */ }
+    try {
+      ws.send(JSON.stringify({ type: 'need_photos', hashes: missing }));
+      this.asked = new Set(missing); // the next batch is asked for when these are here
+    } catch { /* the link dropped: asked again when it is back */ }
   }
 
   savePhoto(hash, data) {
@@ -397,6 +400,7 @@ export class Hub extends DurableObject {
     try { bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); } catch { return; }
     if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return; // JPEG only
     this.sql.exec('INSERT OR REPLACE INTO photos (hash, data) VALUES (?, ?)', hash, bytes.buffer);
+    if (this.asked?.delete(hash) && !this.asked.size) this.askForPhotos();
   }
 
   // GET /api/card?u=<id>: a card a member made (m/js/page.js asks when the id is not in members.js).
