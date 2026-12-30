@@ -1,7 +1,7 @@
 MIT License (Modified)
 
-This is the MIT License with one added section, "Rights kept by FRC Team 8806",
-at the end. The MIT text itself is unchanged.
+This is the MIT License with one added section, "Rights not covered by this
+license", at the end. The MIT text itself is unchanged.
 
 Copyright (c) 2026 FRC Team 8806
 
@@ -24,8 +24,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Rights kept by FRC Team 8806 (added to the MIT License)
+Rights not covered by this license (added to the MIT License)
 
-The permission above does not cover the team's name, team number, logo, photos
-or member information. They are not licensed under this file, and all rights in
-them stay with FRC Team 8806. This section adds no limits on using the code.
+1. Code. The permission above covers all code in this repository, including
+   style sheets, layout code and the interface text inside code files. This
+   section adds no limits on using the code.
+
+2. Design and other non-code material. The permission above does not cover the
+   visual design, artwork, icons, pictures and written content. All rights in
+   them are reserved by Catzerone (GitHub: catfem). Design collaborator,
+   credited without holding any rights: Claude (Anthropic).
+
+3. Team material. The permission above does not cover the name, team number,
+   logo, photos or member information of FRC Team 8806. All rights in them stay
+   with the team.
+
+4. Third-party material. Third-party code, fonts and icons keep their own
+   licenses.
